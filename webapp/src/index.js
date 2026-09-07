@@ -1,3 +1,5 @@
+const targetIp = window.location.hostname;
+
 let socket = null;
 
 // T: Connect using Unity machine's local IP
@@ -16,6 +18,7 @@ function connectToUnity(hostIp) {
         console.log('Received state from Unity:', gameState);
     };
 
+    // T: TODO Check if it's here that is right place to put code for re-attempting connection.
     socket.onclose = () => {
         console.log('Disconnected from Unity.');
     };
@@ -47,7 +50,7 @@ document.addEventListener('DOMContentLoaded', () => {
         sendInput('BUTTON_RELEASE', { id: 'actionBtn' })
     });
 
-    // Capture continuous slider values
+    // T: Capture continuous slider values
     slider.addEventListener('input', (event) => 
     {
         const value = event.target.value;
@@ -59,11 +62,14 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     // T: Connect to the 'server' (START)
-
-    // T: TODO find a better way to retrieve the current host and also to retrieve the port. 
-    // Probably, we will use something like a qr-code that is generate on the tv...
-    const targetIp = window.location.hostname;
-
     connectToUnity(targetIp);
+
+    if(socket == null || socket.readyState != WebSocket.open)
+    {
+        // T: TODO Display the error in the page... or a button to re-attempt connection...
+
+        console.log("WebSocket isn't open!");
+        return;
+    }
     // T: Connect to the 'server' (END)
 });

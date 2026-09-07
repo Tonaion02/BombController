@@ -6,75 +6,7 @@
 
         <title>BombController</title>
 
-        <style>
-            * {
-                box-sizing: border-box;
-                user-select: none;
-                -webkit-user-select: none;
-            }
-
-            html, body {
-                overscroll-behavior-y: auto;
-
-                touch-action: pan-y;
-                overflow-y: auto;
-            }
-
-            body {
-                font-family: system-ui, -apple-system, sans-serif;
-                background-color: #121214;
-                color: #ffffff;
-                display: flex;
-                flex-direction: column;
-                justify-content: flex-start; /* Aligns content to the top */
-                align-items: center;
-                height: 100vh;
-                margin: 0;
-                padding-top: 40px; /* Safe padding for status bar/camera notch */
-                /* touch-action: none; */
-                gap: 30px;
-            }
-
-            .control-container {
-                display: flex;
-                flex-direction: column;
-                align-items: center;
-                width: 85%;
-                max-width: 320px;
-            }
-
-            .controller-btn {
-                width: 100%;
-                padding: 20px;
-                font-size: 1.25rem;
-                font-weight: bold;
-                color: #ffffff;
-                background-color: #3b82f6;
-                border: none;
-                border-radius: 12px;
-                box-shadow: 0 4px 6px rgba(0,0,0,0.3);
-
-                /* T: This option is really usefull, it's possible to disabilitate with this for example the refresh scrolling down on android devices...*/
-                /* touch-action: manipulation; */ 
-            }
-
-            .controller-btn:active {
-                background-color: #1d4ed8;
-                transform: translateY(2px);
-            }
-
-            label {
-                margin-bottom: 12px;
-                font-size: 1.1rem;
-            }
-
-            input[type="range"] {
-                width: 100%;
-                height: 12px;
-                accent-color: #22c55e;
-                cursor: pointer;
-            }
-        </style>
+        <link rel="stylesheet" href="style.css">
     </head>
 
 

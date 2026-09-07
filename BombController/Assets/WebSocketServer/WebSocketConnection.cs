@@ -10,7 +10,6 @@ using System.Text.RegularExpressions;
 // For creating a thread
 using System.Threading;
 
-
 namespace WebSocketServer {
 
     public enum WebSocketEventType {
@@ -160,6 +159,49 @@ namespace WebSocketServer {
 
             return dataframe;
         }
-    }
 
+        // T: This is a section that is added by me (START)
+        private byte[] EncodeText(string message) {
+            byte[] payload = Encoding.UTF8.GetBytes(message);
+            byte[] frame;
+
+            if (payload.Length <= 125) {
+                frame = new byte[2 + payload.Length];
+                frame[0] = 0x81; // FIN bit + Text OpCode
+                frame[1] = (byte)payload.Length; // Server frames must NOT be masked
+                Array.Copy(payload, 0, frame, 2, payload.Length);
+            } else if (payload.Length <= 65535) {
+                frame = new byte[4 + payload.Length];
+                frame[0] = 0x81;
+                frame[1] = 126;
+                frame[2] = (byte)((payload.Length >> 8) & 0xFF);
+                frame[3] = (byte)(payload.Length & 0xFF);
+                Array.Copy(payload, 0, frame, 4, payload.Length);
+            } else {
+                frame = new byte[10 + payload.Length];
+                frame[0] = 0x81;
+                frame[1] = 127;
+                byte[] lenBytes = BitConverter.GetBytes((ulong)payload.Length);
+                if (BitConverter.IsLittleEndian) Array.Reverse(lenBytes);
+                Array.Copy(lenBytes, 0, frame, 2, 8);
+                Array.Copy(payload, 0, frame, 10, payload.Length);
+            }
+
+            return frame;
+        }
+
+        public void Send(string message)
+        {
+            if (stream != null && stream.CanWrite)
+            {
+                byte[] frame = this.EncodeText(message);
+                lock (stream)
+                {
+                    stream.Write(frame, 0, frame.Length);
+                    stream.Flush();
+                }
+            }
+        }
+        // T: This is a section that is added by me (END)
+    }
 }

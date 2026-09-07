@@ -1,5 +1,11 @@
 using UnityEngine;
+using System.Collections.Generic;
+
 using WebSocketServer;
+
+
+
+
 
 public class WebSocketHandler : MonoBehaviour
 {
@@ -13,6 +19,8 @@ public class WebSocketHandler : MonoBehaviour
     private void handle_connection(WebSocketConnection connection)
     {
         Debug.Log("New connection");
+
+        connection.Send("{}");
     }
 
     private void handle_message(WebSocketMessage message)
