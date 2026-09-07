@@ -38,16 +38,22 @@ document.addEventListener('DOMContentLoaded', () => {
     const sliderDisplay = document.getElementById('sliderDisplay');
 
     // T: Pointer events handle touch instantly without browser delays
-    button.addEventListener('pointerdown', () => 
-    {
-        console.log('INPUT: Button Pressed');
-        sendInput('BUTTON_PRESS', { id: 'actionBtn' });
-    });
+    // button.addEventListener('pointerdown', () => 
+    // {
+    //     console.log('INPUT: Button Pressed');
+    //     sendInput('BUTTON_PRESS', { id: 'actionBtn' });
+    // });
 
-    button.addEventListener('pointerup', () => 
+    // button.addEventListener('pointerup', () => 
+    // {
+    //     console.log('INPUT: Button Released');
+    //     sendInput('BUTTON_RELEASE', { id: 'actionBtn' })
+    // });
+
+    button.addEventListener('click', () => 
     {
-        console.log('INPUT: Button Released');
-        sendInput('BUTTON_RELEASE', { id: 'actionBtn' })
+        console.log('INPUT: Button Clicked');
+        sendInput('BUTTON_CLICKED', { id: 'actionBtn' });
     });
 
     // T: Capture continuous slider values

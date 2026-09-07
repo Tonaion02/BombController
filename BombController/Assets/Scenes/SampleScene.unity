@@ -832,7 +832,19 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 960726975}
   m_OnClick:
     m_PersistentCalls:
-      m_Calls: []
+      m_Calls:
+      - m_Target: {fileID: 1548103017}
+        m_TargetAssemblyTypeName: WebSocketHandler, Assembly-CSharp
+        m_MethodName: send_message_2
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
 --- !u!114 &960726975
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -971,6 +983,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WebSocketHandler
   webSocketServer: {fileID: 1223961669}
+  target_id: 
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

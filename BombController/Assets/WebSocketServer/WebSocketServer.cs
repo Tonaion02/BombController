@@ -11,6 +11,10 @@ using System.Collections.Concurrent;
 using UnityEngine;
 using UnityEngine.Events;
 
+
+
+
+
 namespace WebSocketServer {
     [System.Serializable]
     public class WebSocketOpenEvent : UnityEvent<WebSocketConnection> {}
@@ -29,6 +33,9 @@ namespace WebSocketServer {
         private List<Thread> workerThreads;
         private TcpClient connectedTcpClient;
 
+        // T: I think this a temporary solution, and probably not the best of all the solutions
+        public Dictionary<string, WebSocketConnection> sessions;
+
         public ConcurrentQueue<WebSocketEvent> events;
 
         public string address;
@@ -42,6 +49,8 @@ namespace WebSocketServer {
         }
 
         void Start() {
+            sessions = new Dictionary<string, WebSocketConnection>();
+
             events = new ConcurrentQueue<WebSocketEvent>();
             workerThreads = new List<Thread>();
 
@@ -142,4 +151,3 @@ namespace WebSocketServer {
         // }
     }
 }
-
