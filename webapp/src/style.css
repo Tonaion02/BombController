@@ -34,7 +34,7 @@ body {
     max-width: 320px;
 }
 
-.controller-btn {
+.style-btn {
     width: 100%;
     padding: 20px;
     font-size: 1.25rem;
@@ -49,7 +49,7 @@ body {
     /* touch-action: manipulation; */ 
 }
 
-.controller-btn:active {
+.style-btn:active {
     background-color: #1d4ed8;
     transform: translateY(2px);
 }
