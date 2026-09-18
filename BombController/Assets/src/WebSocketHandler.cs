@@ -47,7 +47,7 @@ public class WebSocketHandler : MonoBehaviour
 
     public void send_message_2()
     {
-        this.send_message(target_id, "{  }");
+        this.send_message(target_id, "{}");
     }
 
     void Start()

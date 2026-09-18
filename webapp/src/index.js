@@ -77,7 +77,15 @@ function react_input(event)
     if (slider)
     {
         const slider_id = slider.id;
-        send_input('SLIDER_MOVE', { id: slider_id, });
+        const slider_val = slider.valueAsNumber;
+
+        const slider_display = document.getElementById(slider_id + "_sliderDisplay");
+        slider_display.textContent = slider_val;
+
+        // T: DEBUG
+        console.log(`Slider [${slider_id}] changed to: ${slider_val}`);
+
+        send_input('SLIDER_MOVE', { id: slider_id, val: slider_val});
     }
 
     // T: DEBUG
@@ -86,39 +94,16 @@ function react_input(event)
 
 function on_dom_content_loaded()
 {
-    const all_buttons = document.querySelectorAll(type_btn);
-    const all_sliders = document.querySelectorAll(type_slider);
-    const all_slider_labels = document.querySelectorAll(slider_label);
+    // const all_buttons =         document.querySelectorAll(type_btn);
+    // const all_sliders =         document.querySelectorAll(type_slider);
+    // const all_slider_labels =   document.querySelectorAll(slider_label);
 
     document.addEventListener('pointerdown', react_pointer_down);
     document.addEventListener('pointerup', react_pointer_up);
     document.addEventListener('input', react_input);
 
-    // // T: Capture continuous slider values
-    // slider.addEventListener('input', (event) => 
-    // {
-    //     const value = event.target.value;
-    //     sliderDisplay.innerText = value;
-
-    //     // T: DEBUG
-    //     console.log(`INPUT: Slider Moved -> ${value}`);
-
-    //     send_input('SLIDER_MOVE', { id: 'slider', val: value });
-    // });
-
-    // T: Connect to the 'server' (START)
+    // T: Connect to the 'server'
     connect_to_unity(targetIp);
-
-    // T: TODO Probably useless
-    // if(socket == null || socket.readyState != WebSocket.open)
-    // {
-    //     // T: TODO Display the error in the page... or a button to re-attempt connection...
-
-    //     // T: DEBUG
-    //     console.log("WebSocket isn't open!");
-    //     return;
-    // }
-    // T: Connect to the 'server' (END)
 }
 
 document.addEventListener('DOMContentLoaded', on_dom_content_loaded);
