@@ -1,7 +1,7 @@
+using System;
+using System.Threading.Tasks;
 using UnityEngine;
-using System.Collections.Generic;
-
-using WebSocketServer;
+using NATS.Client.Core;
 
 
 
@@ -9,56 +9,46 @@ using WebSocketServer;
 
 public class WebSocketHandler : MonoBehaviour
 {
-    [SerializeField] private WebSocketServer.WebSocketServer webSocketServer;
-    public string target_id;
+    [Header("Connection Settings")]
+    [SerializeField] private string nats_url = "nats://127.0.0.1:4222";
+    [SerializeField] private string listen_subject = "input.>"; // The '>' wildcard listens to all subtopics
 
-    void OnEnable()
+    private NatsConnection nats_connection;
+
+    private async void Start()
     {
-
+        await connect_and_listen();
     }
 
-    private void handle_open_connection(WebSocketConnection connection)
+    private async Task connect_and_listen()
     {
-        Debug.Log("New connection");
+        try
+        {
+            NatsOpts options = new NatsOpts { Url = nats_url };
+            nats_connection = new NatsConnection(options);
+            
+            await nats_connection.ConnectAsync();
+            Debug.Log($"[NATS Receiver] Connected locally to {nats_url}");
 
-        webSocketServer.sessions[connection.id] = connection;
-
-        connection.Send("{}");
+            // Listen asynchronously in the background
+            await foreach (var msg in nats_connection.SubscribeAsync<string>(listen_subject))
+            {
+                // Note: This runs on a background thread. Debug.Log is thread-safe,
+                // but modifying Unity GameObjects/UI requires dispatching to the main thread.
+                Debug.Log($"[NATS Receiver] Message on {msg.Subject}: {msg.Data}");
+            }
+        }
+        catch (Exception ex)
+        {
+            Debug.LogWarning($"[NATS Receiver] Disconnected or Error: {ex.Message}");
+        }
     }
 
-    private void handle_message(WebSocketMessage message)
+    private async void OnDestroy()
     {
-        Debug.Log($"New message exchanged with: {message.connection.id}");
-    }
-
-    private void handle_close_connection(WebSocketConnection connection)
-    {
-        // T: Remove the connection from the hash map
-        webSocketServer.sessions.Remove(connection.id);
-    }
-
-    // T: TODO Probably it's more correct to send a WebSocketMessage...
-    private void send_message(string session_id, string message)
-    {
-        WebSocketConnection session;
-        webSocketServer.sessions.TryGetValue(session_id, out session);
-        session.Send(message);
-    }
-
-    public void send_message_2()
-    {
-        this.send_message(target_id, "{}");
-    }
-
-    void Start()
-    {
-        webSocketServer.onOpen.AddListener(handle_open_connection);
-        webSocketServer.onMessage.AddListener(handle_message);
-        webSocketServer.onClose.AddListener(handle_close_connection);
-    }
-
-    void Update()
-    {
-        
+        if (nats_connection != null)
+        {
+            await nats_connection.DisposeAsync();
+        }
     }
 }

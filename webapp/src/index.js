@@ -1,49 +1,35 @@
-const targetIp = window.location.hostname;
+// T: Import directly from your local files or CDN
+import { connect, StringCodec } from "./nats.js";
+
+const target_ip = window.location.hostname;
+
+let connection = null;
 
 const type_btn = '.type-btn';
 const type_slider = '.type-slider';
 const slider_label = '.type-slider-label';
 
-let socket = null;
+const string_codec = StringCodec();
 
-let web_elements = null;
-
-// T: Connect using Unity machine's local IP
-function connect_to_unity(hostIp)
+async function connect_to_unity(host_ip)
 {
-    const server_host = `ws://${hostIp}:8080`;
+    const server_host = `ws://${host_ip}:8080`;
 
-    socket = new WebSocket(server_host);
-
-    socket.onopen = () =>
+    try
     {
-        // T: DEBUG
-        console.log('Connected directly to Unity game!');
-    };
-
-    // T: Receive game state back from Unity
-    socket.onmessage = (event) =>
-    {
-        const gameState = JSON.parse(event.data);
+        // T: Connect to Unity with WebSocket
+        connection = await connect({
+            servers: [server_host] 
+        });
 
         // T: DEBUG
-        console.log('Received state from Unity: ', gameState);
-    };
-
-    // T: TODO Check if it's here that is right place to put code for re-attempting connection.
-    socket.onclose = () => 
+        console.log("Connected to Unity via NATS!");
+    }
+    catch (err)
     {
-        // T: DEBUG
-        console.log('Disconnected from Unity.');
-    };
-}
-
-// T: function to send an input to the 'server'
-function send_input(action, value)
-{
-    if (socket && socket.readyState === WebSocket.OPEN)
-    {
-        socket.send(JSON.stringify({ action, value }));
+        // T: TODO Display the error
+        // T: Error
+        console.error("Connection to Unity failed:", err);
     }
 }
 
@@ -92,18 +78,35 @@ function react_input(event)
     console.log(event);
 }
 
+function send_input(action, value)
+{
+    if (!connection)
+    {
+        return;
+    }
+
+    // T: Create your message payload
+    const payload = JSON.stringify({
+        value: value,
+        timestamp: Date.now()
+    });
+
+    // T: Publish payload to the subject Unity is listening to
+    // connection.publish("unity.input", string_codec.encode(payload));
+    connection.publish(`input.${action.toLowerCase()}`, string_codec.encode(payload));
+
+    // T: DEBUG
+    console.log("Sent to Unity:", payload);
+}
+
 function on_dom_content_loaded()
 {
-    // const all_buttons =         document.querySelectorAll(type_btn);
-    // const all_sliders =         document.querySelectorAll(type_slider);
-    // const all_slider_labels =   document.querySelectorAll(slider_label);
-
     document.addEventListener('pointerdown', react_pointer_down);
     document.addEventListener('pointerup', react_pointer_up);
     document.addEventListener('input', react_input);
 
     // T: Connect to the 'server'
-    connect_to_unity(targetIp);
+    connect_to_unity(target_ip);
 }
 
 document.addEventListener('DOMContentLoaded', on_dom_content_loaded);
