@@ -5,6 +5,7 @@ using UnityEngine;
 
 
 
+// T: TODO Create a namespace when you discover how to they really work...
 [Serializable]
 public class BaseEvent
 {
@@ -19,9 +20,16 @@ public class ButtonPressedEvent : BaseEvent
 }
 
 [Serializable]
-public class ButtonRealsedEvent : BaseEvent
+public class ButtonReleasedEvent : BaseEvent
 {
 
+}
+
+// T: TODO Probably it's necessary implement a different version of the slider for the float
+[Serializable]
+public class SliderMovedEvent : BaseEvent
+{
+    public int value;
 }
 
 [Serializable]
@@ -29,13 +37,3 @@ public class ToggleSwitchEvent : BaseEvent
 {
 
 }
-
-[Serializable]
-public class SliderMovedEvent : BaseEvent
-{
-
-}
-
-// namespace WebSockeEvents
-// {
-// }

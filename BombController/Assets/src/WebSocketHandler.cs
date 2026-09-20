@@ -22,7 +22,7 @@ public class WebSocketHandler : MonoBehaviour
 
     public static event Action<ButtonPressedEvent> on_button_pressed;
     // public static event Action<string> on_
-    public static event Action<string> on_slider_moved;
+    public static event Action<SliderMovedEvent> on_slider_moved;
 
     // T: This is the queue that is used to store the messages that are received
     private readonly ConcurrentQueue<NatsMsg<string>> messages_queue = new ConcurrentQueue<NatsMsg<string>>();
@@ -162,6 +162,9 @@ public class WebSocketHandler : MonoBehaviour
                 case "slider_move":
                     // T: DEBUG
                     Debug.Log("[NATS Receiver] Slider moved");
+
+                    SliderMovedEvent slider_moved_event = JsonUtility.FromJson<SliderMovedEvent>(msg.Data);
+                    on_slider_moved?.Invoke(slider_moved_event);
                 break;
 
                 default:

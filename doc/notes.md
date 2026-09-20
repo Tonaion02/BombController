@@ -11,8 +11,6 @@ With this structure, the controller can't be used if it's not connected, but, I 
 
 I think that I want to create something that display the number of users in that moment. (More debug than other)
 
-Probably it's necessary to implement better the Server for the WebSocket. We are missing clarity and also scalability, probably only a thread is used in this version. Also, the implementation is notoriely missing necessary things(originally the possibility to send messages to the client).
-
 ## TO-DO
 
 - [ ] WebSocket Server(NATS):
@@ -21,18 +19,24 @@ Probably it's necessary to implement better the Server for the WebSocket. We are
     - [ ] Indigate what is DontDestroyOnLoad... can't understand
     - [ ] Test if the new way of doing it works...
     - [ ] Introduce a better way to build the project, so for example an automatic way to download all the DLLs.
-    - [ ] Find a way to print in a sort of dynamic console the state of the
+    - [ ] Find a way to print in a sort of dynamic console the state of the WebSocket Server.
+    - [ ] Check what is the TLS
 
 - [ ] Understand how to create an ordering in how things happen(for example, if I need a OnEnable before another)
 - [ ] There are some errors with Permissions-Policy, probably introduced by nats.js.
 
 - Webapp:
+    - [ ] Give the possibility to forward messages of some button click... for multiple reasons.
+    - [ ] Implement the slider
+    - [ ] Sync the slider about all the connected devices
     - [ ] Pass to a PWA(Progressive WebApp)
     - Client Connection:
         - [ ] Clients needs to connect to all the right topics(for example all the topics of the object that need to keep track of the state)
         - [ ] Enables controller only once the connection is established...
         - [ ] Give error when the connection is failed
         - [ ] Handle re-connection
+    - Framework to create controllers:
+        - [ ] Start at least to think this part of the client.
 
 ## LINKS AND REFERENCES
 

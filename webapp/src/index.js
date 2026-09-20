@@ -71,7 +71,7 @@ function react_input(event)
         // T: DEBUG
         console.log(`Slider [${slider_id}] changed to: ${slider_val}`);
 
-        send_input('SLIDER_MOVE', { id: slider_id, val: slider_val});
+        send_input('SLIDER_MOVE', { id: slider_id, value: slider_val});
     }
 
     // T: DEBUG
@@ -84,12 +84,6 @@ function send_input(action, value)
     {
         return;
     }
-
-    // T: Create your message payload
-    // const payload = JSON.stringify({
-    //     value: value,
-    //     timestamp: Date.now()
-    // });
 
     const payload = JSON.stringify(value);
 
