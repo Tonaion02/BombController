@@ -8,7 +8,12 @@ using Debug = UnityEngine.Debug;
 
 
 
+#if UNITY_EDITOR
+using UnityEditor;
+#endif
+
 // T: This is the process that is used to start and manage the WebSocket server.
+// T: TODO Introduce in the code the mechanism of re-trying connection establishing.
 // T: TODO Remove the configuration from the code and directly write the WebSocketServer
 // T: TODO I think that is possible to write the code that download and unzip the server here
 public class ProcessWebSocketServer : MonoBehaviour
@@ -24,17 +29,28 @@ public class ProcessWebSocketServer : MonoBehaviour
     private void Awake()
     {
         DontDestroyOnLoad(gameObject);
-    }
 
-    private void Start()
-    {
-        kill_existing_nats_processes();
+        #if UNITY_EDITOR
+            AssemblyReloadEvents.beforeAssemblyReload += stop_nats_server;
+        #endif
 
         start_nats_server();
     }
 
+    private void Start()
+    {
+        Debug.Log("Hello1!");
+        // start_nats_server();
+    }
+
     public void start_nats_server()
     {
+        // T: Kill the existing process to free ports
+        kill_existing_nats_processes();
+
+        // T: Wait time to release ports
+        System.Threading.Thread.Sleep(500);
+
         if (server_process != null && !server_process.HasExited)
         {
             Debug.LogWarning("[NATS Server] Process is already running.");
@@ -131,12 +147,14 @@ public class ProcessWebSocketServer : MonoBehaviour
         {
             try
             {
+                // T: DEBUG
                 Debug.LogWarning($"[NATS Server] Cleaning up old process instance (PID: {p.Id})...");
                 p.Kill();
                 p.WaitForExit(1000);
             }
             catch (Exception ex)
             {
+                // T: DEBUG
                 Debug.LogWarning($"[NATS Server] Could not terminate process {p.Id}: {ex.Message}");
             }
         }
@@ -169,7 +187,15 @@ public class ProcessWebSocketServer : MonoBehaviour
         }
     }
 
-    private void OnDestroy() => stop_nats_server();
+    // private void OnDestroy() => stop_nats_server();
+    private void OnDestroy()
+    {
+        #if UNITY_EDITOR
+            AssemblyReloadEvents.beforeAssemblyReload -= stop_nats_server;
+        #endif
+
+        stop_nats_server();
+    }
 
     private void OnApplicationQuit() => stop_nats_server();
 }

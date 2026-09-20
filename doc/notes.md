@@ -1,6 +1,7 @@
 # NOTES
 
 - [ ] WebSocket Server(NATS):
+    - [ ] 
     - [ ] Indigate what is DontDestroyOnLoad... can't understand
     - [ ] Test if the new way of doing it works...
     - [ ] Introduce a better way to build the project, so for example an automatic way to download all the DLLs.
