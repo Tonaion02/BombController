@@ -40,11 +40,11 @@ function react_pointer_down(event)
     console.log(event);
 
     const button = event.target.closest(type_btn);
-
     if (button)
     {
         const button_id = button.id;
         send_input('BUTTON_PRESS', { id: button_id });
+        return;
     }
 }
 
