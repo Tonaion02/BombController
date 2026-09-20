@@ -54,16 +54,4 @@ public class SoundManager : MonoBehaviour
         // T: PlayOneShot allows multiple SFX to overlap cleanly
         audio_source.PlayOneShot(button_click_sfx);
     }
-
-    // T: Static helper function to play a 3D sound at a world coordinate
-    // public void play_sfx_at_position(AudioClip clip, Vector3 target_position)
-    // {
-    //     if (clip == null)
-    //     {
-    //         return;
-    //     }
-
-    //     // T: Spawns a temporary AudioSource at location and auto-destroys on finish
-    //     AudioSource.PlayClipAtPoint(clip, target_position);
-    // }
 }

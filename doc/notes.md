@@ -26,11 +26,13 @@ Probably it's necessary to implement better the Server for the WebSocket. We are
 - [ ] Understand how to create an ordering in how things happen(for example, if I need a OnEnable before another)
 - [ ] There are some errors with Permissions-Policy, probably introduced by nats.js.
 
-- [ ] Client Connection:
-    - [ ] Clients needs to connect to all the right topics(for example all the topics of the object that need to keep track of the state)
-    - [ ] Enables controller only once the connection is established...
-    - [ ] Give error when the connection is failed
-    - [ ] Handle re-connection
+- Webapp:
+    - [ ] Pass to a PWA(Progressive WebApp)
+    - Client Connection:
+        - [ ] Clients needs to connect to all the right topics(for example all the topics of the object that need to keep track of the state)
+        - [ ] Enables controller only once the connection is established...
+        - [ ] Give error when the connection is failed
+        - [ ] Handle re-connection
 
 ## LINKS AND REFERENCES
 

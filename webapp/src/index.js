@@ -86,10 +86,12 @@ function send_input(action, value)
     }
 
     // T: Create your message payload
-    const payload = JSON.stringify({
-        value: value,
-        timestamp: Date.now()
-    });
+    // const payload = JSON.stringify({
+    //     value: value,
+    //     timestamp: Date.now()
+    // });
+
+    const payload = JSON.stringify(value);
 
     // T: Publish payload to the subject Unity is listening to
     // connection.publish("unity.input", string_codec.encode(payload));

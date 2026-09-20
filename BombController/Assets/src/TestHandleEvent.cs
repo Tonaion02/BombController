@@ -11,9 +11,6 @@ public class TestHandleEvent : MonoBehaviour
 
     public void OnEnable()
     {
-        // T: DEBUG
-        // Debug.LogWarning($"Warn! {WebSocketHandler.instance}");
-
         WebSocketHandler.on_button_pressed += play_music;
     }
 
@@ -32,11 +29,24 @@ public class TestHandleEvent : MonoBehaviour
 
     }
 
-    private void play_music(string useless_string)
+    private void play_music(ButtonPressedEvent button_pressed_event)
     {
-        sound_manager.play_sfx();
-
         // T: DEBUG
-        Debug.Log($"useless_string: {useless_string}");
+        Debug.Log($"id: {button_pressed_event.id}");
+
+        if(button_pressed_event.id == "actionBtn1")
+        {
+            sound_manager.play_sfx();
+        }
+
+        if(button_pressed_event.id == "actionBtn2")
+        {
+            GameObject cube = gameObject.transform.GetChild(0).gameObject;
+            // cube.transform.position = new Vector3(cube.transform.position.x + 20, cube.transform.position.y, cube.transform.position.z);
+            cube.transform.eulerAngles = new Vector3(0f, 30f, 0f);
+
+            // T: DEBUG
+            // Debug.Log($"transform: {sphere}");
+        }
     }
 }

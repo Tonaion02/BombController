@@ -20,7 +20,7 @@ public class WebSocketHandler : MonoBehaviour
     private NatsConnection nats_connection;
     private bool is_connecting = false;
 
-    public static event Action<string> on_button_pressed;
+    public static event Action<ButtonPressedEvent> on_button_pressed;
     // public static event Action<string> on_
     public static event Action<string> on_slider_moved;
 
@@ -155,7 +155,8 @@ public class WebSocketHandler : MonoBehaviour
                     // T: DEBUG
                     Debug.Log("[NATS Receiver] Button pressed");
 
-                    on_button_pressed?.Invoke(msg.Data);
+                    ButtonPressedEvent button_pressed_event = JsonUtility.FromJson<ButtonPressedEvent>(msg.Data);
+                    on_button_pressed?.Invoke(button_pressed_event);
                 break;
 
                 case "slider_move":
