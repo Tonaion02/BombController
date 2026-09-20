@@ -1,7 +1,8 @@
 # NOTES
 
 - [ ] WebSocket Server(NATS):
-    - [ ] 
+    - [x] Solve the problem of re-establish WebSocket Server when the scripts are re-compiled.
+    - [ ] Check better the code that start the WebSocket Server and the code of WebSocketHandler.
     - [ ] Indigate what is DontDestroyOnLoad... can't understand
     - [ ] Test if the new way of doing it works...
     - [ ] Introduce a better way to build the project, so for example an automatic way to download all the DLLs.

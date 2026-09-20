@@ -4,58 +4,46 @@ using System.Threading.Tasks;
 using UnityEngine;
 using NATS.Client.Core;
 
-
-
-
-
 public class WebSocketHandler : MonoBehaviour
 {
+    private static WebSocketHandler instance;
+
     [Header("Connection Settings")]
     [SerializeField] private string nats_url = "nats://127.0.0.1:4222";
-    [SerializeField] private string listen_subject = "input.>"; // The '>' wildcard listens to all subtopics
+    [SerializeField] private string listen_subject = "input.>";
 
     private NatsConnection nats_connection;
-
-    private readonly ConcurrentQueue<Action> main_thread_actions = new ConcurrentQueue<Action>();
+    private bool is_connecting = false;
 
     private void Awake()
     {
+        if (instance != null && instance != this)
+        {
+            Destroy(gameObject);
+            return;
+        }
+
+        instance = this;
         DontDestroyOnLoad(gameObject);
     }
 
-    private async void Start()
+    private void OnEnable()
     {
-        await connect_and_listen();
+        Debug.Log("Hello");
+
+        _ = connect_and_listen();
     }
 
-    // private async Task connect_and_listen()
-    // {
-    //     try
-    //     {
-    //         NatsOpts options = new NatsOpts { Url = nats_url };
-    //         nats_connection = new NatsConnection(options);
-            
-    //         await nats_connection.ConnectAsync();
-    //         Debug.Log($"[NATS Receiver] Connected locally to {nats_url}");
-
-    //         // T: Listen asynchronously in the background
-    //         await foreach (var msg in nats_connection.SubscribeAsync<string>(listen_subject))
-    //         {
-    //             // Note: This runs on a background thread. Debug.Log is thread-safe,
-    //             // but modifying Unity GameObjects/UI requires dispatching to the main thread.
-    //             Debug.Log($"[NATS Receiver] Message on {msg.Subject}: {msg.Data}");
-
-    //             process_msg(msg);
-    //         }
-    //     }
-    //     catch (Exception ex)
-    //     {
-    //         Debug.LogWarning($"[NATS Receiver] Disconnected or Error: {ex.Message}");
-    //     }
-    // }
+    private void OnDisable()
+    {
+        _ = cleanup_connection();
+    }
 
     private async Task connect_and_listen()
     {
+        if (is_connecting) return;
+        is_connecting = true;
+
         bool connected = false;
         int retries = 0;
 
@@ -63,84 +51,91 @@ public class WebSocketHandler : MonoBehaviour
         {
             try
             {
-                NatsOpts options = new NatsOpts { Url = nats_url };
+                var options = new NatsOpts { Url = nats_url };
                 nats_connection = new NatsConnection(options);
                 await nats_connection.ConnectAsync();
                 connected = true;
 
-                // T: DEBUG
                 Debug.Log($"[NATS Receiver] Connected locally to {nats_url}");
+            }
+            catch (Exception)
+            {
+                retries++;
+                Debug.LogWarning($"[NATS Receiver] Waiting for server (Attempt {retries}/10)...");
+                await Task.Delay(1000);
+            }
+        }
+
+        is_connecting = false;
+
+        if (connected && nats_connection != null)
+        {
+            try
+            {
+                // Safely handle message listening with exception handling
+                await foreach (var msg in nats_connection.SubscribeAsync<string>(listen_subject))
+                {
+                    Debug.Log($"[NATS Receiver] Message on {msg.Subject}: {msg.Data}");
+                    process_msg(msg);
+                }
             }
             catch (Exception ex)
             {
-                retries++;
-
-                // T: DEBUG
-                Debug.LogWarning($"[NATS Receiver] Waiting for server (Attempt {retries}/10)...");
-
-                await Task.Delay(1000); // Wait 1 second before retrying
+                Debug.LogWarning($"[NATS Receiver] Subscription ended or connection lost: {ex.Message}");
             }
         }
-
-        if (connected)
+        else
         {
-            // T: Listen asynchronously in the background
-            await foreach (var msg in nats_connection.SubscribeAsync<string>(listen_subject))
-            {
-                // Note: This runs on a background thread. Debug.Log is thread-safe,
-                // but modifying Unity GameObjects/UI requires dispatching to the main thread.
-                Debug.Log($"[NATS Receiver] Message on {msg.Subject}: {msg.Data}");
-
-                // process_incoming_message(msg.Data);
-                process_msg(msg);
-            }
+            Debug.LogError("[NATS Receiver] Could not connect to NATS server after 10 attempts.");
         }
     }
 
-    // T: This is the function that is used to process the message
     private void process_msg(NatsMsg<string> msg)
     {
         try
         {
-            // T: Extract the category of the message from the Subject of it.
             int first_dot_index = msg.Subject.IndexOf('.') + 1;
-            String category = msg.Subject.Substring(first_dot_index, msg.Subject.Length - first_dot_index);
+            string category = msg.Subject.Substring(first_dot_index);
 
-            // T: DEBUG
-            Debug.Log($"[NATS Receiver] Category of the message: {category}");
-
-            switch(category)
+            switch (category)
             {
-                case "BUTTON_PRESS":
-                // T: DEBUG
-                Debug.Log("BUTTON_PRESS");
-
+                case "button_press":
+                    Debug.Log("[NATS Receiver] Button pressed");
                 break;
 
-                case "SLIDER_MOVE":
-                // T: DEBUG
-                Debug.Log("SLIDER_MOVE");
-
+                case "slider_move":
+                    Debug.Log("[NATS Receiver] Slider moved");
                 break;
 
                 default:
-                // T: DEBUG
-                Debug.Log($"[NATS Receiver] Not implemented the code to handle this category {category}");
+                    Debug.Log($"[NATS Receiver] Unhandled category: {category}");
                 break;
             }
         }
-        catch(Exception ex)
+        catch (Exception ex)
         {
-            // T: Error
-            Debug.LogError($"[NATS Receiver] Error during processing of messages: {ex.Message}");
+            Debug.LogError($"[NATS Receiver] Error processing message: {ex.Message}");
+        }
+    }
+
+    private async Task cleanup_connection()
+    {
+        if (nats_connection != null)
+        {
+            try
+            {
+                await nats_connection.DisposeAsync();
+            }
+            catch { }
+            finally
+            {
+                nats_connection = null;
+            }
         }
     }
 
     private async void OnDestroy()
     {
-        if (nats_connection != null)
-        {
-            await nats_connection.DisposeAsync();
-        }
+        await cleanup_connection();
     }
 }
