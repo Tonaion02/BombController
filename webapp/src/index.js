@@ -11,16 +11,32 @@ const slider_label = '.type-slider-label';
 
 const string_codec = StringCodec();
 
+// T: TODO Check if is it possible to substitute that with something that is better suited to categories
+const slider_move_category = "slider_move";
+const button_press_category = "button_press";
+
 async function connect_to_unity(host_ip)
 {
     const server_host = `ws://${host_ip}:8080`;
 
     try
     {
-        // T: Connect to Unity with WebSocket
+        // T: Connect to the WebSocket Server of Unity
         connection = await connect({
             servers: [server_host] 
         });
+
+        // T: Receive messages and process them (START)
+        const sub = connection.subscribe("input.>");
+
+        // T: TODO I want to move this out in a another fuction
+        (async () => {
+            for await (const msg of sub)
+            {
+                process_msg(msg);
+            }
+        })();
+        // T: Receive messages and process them (END)
 
         // T: DEBUG
         console.log("Connected to Unity via NATS!");
@@ -33,6 +49,34 @@ async function connect_to_unity(host_ip)
     }
 }
 
+function process_msg(msg)
+{
+    // T: Retrieve category of from the subject
+    const first_dot_index = msg.subject.indexOf(".") + 1;
+    const category = msg.subject.substring(first_dot_index);
+
+    // T: Decode the payload from uint8 to json
+    const text_payload = string_codec.decode(msg.data);
+    // T: Parse event from json
+    const event = JSON.parse(text_payload);
+
+    // T: DEBUG
+    console.log(`Received: ${category}`);
+    console.log(event);
+
+    // T: Dispatch messages on the base of the category (START)
+    if (category == slider_move_category)
+    {
+        const value_string = event.value.toString();
+
+        const slider = document.getElementById(event.id);
+        slider.value = value_string;
+        const slider_display = document.getElementById(event.id + "_sliderDisplay");
+        slider_display.textContent = value_string;
+    }
+    // T: Dispatch messages on the base of the category (END)
+}
+
 // T: On pointerdown
 function react_pointer_down(event)
 {
@@ -43,7 +87,7 @@ function react_pointer_down(event)
     if (button)
     {
         const button_id = button.id;
-        send_input('BUTTON_PRESS', { id: button_id });
+        send_input(button_press_category, { id: button_id });
         return;
     }
 }
@@ -71,7 +115,7 @@ function react_input(event)
         // T: DEBUG
         console.log(`Slider [${slider_id}] changed to: ${slider_val}`);
 
-        send_input('SLIDER_MOVE', { id: slider_id, value: slider_val});
+        send_input(slider_move_category, { id: slider_id, value: slider_val});
     }
 
     // T: DEBUG

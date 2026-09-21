@@ -11,7 +11,13 @@ With this structure, the controller can't be used if it's not connected, but, I 
 
 I think that I want to create something that display the number of users in that moment. (More debug than other)
 
+I have various doubt about WebApp client:
+- Is it better to generate event that you can answer in Javascript?
+- Is it better to create class that represent the event that are received from messages from other device?
+
 ## TO-DO
+
+- [ ] Understand how to handle sending of messages from Unity(Async, Await, maronn e patr extern).
 
 - [ ] WebSocket Server(NATS):
     - [x] Solve the problem of re-establish WebSocket Server when the scripts are re-compiled.
@@ -20,9 +26,10 @@ I think that I want to create something that display the number of users in that
     - [ ] Test if the new way of doing it works...
     - [ ] Introduce a better way to build the project, so for example an automatic way to download all the DLLs.
     - [ ] Find a way to print in a sort of dynamic console the state of the WebSocket Server.
-    - [ ] Check what is the TLS
+    - [ ] Check what is the TLS.
+    - [ ] Handle connections, especially the one that are inactive...
 
-- [ ] Understand how to create an ordering in how things happen(for example, if I need a OnEnable before another)
+- [ ] Understand how to create an ordering in how things happen(for example, if I need a OnEnable before another in Unity)
 - [ ] There are some errors with Permissions-Policy, probably introduced by nats.js.
 
 - Webapp:
@@ -32,9 +39,11 @@ I think that I want to create something that display the number of users in that
     - [ ] Pass to a PWA(Progressive WebApp)
     - Client Connection:
         - [ ] Clients needs to connect to all the right topics(for example all the topics of the object that need to keep track of the state)
+        - [ ] Understand better how wildcards works.
         - [ ] Enables controller only once the connection is established...
         - [ ] Give error when the connection is failed
         - [ ] Handle re-connection
+        - [ ] Handle disconnection
     - Framework to create controllers:
         - [ ] Start at least to think this part of the client.
 

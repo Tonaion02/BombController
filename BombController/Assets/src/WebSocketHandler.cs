@@ -165,6 +165,12 @@ public class WebSocketHandler : MonoBehaviour
 
                     SliderMovedEvent slider_moved_event = JsonUtility.FromJson<SliderMovedEvent>(msg.Data);
                     on_slider_moved?.Invoke(slider_moved_event);
+
+                    // T: TODO Here we have a problem to solve, how I notify 
+                    // to a client that sent this message that can ignore this message?
+                    // Do I need to introduce an original senderId?
+                    send_msg(category, msg.Data);
+                    // send_msg2();
                 break;
 
                 default:
@@ -180,8 +186,7 @@ public class WebSocketHandler : MonoBehaviour
         }
     }
 
-    // T: This can be used to send a message to a certain subject with some payload
-    private async void send_msg(string subject, string payload)
+    public void send_msg2()
     {
         if (nats_connection == null)
         {
@@ -193,10 +198,36 @@ public class WebSocketHandler : MonoBehaviour
         try
         {
             // T: Publish string payload asynchronously to the specified subject
-            await nats_connection.PublishAsync(subject, payload);
+            nats_connection.PublishAsync("input.porcodio", "");
 
             // T: DEBUG
+            Debug.Log($"[NATS Sender] Published to 'input.porcodio':  ");
+        }
+        catch (Exception ex)
+        {
+            // T: ERROR log if publishing fails
+            Debug.LogError($"[NATS Sender] Failed to publish message: {ex.Message}");
+        }
+    }
+
+    // T: This can be used to send a message to a certain subject with some payload
+    // T: TODO Check what is the problem with the fact that I omitted 'await'
+    private void send_msg(string subject, string payload)
+    {
+        if (nats_connection == null)
+        {
+            // T: DEBUG
+            Debug.LogWarning("[NATS Sender] Connection is not ready yet.");
+            return;
+        }
+
+        try
+        {
+            // T: DEBUG
             Debug.Log($"[NATS Sender] Published to '{subject}': {payload}");
+
+            // T: Publish string payload asynchronously to the specified subject
+            nats_connection.PublishAsync(subject, payload);
         }
         catch (Exception ex)
         {
