@@ -65,3 +65,71 @@ input[type="range"] {
     accent-color: #22c55e;
     cursor: pointer;
 }
+
+.overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background-color: rgba(10, 10, 12, 0.95);
+    backdrop-filter: blur(6px);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 9999;
+    transition: opacity 0.3s ease, visibility 0.3s ease;
+    opacity: 1;
+    visibility: visible;
+}
+
+.overlay.hidden {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+}
+
+
+.center-message {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 9999;
+  
+  padding: 1rem 2.5rem;
+  border-radius: 8px;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-size: 1.1rem;
+  font-weight: 600;
+  text-align: center;
+  box-shadow: 0 15px 30px rgba(0, 0, 0, 0.4);
+  
+  transition: opacity 0.3s ease, transform 0.3s ease;
+  opacity: 1;
+}
+
+.center-message.hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translate(-50%, -40%); /* Slides down slightly when hidden */
+}
+
+.lost-conn-text {
+  background-color: #2b1111;
+  color: #ff8a8a;
+  border: 1px solid #7f1d1d;
+}
+
+.error-text {
+  background-color: #2b1111;
+  color: #ff8a8a;
+  border: 1px solid #7f1d1d;
+}
+
+.success-text {
+  background-color: #0f291e;
+  color: #6ee7b7;
+  border: 1px solid #065f46;
+}

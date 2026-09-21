@@ -1092,6 +1092,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WebSocketHandler
   nats_url: nats://127.0.0.1:4222
   listen_subject: input.>
+  connection_request_subject: connection
 --- !u!1 &960726972
 GameObject:
   m_ObjectHideFlags: 0

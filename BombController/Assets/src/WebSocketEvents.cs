@@ -5,12 +5,25 @@ using UnityEngine;
 
 
 
+// T: TODO Probably these are useless...
+[Serializable]
+public class ConnectionRequest
+{
+    
+}
+
+[Serializable]
+public class ConnectionAnswer
+{
+    public string new_client_id;
+}
+
 // T: TODO Create a namespace when you discover how to they really work...
 [Serializable]
 public class BaseEvent
 {
-    // T: This is the id of the web element that generated the event
-    public string id;
+    public string id;           // T: This is the id of the web element that generated the event
+    public string client_id;    // T: This is the id that identify a specific user, useful for filtering.
 }
 
 [Serializable]

@@ -15,7 +15,10 @@ public class WebSocketHandler : MonoBehaviour
 
     [Header("Connection Settings")]
     [SerializeField] private string nats_url = "nats://127.0.0.1:4222";
+
     [SerializeField] private string listen_subject = "input.>";
+    // T: This is used to receive the requests for connection of a new device
+    [SerializeField] private string connection_request_subject = "connection";
 
     private NatsConnection nats_connection;
     private bool is_connecting = false;
@@ -41,8 +44,6 @@ public class WebSocketHandler : MonoBehaviour
 
     private void OnEnable()
     {
-        Debug.Log("Hello");
-
         _ = connect_and_listen();
     }
 
@@ -82,28 +83,59 @@ public class WebSocketHandler : MonoBehaviour
 
         if (connected && nats_connection != null)
         {
-            try
-            {
-                // Safely handle message listening with exception handling
-                await foreach (var msg in nats_connection.SubscribeAsync<string>(listen_subject))
-                {
-                    // T: DEBUG
-                    Debug.Log($"[NATS Receiver] Message on {msg.Subject}: {msg.Data}");
-
-                    // process_msg(msg);
-                    messages_queue.Enqueue(msg);
-                }
-            }
-            catch (Exception ex)
-            {
-                // T: Error
-                Debug.LogWarning($"[NATS Receiver] Subscription ended or connection lost: {ex.Message}");
-            }
+            _ = dispatch_connection_requests();
+            _ = dispatch_msgs();
         }
         else
         {
             // T: Error
             Debug.LogError("[NATS Receiver] Could not connect to NATS server after 10 attempts.");
+        }
+    }
+
+    private async Task dispatch_connection_requests()
+    {
+        try
+        {
+            await foreach (var msg in nats_connection.SubscribeAsync<string>(connection_request_subject))
+            {
+                // T: DEBUG
+                Debug.Log("New connection request!");
+
+                // T: TODO Check if the new generated client is different from the ones that I've already generated
+                string new_client_id = Guid.NewGuid().ToString();
+
+                if (!string.IsNullOrEmpty(msg.ReplyTo))
+                {
+                    await msg.ReplyAsync(new_client_id);
+                }                
+            }
+        }
+        catch (Exception ex)
+        {
+            // T: Error
+            Debug.LogWarning($"[NATS Receiver] Subscription ended or connection lost: {ex.Message}");
+        }
+    }
+
+    private async Task dispatch_msgs()
+    {
+        try
+        {
+            // Safely handle message listening with exception handling
+            await foreach (var msg in nats_connection.SubscribeAsync<string>(listen_subject))
+            {
+                // T: DEBUG
+                Debug.Log($"[NATS Receiver] Message on {msg.Subject}: {msg.Data}");
+
+                // process_msg(msg);
+                messages_queue.Enqueue(msg);
+            }
+        }
+        catch (Exception ex)
+        {
+            // T: Error
+            Debug.LogWarning($"[NATS Receiver] Subscription ended or connection lost: {ex.Message}");
         }
     }
 
@@ -183,30 +215,6 @@ public class WebSocketHandler : MonoBehaviour
         {
             // T: Error
             Debug.LogError($"[NATS Receiver] Error processing message: {ex.Message}");
-        }
-    }
-
-    public void send_msg2()
-    {
-        if (nats_connection == null)
-        {
-            // T: DEBUG
-            Debug.LogWarning("[NATS Sender] Connection is not ready yet.");
-            return;
-        }
-
-        try
-        {
-            // T: Publish string payload asynchronously to the specified subject
-            nats_connection.PublishAsync("input.porcodio", "");
-
-            // T: DEBUG
-            Debug.Log($"[NATS Sender] Published to 'input.porcodio':  ");
-        }
-        catch (Exception ex)
-        {
-            // T: ERROR log if publishing fails
-            Debug.LogError($"[NATS Sender] Failed to publish message: {ex.Message}");
         }
     }
 

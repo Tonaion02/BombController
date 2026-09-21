@@ -1,9 +1,10 @@
 // T: Import directly from your local files or CDN
-import { connect, StringCodec } from "./nats.js";
+import { connect, StringCodec, Events } from "./nats.js";
 
 const target_ip = window.location.hostname;
 
 let connection = null;
+let client_id = null;
 
 const type_btn = '.type-btn';
 const type_slider = '.type-slider';
@@ -11,9 +12,41 @@ const slider_label = '.type-slider-label';
 
 const string_codec = StringCodec();
 
+const connection_subject = "connection";
+
 // T: TODO Check if is it possible to substitute that with something that is better suited to categories
 const slider_move_category = "slider_move";
 const button_press_category = "button_press";
+
+let overlay = null;
+let success_connection_text = null;
+let error_connection_text = null;
+let lost_connection_text = null;
+
+// T: Request a new client id
+async function request_client_id()
+{
+    // T: Establish the id for this client (START)
+    try
+    {
+        const req = "a";
+        // T: TODO Regulate better the timeout...
+        let reply = await connection.request(connection_subject, string_codec.encode(req), { timeout: 3000 });
+
+        reply = string_codec.decode(reply.data);
+        // client_id = reply.new_client_id;
+
+        return reply;
+    }
+    catch(err)
+    {
+        // T: Error
+        console.error("No answer for new client id", err);
+    }
+
+    throw new Error("Failed to create a new client id");
+    // T: Establish the id for this client (END)
+}
 
 async function connect_to_unity(host_ip)
 {
@@ -23,8 +56,13 @@ async function connect_to_unity(host_ip)
     {
         // T: Connect to the WebSocket Server of Unity
         connection = await connect({
-            servers: [server_host] 
+            servers: [server_host],
+            maxReconnectAttempts: -1,       // T: Keep attempting reconnection indefinitely
+            reconnectTimeWait: 500,
         });
+
+        // T: Establish the id for this client with Unity
+        client_id = await request_client_id;
 
         // T: Receive messages and process them (START)
         const sub = connection.subscribe("input.>");
@@ -38,14 +76,64 @@ async function connect_to_unity(host_ip)
         })();
         // T: Receive messages and process them (END)
 
+        // T: This is an async function that is used to monitor the status
+        // of the connection, and to adapt the behaviour of the application
+        // on the base of it.
+        monitor_connection_status();
+
         // T: DEBUG
         console.log("Connected to Unity via NATS!");
+
+        // T: Remove the overlay when you are connected
+        overlay.classList.add('hidden');
     }
     catch (err)
     {
-        // T: TODO Display the error
-        // T: Error
+        overlay.classList.remove('hidden');
+        error_connection_text.classList.remove('hidden');
+
+        // T: TODO probably it's necessary to fall-back to a logic of re-connection?
+
+        // T: ERROR
         console.error("Connection to Unity failed:", err);
+    }
+}
+
+// T: This function is used to monitor the status of the connection.
+// The function try the reconnection in the case in which the connection is interrupted.
+async function monitor_connection_status()
+{
+    for await (const status of connection.status())
+    {
+        switch (status.type)
+        {
+        case Events.Disconnect:
+        case "disconnect":
+            // T: DEBUG
+            console.warn("[Web App] Lost connection to NATS server.");
+
+            overlay.classList.remove('hidden');
+            lost_connection_text.classList.remove('hidden');
+        break;
+
+        case Events.Reconnect:
+        case "reconnect":
+            // T: DEBUG
+            console.log(`[Web App] Reconnected to NATS server`);
+
+            overlay.classList.add('hidden');
+            lost_connection_text.classList.add('hidden');
+        break;
+
+        case Events.Error:
+        case "error":
+            // T: ERROR
+            console.error(`[Web App] NATS Error: ${status.data}`);
+            
+            overlay.classList.remove('hidden');
+            error_connection_text.classList.remove('hidden');
+        break;
+        }
     }
 }
 
@@ -96,12 +184,15 @@ function react_pointer_down(event)
 function react_pointer_up(event)
 {
     // T: DEBUG
-    console.log(event);
+    // console.log(event);
 }
 
 // T: On input reaction
 function react_input(event)
 {
+    // T: DEBUG
+    console.log(event);
+
     const slider = event.target.closest(type_slider);
 
     if (slider)
@@ -117,11 +208,9 @@ function react_input(event)
 
         send_input(slider_move_category, { id: slider_id, value: slider_val});
     }
-
-    // T: DEBUG
-    console.log(event);
 }
 
+// T: TODO rename this function, it's more the function to send a message than an input
 function send_input(action, value)
 {
     if (!connection)
@@ -132,7 +221,6 @@ function send_input(action, value)
     const payload = JSON.stringify(value);
 
     // T: Publish payload to the subject Unity is listening to
-    // connection.publish("unity.input", string_codec.encode(payload));
     connection.publish(`input.${action.toLowerCase()}`, string_codec.encode(payload));
 
     // T: DEBUG
@@ -141,6 +229,11 @@ function send_input(action, value)
 
 function on_dom_content_loaded()
 {
+    overlay = document.getElementsByClassName("overlay")[0];
+    success_connection_text = document.getElementsByClassName("success-text")[0];
+    error_connection_text = document.getElementsByClassName("error-text")[0];
+    lost_connection_text = document.getElementsByClassName("lost-conn-text")[0];
+
     document.addEventListener('pointerdown', react_pointer_down);
     document.addEventListener('pointerup', react_pointer_up);
     document.addEventListener('input', react_input);

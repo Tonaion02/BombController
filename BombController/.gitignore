@@ -10,7 +10,7 @@
 /[Uu]ser[Ss]ettings/
 /[Mm]emoryCaptures/
 /[Aa]ssets/AssetStoreTools*
-
+bin
 # =========================================================================
 # IDE & Solution Files
 # =========================================================================
@@ -44,6 +44,10 @@ Assembly-CSharp.csproj
 *.unitypackage
 *.app
 sysinfo.txt
+/[Aa]ssets/Plugins/NATS/*.*
+/[Aa]ssets/Plugins/NATS.meta
+/[Aa]ssets/StreamingAssets/WebSocketServer/
+/[Aa]ssets/StreamingAssets/WebSocketServer.meta
 
 # =========================================================================
 # OS Generated Files

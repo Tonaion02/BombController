@@ -6,17 +6,24 @@
 
         <title>BombController</title>
 
+        <!-- T: TODO Split styling in more files-->
         <link rel="stylesheet" href="style.css">
     </head>
 
     <body>
 
-        <div class="control-container">
-            <button id="actionBtn1" class="type-btn style-btn">ACTION</button>
+        <div class="overlay">
+            <div class="center-message error-text hidden">Error during connection!</div>
+            <div class="center-message lost-conn-text hidden">Lost connection!</div>
+            <div class="center-message success-text hidden">Connected</div>
         </div>
 
         <div class="control-container">
-            <button id="actionBtn2" class="type-btn style-btn">ACTION2</button>
+            <button id="actionBtn1" class="type-btn style-btn">Action</button>
+        </div>
+
+        <div class="control-container">
+            <button id="actionBtn2" class="type-btn style-btn">Action 2</button>
         </div>
 
         <div class="control-container">

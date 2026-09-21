@@ -22,9 +22,9 @@ I have various doubt about WebApp client:
 - [ ] WebSocket Server(NATS):
     - [x] Solve the problem of re-establish WebSocket Server when the scripts are re-compiled.
     - [ ] Check better the code that start the WebSocket Server and the code of WebSocketHandler.
-    - [ ] Indigate what is DontDestroyOnLoad... can't understand
-    - [ ] Test if the new way of doing it works...
-    - [ ] Introduce a better way to build the project, so for example an automatic way to download all the DLLs.
+    - [x] Investigate what is DontDestroyOnLoad... can't understand
+    - [x] Test if the new way of doing it works...
+    - [x] Introduce a better way to build the project, so for example an automatic way to download all the DLLs.
     - [ ] Find a way to print in a sort of dynamic console the state of the WebSocket Server.
     - [ ] Check what is the TLS.
     - [ ] Handle connections, especially the one that are inactive...
@@ -34,16 +34,17 @@ I have various doubt about WebApp client:
 
 - Webapp:
     - [ ] Give the possibility to forward messages of some button click... for multiple reasons.
-    - [ ] Implement the slider
-    - [ ] Sync the slider about all the connected devices
+    - [x] Implement the slider
+    - [x] Sync the slider about all the connected devices
     - [ ] Pass to a PWA(Progressive WebApp)
     - Client Connection:
-        - [ ] Clients needs to connect to all the right topics(for example all the topics of the object that need to keep track of the state)
-        - [ ] Understand better how wildcards works.
-        - [ ] Enables controller only once the connection is established...
-        - [ ] Give error when the connection is failed
-        - [ ] Handle re-connection
-        - [ ] Handle disconnection
+        - [ ] Establish an id for each connection, or at least for each device that is connected
+        - [x] Clients needs to connect to all the right topics(for example all the topics of the object that need to keep track of the state)
+        - [x] Understand better how wildcards works.
+        - [x] Enables controller only once the connection is established...
+        - [x] Give error when the connection is failed
+        - [x] Handle re-connection
+        - [x] Handle disconnection
     - Framework to create controllers:
         - [ ] Start at least to think this part of the client.
 
