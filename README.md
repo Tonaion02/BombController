@@ -10,6 +10,9 @@ This project is a Unity package that can be used to have a ready-made WebApp tha
 ```bash
 git clone git@github.com:Tonaion02/BombController.git
 
+# Retrieve all the dependencies that are necessary to make working NATS
+dotnet publish Dependencies.csproj -c Release -o Assets/Plugins/NATS
+
 # Start the webserver
 cd webapp
 npm install
