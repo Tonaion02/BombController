@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <ServerOutputDir>$(MSBuildProjectDirectory)\Assets\StreamingAssets\WebSocketServer</ServerOutputDir>
+    <!-- Prevent .NET from compiling Unity C# scripts found in subfolders -->
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="NATS.Client.Core" Version="2.5.0" />
+  </ItemGroup>
+
+  <Target Name="FetchNatsServer" BeforeTargets="Build" Condition="!Exists('$(ServerOutputDir)\nats-server.exe')">
+    <PropertyGroup>
+      <NatsVersion>v2.10.12</NatsVersion>
+      <ServerZip>nats-server-$(NatsVersion)-windows-amd64.zip</ServerZip>
+      <ServerUrl>https://github.com/nats-io/nats-server/releases/download/$(NatsVersion)/$(ServerZip)</ServerUrl>
+    </PropertyGroup>
+
+    <Message Text="[NATS Setup] Downloading nats-server.exe into StreamingAssets/WebSocketServer..." Importance="high" />
+    <MakeDir Directories="$(ServerOutputDir)" Condition="!Exists('$(ServerOutputDir)')" />
+    <DownloadFile SourceUrl="$(ServerUrl)" DestinationFolder="$(MSBuildProjectDirectory)" />
+    <Unzip SourceFiles="$(MSBuildProjectDirectory)\$(ServerZip)" DestinationFolder="$(MSBuildProjectDirectory)\temp_nats" />
+    <Move SourceFiles="$(MSBuildProjectDirectory)\temp_nats\nats-server-$(NatsVersion)-windows-amd64\nats-server.exe" 
+          DestinationFolder="$(ServerOutputDir)" />
+    <RemoveDir Directories="$(MSBuildProjectDirectory)\temp_nats" />
+    <Delete Files="$(MSBuildProjectDirectory)\$(ServerZip)" />
+  </Target>
+
+</Project>
