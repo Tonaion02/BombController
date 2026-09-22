@@ -12,6 +12,8 @@ const slider_label = '.type-slider-label';
 
 const string_codec = StringCodec();
 
+const input_send_subject = "input.unity";
+const input_receive_subject = "input.client.>";
 const connection_subject = "connection";
 
 // T: TODO Check if is it possible to substitute that with something that is better suited to categories
@@ -29,7 +31,7 @@ async function request_client_id()
     // T: Establish the id for this client (START)
     try
     {
-        const req = "a";
+        const req = "";
         // T: TODO Regulate better the timeout...
         let reply = await connection.request(connection_subject, string_codec.encode(req), { timeout: 3000 });
 
@@ -61,12 +63,12 @@ async function connect_to_unity(host_ip)
         });
 
         // T: Establish the id for this client with Unity
-        client_id = await request_client_id;
+        client_id = await request_client_id();
 
         // T: Receive messages and process them (START)
-        const sub = connection.subscribe("input.>");
+        const sub = connection.subscribe(input_receive_subject);
 
-        // T: TODO I want to move this out in a another fuction
+        // T: TODO Move this out in a another fuction
         (async () => {
             for await (const msg of sub)
             {
@@ -81,7 +83,7 @@ async function connect_to_unity(host_ip)
         monitor_connection_status();
 
         // T: DEBUG
-        console.log("Connected to Unity via NATS!");
+        console.log(`Connected to Unity via NATS! client_id: ${client_id}`);
 
         // T: Remove the overlay when you are connected
         overlay.classList.add('hidden');
@@ -139,8 +141,10 @@ async function monitor_connection_status()
 function process_msg(msg)
 {
     // T: Retrieve category of from the subject
-    const first_dot_index = msg.subject.indexOf(".") + 1;
-    const category = msg.subject.substring(first_dot_index);
+    let first_dot_index = msg.subject.indexOf(".") + 1;
+    const discard_category = msg.subject.substring(first_dot_index);
+    first_dot_index = discard_category.indexOf(".") + 1;
+    const category = discard_category.substring(first_dot_index);
 
     // T: DEBUG
     console.log(`Received: ${category}`);
@@ -184,6 +188,7 @@ function react_pointer_down(event)
     if (button)
     {
         const button_id = button.id;
+
         send_input(button_press_category, { id: button_id });
  
         return;
@@ -209,14 +214,15 @@ function react_input(event)
     {
         const slider_id = slider.id;
         const slider_val = slider.valueAsNumber;
+        const forward = JSON.parse(slider.dataset.forward);
 
         const slider_display = document.getElementById(slider_id + "_sliderDisplay");
         slider_display.textContent = slider_val;
 
         // T: DEBUG
-        console.log(`Slider [${slider_id}] changed to: ${slider_val}`);
+        console.log(`Slider [${slider_id}] changed to: ${slider_val} forward: ${forward}`);
 
-        send_input(slider_move_category, { id: slider_id, value: slider_val});
+        send_input(slider_move_category, { id: slider_id, value: slider_val, forward: forward});
     }
 }
 
@@ -231,7 +237,7 @@ function send_input(action, value)
     const payload = JSON.stringify(value);
 
     // T: Publish payload to the subject Unity is listening to
-    connection.publish(`input.${action.toLowerCase()}`, string_codec.encode(payload));
+    connection.publish(`${input_send_subject}.${action.toLowerCase()}`, string_codec.encode(payload));
 
     // T: DEBUG
     console.log("Sent to Unity:", payload);

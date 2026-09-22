@@ -16,7 +16,8 @@ public class WebSocketHandler : MonoBehaviour
     [Header("Connection Settings")]
     [SerializeField] private string nats_url = "nats://127.0.0.1:4222";
 
-    [SerializeField] private string listen_subject = "input.>";
+    [SerializeField] private string listen_subject = "input.unity.>";
+    [SerializeField] private string client_subject = "input.client";
     // T: This is used to receive the requests for connection of a new device
     [SerializeField] private string connection_request_subject = "connection";
 
@@ -111,7 +112,7 @@ public class WebSocketHandler : MonoBehaviour
                 if (!string.IsNullOrEmpty(msg.ReplyTo))
                 {
                     await msg.ReplyAsync(new_client_id);
-                }                
+                }
             }
         }
         catch (Exception ex)
@@ -167,6 +168,8 @@ public class WebSocketHandler : MonoBehaviour
 
 
 
+
+
     private void Update()
     {
         while (messages_queue.TryDequeue(out NatsMsg<string> msg))
@@ -181,7 +184,9 @@ public class WebSocketHandler : MonoBehaviour
         try
         {
             int first_dot_index = msg.Subject.IndexOf('.') + 1;
-            string category = msg.Subject.Substring(first_dot_index);
+            string discard_first_subject = msg.Subject.Substring(first_dot_index);
+            first_dot_index = discard_first_subject.IndexOf('.') + 1;
+            string category = discard_first_subject.Substring(first_dot_index);
 
             // T: OPT Probably this is inefficient, I can evitate to do that using directly the subjects to dispatch
             // BaseEvent base_event = JsonUtility.FromJson<BaseEvent>(msg.Data);
@@ -203,7 +208,14 @@ public class WebSocketHandler : MonoBehaviour
                     SliderMovedEvent slider_moved_event = JsonUtility.FromJson<SliderMovedEvent>(msg.Data);
                     on_slider_moved?.Invoke(slider_moved_event);
 
-                    send_msg(category, msg.Data);
+                    // T: TODO It's probably better to apply this logic to all the events...
+                    if (slider_moved_event.forward == true)
+                    {
+                        slider_moved_event.forward = false;
+                        // T: TODO set the forward field to false
+                        send_msg(category, msg.Data);
+                        // send_msg(category, JsonUtility.ToJson(slider_moved_event));
+                    }
                 break;
 
                 default:
@@ -232,6 +244,8 @@ public class WebSocketHandler : MonoBehaviour
 
         try
         {
+            subject = client_subject + "." + subject;
+
             // T: DEBUG
             Debug.Log($"[NATS Sender] Published to '{subject}': {payload}");
 
@@ -269,6 +283,5 @@ public class WebSocketHandler : MonoBehaviour
             // T: ERROR log if publishing fails
             Debug.LogError($"[NATS Sender] Failed to publish message: {ex.Message}");
         }
-
     }
 }

@@ -14,6 +14,8 @@ cd BombController
 # Retrieve all the dependencies that are necessary to make working NATS
 dotnet publish Dependencies.csproj -c Release -o Assets/Plugins/NATS
 
+cd ..
+
 # Start the webserver
 cd webapp
 npm install

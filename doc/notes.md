@@ -46,6 +46,7 @@ I have various doubt about WebApp client:
         - [x] Give error when the connection is failed
         - [x] Handle re-connection
         - [x] Handle disconnection
+        - [ ] After re-connection the same client_id is used? In that case, is it correct?
     - Framework to create controllers:
         - [ ] Start at least to think this part of the client.
 

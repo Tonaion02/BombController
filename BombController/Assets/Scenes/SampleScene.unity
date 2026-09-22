@@ -1091,7 +1091,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WebSocketHandler
   nats_url: nats://127.0.0.1:4222
-  listen_subject: input.>
+  listen_subject: input.unity.>
+  client_subject: input.client
   connection_request_subject: connection
 --- !u!1 &960726972
 GameObject:
@@ -1178,7 +1179,7 @@ MonoBehaviour:
       m_Calls:
       - m_Target: {fileID: 960003822}
         m_TargetAssemblyTypeName: WebSocketHandler, Assembly-CSharp
-        m_MethodName: send_msg2
+        m_MethodName: test_send_msg
         m_Mode: 1
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
