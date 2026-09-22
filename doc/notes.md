@@ -77,6 +77,19 @@ I have various doubt about WebApp client:
 |  |  |  |
 |  |  |  |
 
+## Eventual competitors
+
+| Ref | Link | notes |
+|-----|------|-------|
+| VirtualGamePad | https://kitswas.github.io/VirtualGamePad/ | It is an application. It's not clear how much is customizable. |
+| NodeGamepad | https://github.com/carldanley/node-gamepad | Open-source but it seems that repo is archived. It seems that there is a list of limited controllers. |
+| AirConsole |  | Very similar to what we want to develop. It's a Unity SDK + Javascript API that give the possibility to develop something like that. |
+| HappyFunTime | https://github.com/greggman/happyfuntimes? | Really similar to AirConsole, currently deprecated for various problem. |
+| Open Stage Control | https://framagit.org/jean-emmanuel/open-stage-control | Thereotically it's really good, pratically it seems that is really clunky. |
+|  |  |  |
+
+
+
 ## Configuration
 
 First of all, you need to choose the right scene. So, choose between scenes the 'SampleScene'.
