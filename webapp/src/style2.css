@@ -1,0 +1,47 @@
+/* T: Same style as style.css */
+* {
+    box-sizing: border-box;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+html, body {
+    overscroll-behavior-y: auto;
+
+    touch-action: pan-y;
+    overflow-y: auto;
+}
+
+body {
+    font-family: system-ui, -apple-system, sans-serif;
+    background-color: #121214;
+    color: #ffffff;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start; /* Aligns content to the top */
+    align-items: center;
+    height: 100vh;
+    margin: 0;
+    padding-top: 40px; /* Safe padding for status bar/camera notch */
+    /* touch-action: none; */
+    gap: 30px;
+}
+/* T: Same style as style.css */
+
+
+
+
+
+.red-quad {
+    background-color: red;
+    width: 70%;
+    height: 200px;
+    max-width: 300px;
+
+    /* T: Force the width to be equal to the height */
+    /* aspect-ratio: 1; */
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
