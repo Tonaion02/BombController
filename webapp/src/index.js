@@ -34,7 +34,6 @@ async function request_client_id()
         let reply = await connection.request(connection_subject, string_codec.encode(req), { timeout: 3000 });
 
         reply = string_codec.decode(reply.data);
-        // client_id = reply.new_client_id;
 
         return reply;
     }
@@ -143,13 +142,21 @@ function process_msg(msg)
     const first_dot_index = msg.subject.indexOf(".") + 1;
     const category = msg.subject.substring(first_dot_index);
 
+    // T: DEBUG
+    console.log(`Received: ${category}`);
+
+    // T: Discard when the message is empty
+    if(msg.data == "")
+    {
+        return;
+    }
+
     // T: Decode the payload from uint8 to json
     const text_payload = string_codec.decode(msg.data);
     // T: Parse event from json
     const event = JSON.parse(text_payload);
 
     // T: DEBUG
-    console.log(`Received: ${category}`);
     console.log(event);
 
     // T: Dispatch messages on the base of the category (START)
@@ -161,6 +168,8 @@ function process_msg(msg)
         slider.value = value_string;
         const slider_display = document.getElementById(event.id + "_sliderDisplay");
         slider_display.textContent = value_string;
+
+        return;
     }
     // T: Dispatch messages on the base of the category (END)
 }
@@ -176,6 +185,7 @@ function react_pointer_down(event)
     {
         const button_id = button.id;
         send_input(button_press_category, { id: button_id });
+ 
         return;
     }
 }

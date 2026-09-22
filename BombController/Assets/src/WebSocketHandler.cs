@@ -74,7 +74,10 @@ public class WebSocketHandler : MonoBehaviour
             catch (Exception)
             {
                 retries++;
+
+                // T: DEBUG
                 Debug.LogWarning($"[NATS Receiver] Waiting for server (Attempt {retries}/10)...");
+
                 await Task.Delay(1000);
             }
         }
@@ -88,7 +91,7 @@ public class WebSocketHandler : MonoBehaviour
         }
         else
         {
-            // T: Error
+            // T: ERROR
             Debug.LogError("[NATS Receiver] Could not connect to NATS server after 10 attempts.");
         }
     }
@@ -113,7 +116,7 @@ public class WebSocketHandler : MonoBehaviour
         }
         catch (Exception ex)
         {
-            // T: Error
+            // T: ERROR
             Debug.LogWarning($"[NATS Receiver] Subscription ended or connection lost: {ex.Message}");
         }
     }
@@ -128,13 +131,12 @@ public class WebSocketHandler : MonoBehaviour
                 // T: DEBUG
                 Debug.Log($"[NATS Receiver] Message on {msg.Subject}: {msg.Data}");
 
-                // process_msg(msg);
                 messages_queue.Enqueue(msg);
             }
         }
         catch (Exception ex)
         {
-            // T: Error
+            // T: ERROR
             Debug.LogWarning($"[NATS Receiver] Subscription ended or connection lost: {ex.Message}");
         }
     }
@@ -181,6 +183,9 @@ public class WebSocketHandler : MonoBehaviour
             int first_dot_index = msg.Subject.IndexOf('.') + 1;
             string category = msg.Subject.Substring(first_dot_index);
 
+            // T: OPT Probably this is inefficient, I can evitate to do that using directly the subjects to dispatch
+            // BaseEvent base_event = JsonUtility.FromJson<BaseEvent>(msg.Data);
+
             switch (category)
             {
                 case "button_press":
@@ -198,11 +203,7 @@ public class WebSocketHandler : MonoBehaviour
                     SliderMovedEvent slider_moved_event = JsonUtility.FromJson<SliderMovedEvent>(msg.Data);
                     on_slider_moved?.Invoke(slider_moved_event);
 
-                    // T: TODO Here we have a problem to solve, how I notify 
-                    // to a client that sent this message that can ignore this message?
-                    // Do I need to introduce an original senderId?
                     send_msg(category, msg.Data);
-                    // send_msg2();
                 break;
 
                 default:
@@ -242,5 +243,32 @@ public class WebSocketHandler : MonoBehaviour
             // T: ERROR log if publishing fails
             Debug.LogError($"[NATS Sender] Failed to publish message: {ex.Message}");
         }
+    }
+
+    // T: TODO In the future this method will be removed, it's only for testing purpose to test
+    // if the connection is ready and everything works.
+    public void test_send_msg()
+    {
+        if (nats_connection == null)
+        {
+            // T: DEBUG
+            Debug.LogWarning("[NATS Sender] Connection is not ready yet.");
+            return;
+        }
+
+        try
+        {
+            // T: DEBUG
+            Debug.Log($"[NATS Sender] Published a test message");
+
+            // T: Publish string payload asynchronously to the specified subject
+            nats_connection.PublishAsync("input.test_send_msg", "");
+        }
+        catch (Exception ex)
+        {
+            // T: ERROR log if publishing fails
+            Debug.LogError($"[NATS Sender] Failed to publish message: {ex.Message}");
+        }
+
     }
 }

@@ -33,6 +33,7 @@ I have various doubt about WebApp client:
 - [ ] There are some errors with Permissions-Policy, probably introduced by nats.js.
 
 - Webapp:
+    - [ ] For how message dispatching is handled, it's not possible to receive a message that isn't sent on a specific subject beside input.*.
     - [ ] Give the possibility to forward messages of some button click... for multiple reasons.
     - [x] Implement the slider
     - [x] Sync the slider about all the connected devices
