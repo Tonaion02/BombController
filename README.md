@@ -18,7 +18,7 @@ cd ..
 
 # Generate certificate that are necessary to bypass https and wss
 # NOTE Substitute "your_ip_address" with your ip address
-mkdir -p ./certs
+mkdir -p certs
 mkcert -install
 mkcert -cert-file ./certs/cert.pem -key-file ./certs/key.pem your_ip_address localhost 127.0.0.1
 # Locate the rootCA.pem, provide it to every other client

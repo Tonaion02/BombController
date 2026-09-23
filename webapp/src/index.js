@@ -1,6 +1,8 @@
 // T: Import directly from your local files or CDN
 import { connect, StringCodec, Events } from "./nats.js";
 
+const debug_overlay = true;
+
 const target_ip = window.location.hostname;
 
 let connection = null;
@@ -21,6 +23,10 @@ const connection_subject = "connection";
 const slider_move_category = "slider_move";
 const button_press_category = "button_press";
 const button_released_category = "button_released";
+
+let debug_overlay_x = null;
+let debug_overlay_y = null;
+let debug_overlay_z = null;
 
 let overlay = null;
 let success_connection_text = null;
@@ -238,6 +244,27 @@ function react_input(event)
     }
 }
 
+// T: TODO Implement it to detec motion
+function react_devicemotion()
+{
+
+}
+
+// T: On device rotation
+function react_deviceorientation(event)
+{
+    // T: DEBUG
+    console.log(event);
+
+    const alpha = event.alpha; // T: Z-axis rotation (0° to 360°) - Yaw / Compass
+    const beta  = event.beta;  // T: X-axis rotation (-180° to 180°) - Pitch (Front/Back)
+    const gamma = event.gamma; // T: Y-axis rotation (-90° to 90°) - Roll (Left/Right)
+
+    debug_overlay_x.textContent = `x: ${beta.toFixed(2)}`;
+    debug_overlay_y.textContent = `y: ${alpha.toFixed(2)}`;
+    debug_overlay_z.textContent = `z: ${gamma.toFixed(2)}`;
+}
+
 // T: TODO rename this function, it's more the function to send a message than an input
 function send_msg(action, value)
 {
@@ -269,6 +296,16 @@ function on_dom_content_loaded()
         console.log("The context is secure");
     }
 
+    if (debug_overlay)
+    {
+        const debug_overlay_element = document.getElementsByClassName("debug-overlay")[0];
+        debug_overlay_element.classList.remove("debug-overlay-hidden");
+
+        debug_overlay_x = document.getElementById("debug-overlay-x");
+        debug_overlay_y = document.getElementById("debug-overlay-y");
+        debug_overlay_z = document.getElementById("debug-overlay-z");
+    }
+
     overlay = document.getElementsByClassName("overlay")[0];
     success_connection_text = document.getElementsByClassName("success-text")[0];
     error_connection_text = document.getElementsByClassName("error-text")[0];
@@ -277,6 +314,8 @@ function on_dom_content_loaded()
     document.addEventListener('pointerdown', react_pointer_down);
     document.addEventListener('pointerup', react_pointer_up);
     document.addEventListener('input', react_input);
+
+    window.addEventListener('deviceorientation', react_deviceorientation);
 
     // T: Connect to the 'server'
     connect_to_unity(target_ip);

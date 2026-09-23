@@ -1,69 +1,69 @@
 * {
-    box-sizing: border-box;
-    user-select: none;
-    -webkit-user-select: none;
+  box-sizing: border-box;
+  user-select: none;
+  -webkit-user-select: none;
 }
 
 html, body {
-    overscroll-behavior-y: auto;
+  overscroll-behavior-y: auto;
 
-    touch-action: pan-y;
-    overflow-y: auto;
+  touch-action: pan-y;
+  overflow-y: auto;
 }
 
 body {
-    font-family: system-ui, -apple-system, sans-serif;
-    background-color: #121214;
-    color: #ffffff;
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-start; /* Aligns content to the top */
-    align-items: center;
-    height: 100vh;
-    margin: 0;
-    padding-top: 40px; /* Safe padding for status bar/camera notch */
-    /* touch-action: none; */
-    gap: 30px;
+  font-family: system-ui, -apple-system, sans-serif;
+  background-color: #121214;
+  color: #ffffff;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start; /* Aligns content to the top */
+  align-items: center;
+  height: 100vh;
+  margin: 0;
+  padding-top: 40px; /* Safe padding for status bar/camera notch */
+  /* touch-action: none; */
+  gap: 30px;
 }
 
 .control-container {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    width: 85%;
-    max-width: 320px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 85%;
+  max-width: 320px;
 }
 
 .style-btn {
-    width: 100%;
-    padding: 20px;
-    font-size: 1.25rem;
-    font-weight: bold;
-    color: #ffffff;
-    background-color: #3b82f6;
-    border: none;
-    border-radius: 12px;
-    box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+  width: 100%;
+  padding: 20px;
+  font-size: 1.25rem;
+  font-weight: bold;
+  color: #ffffff;
+  background-color: #3b82f6;
+  border: none;
+  border-radius: 12px;
+  box-shadow: 0 4px 6px rgba(0,0,0,0.3);
 
-    /* T: This option is really usefull, it's possible to disabilitate with this for example the refresh scrolling down on android devices...*/
-    /* touch-action: manipulation; */ 
+  /* T: This option is really usefull, it's possible to disabilitate with this for example the refresh scrolling down on android devices...*/
+  /* touch-action: manipulation; */ 
 }
 
 .style-btn:active {
-    background-color: #1d4ed8;
-    transform: translateY(2px);
+  background-color: #1d4ed8;
+  transform: translateY(2px);
 }
 
 label {
-    margin-bottom: 12px;
-    font-size: 1.1rem;
+  margin-bottom: 12px;
+  font-size: 1.1rem;
 }
 
 input[type="range"] {
-    width: 100%;
-    height: 12px;
-    accent-color: #22c55e;
-    cursor: pointer;
+  width: 100%;
+  height: 12px;
+  accent-color: #22c55e;
+  cursor: pointer;
 }
 
 
@@ -135,6 +135,10 @@ input[type="range"] {
 }
 /* T: This is the dpad style (END)*/
 
+
+
+
+
 /* T: This is the style for  overlay and status messages (START)*/
 .overlay {
     position: fixed;
@@ -205,3 +209,44 @@ input[type="range"] {
   border: 1px solid #065f46;
 }
 /* T: This is the style for  overlay and status messages (END)*/
+
+
+
+
+
+/* T: This is the style for the debug overlay (START)*/
+.debug-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: transparent;
+  pointer-events: none; /* T: Touches/clicks pass through to canvas/UI behind */
+  z-index: 9999; /* T: Stays above all game elements */
+}
+
+/* T: Container pinned strictly to the top-left corner */
+.debug-overlay-top-left {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  display: flex;
+  flex-direction: column; /* T: Stacks the values vertically */
+  gap: 4px; /* T: Space between rows */
+}
+
+/* T: Individual text row styling */
+.debug-overlay-write {
+  color: #009d08;
+  font-family: monospace;
+  font-size: 1.0rem;
+  font-weight: bold;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
+  line-height: 1.2;
+}
+
+.debug-overlay-hidden {
+  visibility: hidden;
+}
+/* T: This is the style for the debug overlay (END)*/
