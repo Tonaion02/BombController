@@ -67,7 +67,7 @@ public class TestHandleEvent : MonoBehaviour
     private void dir_cube(ButtonPressedEvent button_pressed_event)
     {
         // T: DEBUG
-        Debug.Log("dir_cube");
+        // Debug.Log("dir_cube");
 
         if(button_pressed_event.id == "dpad_up")
         {
@@ -90,7 +90,7 @@ public class TestHandleEvent : MonoBehaviour
     private void undir_cube(ButtonReleasedEvent button_released_event)
     {
         // T: DEBUG
-        Debug.Log("undir_cube");
+        // Debug.Log("undir_cube");
 
         if(button_released_event.id == "dpad_up"
         || button_released_event.id == "dpad_right"

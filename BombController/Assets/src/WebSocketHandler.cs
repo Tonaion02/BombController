@@ -27,6 +27,7 @@ public class WebSocketHandler : MonoBehaviour
     public static event Action<ButtonPressedEvent> on_button_pressed;
     public static event Action<ButtonReleasedEvent> on_button_released;
     public static event Action<SliderMovedEvent> on_slider_moved;
+    public static event Action<DeviceRotationEvent> on_device_rotation;
 
     // T: This is the queue that is used to store the messages that are received
     private readonly ConcurrentQueue<NatsMsg<string>> messages_queue = new ConcurrentQueue<NatsMsg<string>>();
@@ -227,10 +228,17 @@ public class WebSocketHandler : MonoBehaviour
                     if (slider_moved_event.forward == true)
                     {
                         slider_moved_event.forward = false;
-                        // T: TODO set the forward field to false
+                        // T: TODO set the forward field to false, and send that message, not this...
                         send_msg(category, msg.Data);
-                        // send_msg(category, JsonUtility.ToJson(slider_moved_event));
                     }
+                break;
+
+                case "device_rotation":
+                    // T: DEBUG
+                    Debug.Log($"[NATS Receiver] Device rotation");
+
+                    DeviceRotationEvent device_rotation_event = JsonUtility.FromJson<DeviceRotationEvent>(msg.Data);
+                    on_device_rotation?.Invoke(device_rotation_event);
                 break;
 
                 default:

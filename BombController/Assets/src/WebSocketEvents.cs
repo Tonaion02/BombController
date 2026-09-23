@@ -33,6 +33,15 @@ public class SliderMovedEvent : BaseEvent
     public int value;
 }
 
+// T: TODO This event needs to be defined better
+[Serializable]
+public class DeviceRotationEvent : BaseEvent
+{
+    public int alpha;
+    public int beta;
+    public int gamma;
+}
+
 [Serializable]
 public class ToggleSwitchEvent : BaseEvent
 {
