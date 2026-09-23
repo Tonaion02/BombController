@@ -8,6 +8,7 @@ using UnityEngine;
 public class TestHandleEvent : MonoBehaviour
 {
     [SerializeField] private SoundManager sound_manager;
+    private int current_direction = -1;
 
     public void OnEnable()
     {
@@ -17,6 +18,10 @@ public class TestHandleEvent : MonoBehaviour
 
         WebSocketHandler.on_button_pressed += play_music;
         WebSocketHandler.on_button_pressed += change_color_cube;
+
+        WebSocketHandler.on_button_pressed += dir_cube;
+        WebSocketHandler.on_button_released += undir_cube;
+
         WebSocketHandler.on_slider_moved += rotate_cube;
     }
 
@@ -24,6 +29,10 @@ public class TestHandleEvent : MonoBehaviour
     {
         WebSocketHandler.on_button_pressed -= play_music;
         WebSocketHandler.on_button_pressed -= change_color_cube;
+
+        WebSocketHandler.on_button_pressed -= dir_cube;
+        WebSocketHandler.on_button_released -= undir_cube;
+
         WebSocketHandler.on_slider_moved -= rotate_cube;
     }
 
@@ -34,7 +43,62 @@ public class TestHandleEvent : MonoBehaviour
 
     public void Update()
     {
+        GameObject cube = gameObject.transform.GetChild(0).gameObject;
 
+        if(current_direction == 0) // T: Forward
+        {
+            cube.transform.position = new Vector3(cube.transform.position.x + 1, cube.transform.position.y, cube.transform.position.z);
+        }
+        else if(current_direction == 1) // T: Right
+        {
+            cube.transform.position = new Vector3(cube.transform.position.x, cube.transform.position.y, cube.transform.position.z - 1);
+
+        }
+        else if(current_direction == 2) // T: Backward
+        {
+            cube.transform.position = new Vector3(cube.transform.position.x - 1, cube.transform.position.y, cube.transform.position.z);
+        }
+        else if(current_direction == 3) // T: Left
+        {
+            cube.transform.position = new Vector3(cube.transform.position.x, cube.transform.position.y, cube.transform.position.z + 1);
+        }
+    }
+
+    private void dir_cube(ButtonPressedEvent button_pressed_event)
+    {
+        // T: DEBUG
+        Debug.Log("dir_cube");
+
+        if(button_pressed_event.id == "dpad_up")
+        {
+            current_direction = 0;
+        }
+        else if(button_pressed_event.id == "dpad_right")
+        {
+            current_direction = 1;
+        }
+        else if(button_pressed_event.id == "dpad_down")
+        {
+            current_direction = 2;
+        }
+        else if(button_pressed_event.id == "dpad_left")
+        {
+            current_direction = 3;
+        }
+    }
+
+    private void undir_cube(ButtonReleasedEvent button_released_event)
+    {
+        // T: DEBUG
+        Debug.Log("undir_cube");
+
+        if(button_released_event.id == "dpad_up"
+        || button_released_event.id == "dpad_right"
+        || button_released_event.id == "dpad_down"
+        || button_released_event.id == "dpad_left")
+        {
+            current_direction = -1;
+        }
     }
 
     private void rotate_cube(SliderMovedEvent slider_moved_event)
