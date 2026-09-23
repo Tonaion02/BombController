@@ -17,6 +17,7 @@ public class ProcessWebSocketServer : MonoBehaviour
     [SerializeField] private string server_executable_name = "nats-server.exe";
     [SerializeField] private string directory_server_executable_name = "WebSocketServer";
     [SerializeField] private int websocket_port = 8080;
+    // T: TODO Now it's useless, decide if you want to implement it later or remove it directly
     [SerializeField] private bool disable_tls = true;
 
     private Process server_process;
@@ -69,6 +70,12 @@ public class ProcessWebSocketServer : MonoBehaviour
         string server_path = Path.Combine(server_dir, server_executable_name);
         string config_path = Path.Combine(server_dir, "nats_websockets.conf");
 
+        // T: Build paths that are necessary to find certificates (START)
+        string certs_dir = Path.Combine(server_dir, "certs");
+        string cert_path = Path.Combine(certs_dir, "cert.pem").Replace("\\", "/");
+        string key_path = Path.Combine(certs_dir, "key.pem").Replace("\\", "/");
+        // T: Build paths that are necessary to find certificates (END)
+
         try
         {
             // Ensure folder exists before writing config
@@ -80,10 +87,21 @@ public class ProcessWebSocketServer : MonoBehaviour
                 return;
             }
 
+            if(!File.Exists(cert_path) || !File.Exists(key_path))
+            {
+                // T: DEBUG
+                Debug.LogError($"[NATS Server] Missing certificates");
+                return;
+            }
+
             string config_content = "websocket {\n" +
-                                    $"  port: {websocket_port}\n" +
-                                    $"  no_tls: {(disable_tls ? "true" : "false")}\n" +
-                                    "}";
+                            $"  port: {websocket_port}\n" +
+                             "  no_tls: false\n" +
+                             "  tls {\n" +
+                            $"    cert_file: \"{cert_path}\"\n" +
+                            $"    key_file: \"{key_path}\"\n" +
+                             "  }\n" +
+                             "}";
 
             File.WriteAllText(config_path, config_content);
 
@@ -122,7 +140,9 @@ public class ProcessWebSocketServer : MonoBehaviour
             server_process.BeginOutputReadLine();
             server_process.BeginErrorReadLine();
 
-            Debug.Log($"[NATS Server] Running on WebSocket port ws://localhost:{websocket_port}");
+            // T: DEBUG
+            // T: TODO Substitute with the right address to open...
+            Debug.Log($"[NATS Server] Running on WebSocket port wss://localhost:{websocket_port}");
         }
         catch (Exception ex)
         {
@@ -175,9 +195,10 @@ public class ProcessWebSocketServer : MonoBehaviour
 
     private void OnDestroy()
     {
-#if UNITY_EDITOR
-        AssemblyReloadEvents.beforeAssemblyReload -= stop_nats_server;
-#endif
+        #if UNITY_EDITOR
+                AssemblyReloadEvents.beforeAssemblyReload -= stop_nats_server;
+        #endif
+
         stop_nats_server();
     }
 

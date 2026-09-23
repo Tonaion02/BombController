@@ -1,2 +1,4 @@
 WebSocketServerBuild
 nats-server-v2.15.0-windows-amd64
+certs
+mkcert.exe

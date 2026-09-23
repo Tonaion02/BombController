@@ -88,8 +88,6 @@ I have various doubt about WebApp client:
 | Open Stage Control | https://framagit.org/jean-emmanuel/open-stage-control | Thereotically it's really good, pratically it seems that is really clunky. |
 |  |  |  |
 
-
-
 ## Configuration
 
 First of all, you need to choose the right scene. So, choose between scenes the 'SampleScene'.

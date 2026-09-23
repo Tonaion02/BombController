@@ -25,7 +25,6 @@ public class WebSocketHandler : MonoBehaviour
     private bool is_connecting = false;
 
     public static event Action<ButtonPressedEvent> on_button_pressed;
-    // public static event Action<string> on_
     public static event Action<SliderMovedEvent> on_slider_moved;
 
     // T: This is the queue that is used to store the messages that are received

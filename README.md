@@ -16,8 +16,19 @@ dotnet publish Dependencies.csproj -c Release -o Assets/Plugins/NATS
 
 cd ..
 
-# Start the webserver
+# Generate certificate that are necessary to bypass https and wss
+# NOTE Substitute "your_ip_address" with your ip address
+mkdir -p ./certs
+mkcert -install
+mkcert -cert-file ./certs/cert.pem -key-file ./certs/key.pem your_ip_address localhost 127.0.0.1
+# Locate the rootCA.pem, provide it to every other client
+mkcert -CAROOT
+
+cp -r ./certs ./BombController/Assets/StreamingAssets/WebSocketServer
+
 cd webapp
+
+# Start the webserver
 npm install
 npm start
 ```

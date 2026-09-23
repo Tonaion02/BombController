@@ -51,7 +51,7 @@ async function request_client_id()
 
 async function connect_to_unity(host_ip)
 {
-    const server_host = `ws://${host_ip}:8080`;
+    const server_host = `wss://${host_ip}:8080`;
 
     try
     {
@@ -245,6 +245,18 @@ function send_input(action, value)
 
 function on_dom_content_loaded()
 {
+    if(! window.isSecureContext)
+    {
+        // T: Fatal Error
+        console.Error("The context isn't secure, missing certificates");
+        return;
+    }
+    else
+    {
+        // T: DEBUG
+        console.log("The context is secure");
+    }
+
     overlay = document.getElementsByClassName("overlay")[0];
     success_connection_text = document.getElementsByClassName("success-text")[0];
     error_connection_text = document.getElementsByClassName("error-text")[0];
