@@ -17,6 +17,7 @@ I have various doubt about WebApp client:
 
 ## TO-DO
 
+- [ ] Understand how to handle multiple players.
 - [ ] Understand how to handle sending of messages from Unity(Async, Await, maronn e patr extern).
 
 - [ ] WebSocket Server(NATS):
@@ -33,11 +34,12 @@ I have various doubt about WebApp client:
 - [ ] There are some errors with Permissions-Policy, probably introduced by nats.js.
 
 - Webapp:
+    - [ ] Check Touch Events API and Pointer Events API to handle multiple inputs contemporary
+    - [ ] Pass to a PWA(Progressive WebApp)
     - [ ] For how message dispatching is handled, it's not possible to receive a message that isn't sent on a specific subject beside input.*.
-    - [ ] Give the possibility to forward messages of some button click... for multiple reasons.
+    - [x] Give the possibility to forward messages of some button click... for multiple reasons.
     - [x] Implement the slider
     - [x] Sync the slider about all the connected devices
-    - [ ] Pass to a PWA(Progressive WebApp)
     - Client Connection:
         - [ ] Establish an id for each connection, or at least for each device that is connected
         - [x] Clients needs to connect to all the right topics(for example all the topics of the object that need to keep track of the state)

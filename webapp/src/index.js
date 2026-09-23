@@ -9,6 +9,7 @@ let client_id = null;
 const type_btn = '.type-btn';
 const type_slider = '.type-slider';
 const slider_label = '.type-slider-label';
+// const type_dpad_btn = ".type-dpad-btn";
 
 const string_codec = StringCodec();
 
@@ -19,6 +20,7 @@ const connection_subject = "connection";
 // T: TODO Check if is it possible to substitute that with something that is better suited to categories
 const slider_move_category = "slider_move";
 const button_press_category = "button_press";
+const button_released_category = "button_released";
 
 let overlay = null;
 let success_connection_text = null;
@@ -189,7 +191,7 @@ function react_pointer_down(event)
     {
         const button_id = button.id;
 
-        send_input(button_press_category, { id: button_id });
+        send_msg(button_press_category, { id: button_id });
  
         return;
     }
@@ -199,7 +201,17 @@ function react_pointer_down(event)
 function react_pointer_up(event)
 {
     // T: DEBUG
-    // console.log(event);
+    console.log(event);
+
+    const button = event.target.closest(type_btn);
+    if (button)
+    {
+        const button_id = button.id;
+
+        send_msg(button_released_category, { id: button_id });
+
+        return;
+    }
 }
 
 // T: On input reaction
@@ -222,12 +234,12 @@ function react_input(event)
         // T: DEBUG
         console.log(`Slider [${slider_id}] changed to: ${slider_val} forward: ${forward}`);
 
-        send_input(slider_move_category, { id: slider_id, value: slider_val, forward: forward});
+        send_msg(slider_move_category, { id: slider_id, value: slider_val, forward: forward});
     }
 }
 
 // T: TODO rename this function, it's more the function to send a message than an input
-function send_input(action, value)
+function send_msg(action, value)
 {
     if (!connection)
     {

@@ -66,6 +66,76 @@ input[type="range"] {
     cursor: pointer;
 }
 
+
+
+
+
+/* T: This is the dpad style (START)*/
+.dpad {
+  display: grid;
+  grid-template-columns: repeat(3, 60px);
+  grid-template-rows: repeat(3, 60px);
+  grid-template-areas:
+    ".     up    ."
+    "left center right"
+    ".    down   .";
+  width: max-content;
+  background: #1e1e24;
+  padding: 10px;
+  border-radius: 50%;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+  /* Prevent default touch behaviors on mobile */
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+}
+
+.dpad-btn {
+  background: #3a3a42;
+  color: #f0f0f0;
+  border: none;
+  font-size: 18px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.1s ease, transform 0.05s ease;
+}
+
+/* Tactile click/touch feedback */
+.dpad-btn:active {
+  background: #007acc;
+  color: #fff;
+}
+
+/* Individual Directional Styling & Curvature */
+.up {
+  grid-area: up;
+  border-radius: 12px 12px 2px 2px;
+}
+
+.left {
+  grid-area: left;
+  border-radius: 12px 2px 2px 12px;
+}
+
+.dpad-center {
+  grid-area: center;
+  background: #2a2a32;
+}
+
+.right {
+  grid-area: right;
+  border-radius: 2px 12px 12px 2px;
+}
+
+.down {
+  grid-area: down;
+  border-radius: 2px 2px 12px 12px;
+}
+/* T: This is the dpad style (END)*/
+
+/* T: This is the style for  overlay and status messages (START)*/
 .overlay {
     position: fixed;
     top: 0;
@@ -88,6 +158,7 @@ input[type="range"] {
     visibility: hidden;
     pointer-events: none;
 }
+
 
 
 .center-message {
@@ -133,3 +204,4 @@ input[type="range"] {
   color: #6ee7b7;
   border: 1px solid #065f46;
 }
+/* T: This is the style for  overlay and status messages (END)*/

@@ -25,6 +25,7 @@ public class WebSocketHandler : MonoBehaviour
     private bool is_connecting = false;
 
     public static event Action<ButtonPressedEvent> on_button_pressed;
+    public static event Action<ButtonReleasedEvent> on_button_released;
     public static event Action<SliderMovedEvent> on_slider_moved;
 
     // T: This is the queue that is used to store the messages that are received
@@ -52,9 +53,13 @@ public class WebSocketHandler : MonoBehaviour
         _ = cleanup_connection();
     }
 
+    // T: TODO, to me this method with a boolean, doesn't seem really thread-safe
     private async Task connect_and_listen()
     {
-        if (is_connecting) return;
+        if (is_connecting)
+        {
+            return;
+        }
         is_connecting = true;
 
         bool connected = false;
@@ -198,6 +203,17 @@ public class WebSocketHandler : MonoBehaviour
 
                     ButtonPressedEvent button_pressed_event = JsonUtility.FromJson<ButtonPressedEvent>(msg.Data);
                     on_button_pressed?.Invoke(button_pressed_event);
+                break;
+
+                case "button_released":
+                    // T: DEBUG
+                    Debug.Log("[NATS Receiver] Button released");
+
+                    ButtonReleasedEvent button_released_event = JsonUtility.FromJson<ButtonReleasedEvent>(msg.Data);
+                    on_button_released?.Invoke(button_released_event);
+
+                    // T: DEBUG
+                    Debug.Log($"[NATS Receiver] Button released {button_released_event.id}");
                 break;
 
                 case "slider_move":
