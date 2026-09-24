@@ -17,6 +17,8 @@ I have various doubt about WebApp client:
 
 ## TO-DO
 
+- [ ] Find a basic library for math(at least vectors...)
+
 - [ ] Understand how to handle multiple players.
 - [ ] Understand how to handle sending of messages from Unity(Async, Await, maronn e patr extern).
 

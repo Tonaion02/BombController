@@ -35,8 +35,19 @@ let input_data =
     gamma: 0,
 
     // T: These is used to keep in memory that we are dragging an analog stick
-    analog_sticks_drag: new Map()
+    analog_sticks: new Map()
 };
+
+// T: This function is used to setup input
+function setup_input()
+{
+    const analog_stick_elements = document.getElementsByClassName(type_analog_stick);
+
+    for(const analog_stick_el of analog_stick_elements)
+    {
+        input_data.analog_sticks.set(analog_stick_el.id, {drag: false, x: 0, y: 0});
+    }
+}
 
 let overlay = null;
 let success_connection_text = null;
@@ -245,7 +256,11 @@ function react_pointer_down(event)
 
         const analog_stick_coords = retrieve_coords_analog_stick(analog_stick, event);
 
-        input_data.analog_sticks_drag.set(analog_stick_id, true);
+        let analog_stick_state = input_data.analog_sticks.get(analog_stick_id);
+        analog_stick_state.drag = true;
+        analog_stick_state.x = analog_stick_coords.x;
+        analog_stick_state.y = analog_stick_coords.y;
+        input_data.analog_sticks.set(analog_stick_id, analog_stick_state);
 
         analog_stick.setPointerCapture(event.pointerId);
 
@@ -279,7 +294,11 @@ function react_pointer_up(event)
         analog_stick.releasePointerCapture(event.pointerId);      
 
         // T: TODO Send the reset message for the analog stick
-        input_data.analog_sticks_drag.set(analog_stick_id, false);
+        let analog_stick_state = input_data.analog_sticks.get(analog_stick_id);
+        analog_stick_state.drag = false;
+        analog_stick_state.x = 0;
+        analog_stick_state.y = 0;
+        input_data.analog_sticks.set(analog_stick_id, analog_stick_state);
 
         return;  
     }
@@ -296,16 +315,19 @@ function react_pointer_move(event)
     {
         const analog_stick_id = analog_stick.id;
 
-        const is_dragging = input_data.analog_sticks_drag.get(analog_stick_id);
-        if (!is_dragging)
+        let analog_stick_state = input_data.analog_sticks.get(analog_stick_id);
+        if (! analog_stick_state.drag)
         {
             return;
         }
 
         const analog_stick_coords = retrieve_coords_analog_stick(analog_stick, event);
+        analog_stick_state.x += analog_stick_coords.x;
+        analog_stick_state.y += analog_stick_coords.y;
+        input_data.analog_sticks.set(analog_stick_id, analog_stick_state);
 
         // T: DEBUG
-        console.log(`moved: ${analog_stick_coords.x}, ${analog_stick_coords.y}`);
+        console.log(`moved: ${analog_stick_state.x}, ${analog_stick_state.y}`);
 
         send_msg(analog_stick_move_category, { id: analog_stick_id });
 
