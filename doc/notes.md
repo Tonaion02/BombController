@@ -12,7 +12,7 @@ With this structure, the controller can't be used if it's not connected, but, I 
 I think that I want to create something that display the number of users in that moment. (More debug than other)
 
 I have various doubt about WebApp client:
-- Is it better to generate event that you can answer in Javascript?
+- Is it better to generate event thats you can answer in Javascript?
 - Is it better to create class that represent the event that are received from messages from other device?
 
 ## TO-DO
@@ -34,6 +34,8 @@ I have various doubt about WebApp client:
 - [ ] There are some errors with Permissions-Policy, probably introduced by nats.js.
 
 - Webapp:
+    - [x] Implement a basic client to track gyroscope informations
+    - [ ] Investigate how angles are handled
     - [ ] Check Touch Events API and Pointer Events API to handle multiple inputs contemporary
     - [ ] Pass to a PWA(Progressive WebApp)
     - [ ] For how message dispatching is handled, it's not possible to receive a message that isn't sent on a specific subject beside input.*.
@@ -54,7 +56,19 @@ I have various doubt about WebApp client:
 
 ## LINKS AND REFERENCES
 
-| Ref | Link | notes |
+| Ref. Dependencies | Link | notes |
+|-----|------|-------|
+| Library to handle orientation + motion | https://github.com/adtile/Full-Tilt | It's useful because "theoritically" handle problems on different platforms and converting informations in a more useful format |
+|  |  |  |
+|  |  |  |
+|  |  |  |
+|  |  |  |
+|  |  |  |
+|  |  |  |
+|  |  |  |
+|  |  |  |
+
+| Ref. Dependencies | Link | notes |
 |-----|------|-------|
 | NATS.Client.Core | https://www.nuget.org/packages/NATS.Client.Core/ | This is necessary to connect Unity to NATS, download the package, rename with extension .zip and then exctract |
 | NATS.Client.Abstractions | https://www.nuget.org/packages/NATS.Client.Abstractions | This is necessary because it's used by the precedent package, same way to retrieve it. |
