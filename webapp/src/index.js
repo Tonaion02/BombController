@@ -294,7 +294,7 @@ function react_deviceorientation(event)
     }
     // T: Detect when at least one of the angles changed (END)
 
-    if(changed)
+    if (changed)
     {
         send_msg(device_rotation_category, { alpha: alpha_trunc, beta: beta_trunc, gamma: gamma_trunc });
     }
@@ -353,28 +353,29 @@ function on_dom_content_loaded()
     const is_there_device_rotation = document.getElementsByClassName("type-device-rotation");
     if(is_there_device_rotation.length > 0)
     {
-        // window.addEventListener('deviceorientation', react_deviceorientation);
+        window.addEventListener('deviceorientation', react_deviceorientation);
 
-        // Request device orientation via FullTilt
-        FULLTILT.getDeviceOrientation({ type: "world" })
-            .then(function(controller)
-            {
-                controller.listen(function()
-                {
-                    // 1. Get orientation as a clean Quaternion [x, y, z, w]
-                    const q = controller.getScreenAdjustedQuaternion();
+        // T: Device Orientation (START)
+        // FULLTILT.getDeviceOrientation({ type: "world" })
+        //     .then(function(controller)
+        //     {
+        //         controller.listen(function()
+        //         {
+        //             // 1. Get orientation as a clean Quaternion [x, y, z, w]
+        //             const q = controller.getScreenAdjustedQuaternion();
 
-                    // OR 2. Get screen-adjusted Euler angles (-180 to 180)
-                    const euler = controller.getScreenAdjustedEuler();
+        //             // OR 2. Get screen-adjusted Euler angles (-180 to 180)
+        //             const euler = controller.getScreenAdjustedEuler();
                     
-                    // T: DEBUG
-                    // console.log(`Alpha: ${euler.alpha}, Beta: ${euler.beta}, Gamma: ${euler.gamma}`);
-                    debug_orientation(euler.alpha, euler.beta, euler.gamma);
+        //             // T: DEBUG
+        //             // console.log(`Alpha: ${euler.alpha}, Beta: ${euler.beta}, Gamma: ${euler.gamma}`);
+        //             debug_orientation(euler.alpha, euler.beta, euler.gamma);
 
-                    // Publish clean Quaternion directly to Unity
-                    // send_msg("rotation", { x: q.x, y: q.y, z: q.z, w: q.w });
-                });
-            });
+        //             // Publish clean Quaternion directly to Unity
+        //             // send_msg("rotation", { x: q.x, y: q.y, z: q.z, w: q.w });
+        //         });
+        //     });
+        // T: Device Orientation (END)
     }
     // T: Capture events (END)
 

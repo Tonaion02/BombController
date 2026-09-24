@@ -22,6 +22,8 @@ public class TestHandleEvent : MonoBehaviour
         WebSocketHandler.on_button_pressed += dir_cube;
         WebSocketHandler.on_button_released += undir_cube;
 
+        WebSocketHandler.on_device_rotation += change_orientation_cube;
+
         WebSocketHandler.on_slider_moved += rotate_cube;
     }
 
@@ -32,6 +34,8 @@ public class TestHandleEvent : MonoBehaviour
 
         WebSocketHandler.on_button_pressed -= dir_cube;
         WebSocketHandler.on_button_released -= undir_cube;
+
+        WebSocketHandler.on_device_rotation -= change_orientation_cube;
 
         WebSocketHandler.on_slider_moved -= rotate_cube;
     }
@@ -62,6 +66,12 @@ public class TestHandleEvent : MonoBehaviour
         {
             cube.transform.position = new Vector3(cube.transform.position.x, cube.transform.position.y, cube.transform.position.z + 1);
         }
+    }
+
+    private void change_orientation_cube(DeviceRotationEvent device_rotation_event)
+    {
+        GameObject cube = gameObject.transform.GetChild(0).gameObject;
+        cube.transform.eulerAngles = new Vector3((float)device_rotation_event.beta, 0f, 0f);
     }
 
     private void dir_cube(ButtonPressedEvent button_pressed_event)

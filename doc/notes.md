@@ -27,8 +27,8 @@ I have various doubt about WebApp client:
     - [x] Test if the new way of doing it works...
     - [x] Introduce a better way to build the project, so for example an automatic way to download all the DLLs.
     - [ ] Find a way to print in a sort of dynamic console the state of the WebSocket Server.
-    - [ ] Check what is the TLS.
-    - [ ] Handle connections, especially the one that are inactive...
+    - [x] Check what is the TLS.
+    - [ ] Handle connections, especially the ones that are inactive...
 
 - [ ] Understand how to create an ordering in how things happen(for example, if I need a OnEnable before another in Unity)
 - [ ] There are some errors with Permissions-Policy, probably introduced by nats.js.
@@ -36,6 +36,7 @@ I have various doubt about WebApp client:
 - Webapp:
     - [x] Implement a basic client to track gyroscope informations
     - [ ] Investigate how angles are handled
+    - [ ] Study quaternions to understand how to handle data that come from Compass
     - [ ] Check Touch Events API and Pointer Events API to handle multiple inputs contemporary
     - [ ] Pass to a PWA(Progressive WebApp)
     - [ ] For how message dispatching is handled, it's not possible to receive a message that isn't sent on a specific subject beside input.*.
