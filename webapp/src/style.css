@@ -133,13 +133,40 @@ input[type="range"] {
   grid-area: down;
   border-radius: 2px 2px 12px 12px;
 }
-/* T: This is the dpad style (END)*/
+/* T: This is the dpad style (END) */
 
 
 
 
 
-/* T: This is the style for  overlay and status messages (START)*/
+/* T: This is the style that is used analog stick (START)*/
+.analog-stick-base {
+  width: 150px;
+  height: 150px;
+  border-radius: 50%;
+
+  background-color: red;
+}
+
+.analog-stick-knob {
+  width: 150px;
+  height: 150px;
+  border-radius: 50%;
+  top: 10px;
+  left: 10px;
+  position: relative;
+
+  pointer-events: none;
+
+  background-color: green;
+}
+/* T: This is the style that is used analog stick (END)*/
+
+
+
+
+
+/* T: This is the style for  overlay and status messages (START) */
 .overlay {
     position: fixed;
     top: 0;
@@ -208,13 +235,13 @@ input[type="range"] {
   color: #6ee7b7;
   border: 1px solid #065f46;
 }
-/* T: This is the style for  overlay and status messages (END)*/
+/* T: This is the style for  overlay and status messages (END) */
 
 
 
 
 
-/* T: This is the style for the debug overlay (START)*/
+/* T: This is the style for the debug overlay (START) */
 .debug-overlay {
   position: fixed;
   top: 0;
@@ -249,4 +276,4 @@ input[type="range"] {
 .debug-overlay-hidden {
   visibility: hidden;
 }
-/* T: This is the style for the debug overlay (END)*/
+/* T: This is the style for the debug overlay (END) */

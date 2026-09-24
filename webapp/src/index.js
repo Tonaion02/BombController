@@ -10,7 +10,8 @@ const type_btn = '.type-btn';
 const type_slider = '.type-slider';
 const slider_label = '.type-slider-label';
 // const type_dpad_btn = ".type-dpad-btn";
-const type_device_rotation = ".type-device-rotation";
+const type_analog_stick = ".type-analog-stick";
+const type_device_rotation = "type-device-rotation";
 
 const string_codec = StringCodec();
 
@@ -23,12 +24,18 @@ const slider_move_category = "slider_move";
 const button_press_category = "button_press";
 const button_released_category = "button_released";
 const device_rotation_category = "device_rotation";
+const analog_stick_move_category = "analog_stick_move";
 
+// T: The state that is necessary to keep in memory to make possible that inputs work correctly.
 let input_data =
 {
+    // T: These are variables that represent angles of rotation of a phone
     alpha: 0,
     beta: 0,
-    gamma: 0
+    gamma: 0,
+
+    // T: These is used to keep in memory that we are dragging an analog stick
+    analog_sticks_drag: new Map()
 };
 
 let overlay = null;
@@ -149,6 +156,29 @@ async function monitor_connection_status()
     }
 }
 
+function retrieve_coords_analog_stick(analog_stick, event)
+{
+    // T: Retrieve the rect that is around the touch area of the analog stick
+    const rect = analog_stick.getBoundingClientRect();
+
+    const loc_x = event.clientX - rect.left;
+    const loc_y = event.clientY - rect.top;
+
+    // T: Width must be the same of height
+    const center_x = rect.width / 2;
+    const center_y = rect.height / 2;
+
+    let delta_x = loc_x - center_x;
+    let delta_y = loc_y - center_y;
+
+    // T: Normalize coordinates
+    // T: TODO Decice the precision of the coordinates
+    delta_x = delta_x / rect.width;
+    delta_y = delta_y / rect.height;
+
+    return { x: delta_x, y: delta_y };
+}
+
 function process_msg(msg)
 {
     // T: Retrieve category of from the subject
@@ -204,6 +234,25 @@ function react_pointer_down(event)
  
         return;
     }
+
+    const analog_stick = event.target.closest(type_analog_stick);
+    if (analog_stick)
+    {
+        // T: DEBUG
+        console.log("analog stick click");
+
+        const analog_stick_id = analog_stick.id;
+
+        const analog_stick_coords = retrieve_coords_analog_stick(analog_stick, event);
+
+        input_data.analog_sticks_drag.set(analog_stick_id, true);
+
+        analog_stick.setPointerCapture(event.pointerId);
+
+        send_msg(analog_stick_move_category, { id: analog_stick_id });
+
+        return;
+    }
 }
 
 // T: On pointerup
@@ -218,6 +267,47 @@ function react_pointer_up(event)
         const button_id = button.id;
 
         send_msg(button_released_category, { id: button_id });
+
+        return;
+    }
+
+    const analog_stick = event.target.closest(type_analog_stick);
+    if(analog_stick)
+    {
+        const analog_stick_id = analog_stick.id;
+
+        analog_stick.releasePointerCapture(event.pointerId);      
+
+        // T: TODO Send the reset message for the analog stick
+        input_data.analog_sticks_drag.set(analog_stick_id, false);
+
+        return;  
+    }
+}
+
+// T: On pointermove
+function react_pointer_move(event)
+{
+    // T: DEBUG
+    // console.log(event);
+
+    const analog_stick = event.target.closest(type_analog_stick);
+    if (analog_stick)
+    {
+        const analog_stick_id = analog_stick.id;
+
+        const is_dragging = input_data.analog_sticks_drag.get(analog_stick_id);
+        if (!is_dragging)
+        {
+            return;
+        }
+
+        const analog_stick_coords = retrieve_coords_analog_stick(analog_stick, event);
+
+        // T: DEBUG
+        console.log(`moved: ${analog_stick_coords.x}, ${analog_stick_coords.y}`);
+
+        send_msg(analog_stick_move_category, { id: analog_stick_id });
 
         return;
     }
@@ -248,8 +338,8 @@ function react_input(event)
 }
 
 // T: On device rotation
-// T: TODO I think that you will need a system that limit the number of messages 
-// that are sent by the device.
+// T: TODO I think that you will need a system that regulates the number of messages that are sent
+// in an agnostic way in respect to devices.
 function react_deviceorientation(event)
 {
     // T: DEBUG
@@ -323,6 +413,7 @@ function send_msg(action, value)
     console.log("Sent to Unity:", payload);
 }
 
+// T: TODO Retrieve all the elements that represents working analog sticks
 function on_dom_content_loaded()
 {
     if(! window.isSecureContext)
@@ -348,6 +439,7 @@ function on_dom_content_loaded()
     // T: Capture events (START)
     document.addEventListener('pointerdown', react_pointer_down);
     document.addEventListener('pointerup', react_pointer_up);
+    document.addEventListener('pointermove', react_pointer_move);
     document.addEventListener('input', react_input);
 
     const is_there_device_rotation = document.getElementsByClassName("type-device-rotation");
