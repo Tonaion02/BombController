@@ -6,11 +6,12 @@ const target_ip = window.location.hostname;
 let connection = null;
 let client_id = null;
 
+// T: TODO Fix the values(you need to use plain without dot for get by className)
 const type_btn = '.type-btn';
 const type_slider = '.type-slider';
 const slider_label = '.type-slider-label';
 // const type_dpad_btn = ".type-dpad-btn";
-const type_analog_stick = ".type-analog-stick";
+const type_analog_stick = "type-analog-stick";
 const type_device_rotation = "type-device-rotation";
 
 const string_codec = StringCodec();
@@ -159,7 +160,7 @@ async function monitor_connection_status()
         case "error":
             // T: ERROR
             console.error(`[Web App] NATS Error: ${status.data}`);
-            
+
             overlay.classList.remove('hidden');
             error_connection_text.classList.remove('hidden');
         break;
@@ -172,8 +173,14 @@ function retrieve_coords_analog_stick(analog_stick, event)
     // T: Retrieve the rect that is around the touch area of the analog stick
     const rect = analog_stick.getBoundingClientRect();
 
+    // T: DEBUG
+    // console.log(rect);
+
     const loc_x = event.clientX - rect.left;
     const loc_y = event.clientY - rect.top;
+
+    // T: DEBUG
+    // console.log(`x, y: ${loc_x}, ${loc_y}`);
 
     // T: Width must be the same of height
     const center_x = rect.width / 2;
@@ -183,9 +190,9 @@ function retrieve_coords_analog_stick(analog_stick, event)
     let delta_y = loc_y - center_y;
 
     // T: Normalize coordinates
-    // T: TODO Decice the precision of the coordinates
-    delta_x = delta_x / rect.width;
-    delta_y = delta_y / rect.height;
+    // T: TODO Decide the precision of the coordinates
+    delta_x = delta_x / (rect.width / 2);
+    delta_y = delta_y / (rect.height / 2);
 
     return { x: delta_x, y: delta_y };
 }
@@ -246,7 +253,7 @@ function react_pointer_down(event)
         return;
     }
 
-    const analog_stick = event.target.closest(type_analog_stick);
+    const analog_stick = event.target.closest("." + type_analog_stick);
     if (analog_stick)
     {
         // T: DEBUG
@@ -286,7 +293,7 @@ function react_pointer_up(event)
         return;
     }
 
-    const analog_stick = event.target.closest(type_analog_stick);
+    const analog_stick = event.target.closest("." + type_analog_stick);
     if(analog_stick)
     {
         const analog_stick_id = analog_stick.id;
@@ -310,20 +317,34 @@ function react_pointer_move(event)
     // T: DEBUG
     // console.log(event);
 
-    const analog_stick = event.target.closest(type_analog_stick);
+    const analog_stick = event.target.closest("." + type_analog_stick);
     if (analog_stick)
     {
         const analog_stick_id = analog_stick.id;
 
         let analog_stick_state = input_data.analog_sticks.get(analog_stick_id);
+        // T: Inte
         if (! analog_stick_state.drag)
         {
             return;
         }
 
         const analog_stick_coords = retrieve_coords_analog_stick(analog_stick, event);
-        analog_stick_state.x += analog_stick_coords.x;
-        analog_stick_state.y += analog_stick_coords.y;
+
+        // T: Check if the pointer is in the circle of analog-stick
+        const analog_stick_dist = analog_stick_coords.x * analog_stick_coords.x + analog_stick_coords.y * analog_stick_coords.y;
+
+        // T: DEBUG
+        console.log(`analog_stick_dist: ${analog_stick_dist}`);
+
+        // if ( > 1.0)
+        // {
+        //     // T: DEBUG
+        //     console.log("out of bound")
+        // }
+
+        analog_stick_state.x = analog_stick_coords.x;
+        analog_stick_state.y = analog_stick_coords.y;
         input_data.analog_sticks.set(analog_stick_id, analog_stick_state);
 
         // T: DEBUG
@@ -450,6 +471,8 @@ function on_dom_content_loaded()
         console.log("The context is secure");
     }
 
+    setup_input();
+
     // T: DEBUG
     activate_debug_overlay();
 
@@ -468,28 +491,6 @@ function on_dom_content_loaded()
     if(is_there_device_rotation.length > 0)
     {
         window.addEventListener('deviceorientation', react_deviceorientation);
-
-        // T: Device Orientation (START)
-        // FULLTILT.getDeviceOrientation({ type: "world" })
-        //     .then(function(controller)
-        //     {
-        //         controller.listen(function()
-        //         {
-        //             // 1. Get orientation as a clean Quaternion [x, y, z, w]
-        //             const q = controller.getScreenAdjustedQuaternion();
-
-        //             // OR 2. Get screen-adjusted Euler angles (-180 to 180)
-        //             const euler = controller.getScreenAdjustedEuler();
-                    
-        //             // T: DEBUG
-        //             // console.log(`Alpha: ${euler.alpha}, Beta: ${euler.beta}, Gamma: ${euler.gamma}`);
-        //             debug_orientation(euler.alpha, euler.beta, euler.gamma);
-
-        //             // Publish clean Quaternion directly to Unity
-        //             // send_msg("rotation", { x: q.x, y: q.y, z: q.z, w: q.w });
-        //         });
-        //     });
-        // T: Device Orientation (END)
     }
     // T: Capture events (END)
 

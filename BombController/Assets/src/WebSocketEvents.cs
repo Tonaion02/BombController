@@ -47,3 +47,10 @@ public class ToggleSwitchEvent : BaseEvent
 {
 
 }
+
+[Serializable]
+public class AnalogStickMoveEvent : BaseEvent
+{
+    public float x;
+    public float y;
+}

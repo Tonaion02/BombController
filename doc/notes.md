@@ -37,8 +37,11 @@ I have various doubt about WebApp client:
 
 - Webapp:
     - [x] Implement a basic client to track gyroscope informations
-    - [ ] Investigate how angles are handled
+    - [x] Investigate how angles are handled
     - [ ] Study quaternions to understand how to handle data that come from Compass
+    - [x] Start implementing the analog stick
+    - [ ] Fix the analog stick
+    - [ ] Fix the bug of device motion on IoS
     - [ ] Check Touch Events API and Pointer Events API to handle multiple inputs contemporary
     - [ ] Pass to a PWA(Progressive WebApp)
     - [ ] For how message dispatching is handled, it's not possible to receive a message that isn't sent on a specific subject beside input.*.
