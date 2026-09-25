@@ -48,6 +48,7 @@ sysinfo.txt
 /[Aa]ssets/Plugins/NATS.meta
 /[Aa]ssets/StreamingAssets/WebSocketServer/
 /[Aa]ssets/StreamingAssets/WebSocketServer.meta
+/[Aa]ssets/_Recovery/
 
 # =========================================================================
 # OS Generated Files

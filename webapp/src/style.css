@@ -149,8 +149,8 @@ input[type="range"] {
 }
 
 .analog-stick-knob {
-  width: 150px;
-  height: 150px;
+  width: 130px;
+  height: 130px;
   border-radius: 50%;
   top: 10px;
   left: 10px;

@@ -27,6 +27,10 @@ const button_released_category = "button_released";
 const device_rotation_category = "device_rotation";
 const analog_stick_move_category = "analog_stick_move";
 
+
+
+
+
 // T: The state that is necessary to keep in memory to make possible that inputs work correctly.
 let input_data =
 {
@@ -54,6 +58,10 @@ let overlay = null;
 let success_connection_text = null;
 let error_connection_text = null;
 let lost_connection_text = null;
+
+
+
+
 
 // T: Request a new client id
 async function request_client_id()
@@ -168,35 +176,6 @@ async function monitor_connection_status()
     }
 }
 
-function retrieve_coords_analog_stick(analog_stick, event)
-{
-    // T: Retrieve the rect that is around the touch area of the analog stick
-    const rect = analog_stick.getBoundingClientRect();
-
-    // T: DEBUG
-    // console.log(rect);
-
-    const loc_x = event.clientX - rect.left;
-    const loc_y = event.clientY - rect.top;
-
-    // T: DEBUG
-    // console.log(`x, y: ${loc_x}, ${loc_y}`);
-
-    // T: Width must be the same of height
-    const center_x = rect.width / 2;
-    const center_y = rect.height / 2;
-
-    let delta_x = loc_x - center_x;
-    let delta_y = loc_y - center_y;
-
-    // T: Normalize coordinates
-    // T: TODO Decide the precision of the coordinates
-    delta_x = delta_x / (rect.width / 2);
-    delta_y = delta_y / (rect.height / 2);
-
-    return { x: delta_x, y: delta_y };
-}
-
 function process_msg(msg)
 {
     // T: Retrieve category of from the subject
@@ -237,6 +216,49 @@ function process_msg(msg)
     // T: Dispatch messages on the base of the category (END)
 }
 
+// T: Move the circle that represent the knob of the analog-stick in a certain 
+// position(the position specified is the position of the center).
+// T: TODO Make it variable the displacement that is added to the position
+function move_knob(analog_stick, new_pos)
+{
+    // T: Retrieve the rect that is the bounding box of the base analog-stick
+    const rect = analog_stick.getBoundingClientRect();
+
+    const knob_analog_stick = analog_stick.children[0];
+
+    const knob_analog_stick_displ = { x: 10, y: 10 };
+
+    // T: TODO Probably it's necessary to add the difference between 
+    knob_analog_stick.style.left = `${new_pos.x * (rect.width / 2) + knob_analog_stick_displ.x}px`;
+    knob_analog_stick.style.top = `${-new_pos.y * (rect.width / 2) + knob_analog_stick_displ.y}px`;
+}
+
+function retrieve_coords_analog_stick(analog_stick, event)
+{
+    // T: Retrieve the rect that is around the touch area of the analog stick
+    const rect = analog_stick.getBoundingClientRect();
+
+    const loc_x = event.clientX - rect.left;
+    const loc_y = event.clientY - rect.top;
+
+    // T: Width must be the same of height
+    const center_x = rect.width / 2;
+    const center_y = rect.height / 2;
+
+    let delta_x = loc_x - center_x;
+    let delta_y = loc_y - center_y;
+
+    // T: Normalize coordinates
+    // T: TODO Decide the precision of the coordinates
+    delta_x = delta_x / (rect.width / 2);
+    delta_y = delta_y / (rect.height / 2);
+
+    // T: Inversion of the sign of delta_y
+    delta_y = -delta_y;
+
+    return { x: delta_x, y: delta_y };
+}
+
 // T: On pointerdown
 function react_pointer_down(event)
 {
@@ -271,6 +293,8 @@ function react_pointer_down(event)
 
         analog_stick.setPointerCapture(event.pointerId);
 
+        move_knob(analog_stick, analog_stick_coords);
+
         send_msg(analog_stick_move_category, { id: analog_stick_id });
 
         return;
@@ -298,14 +322,17 @@ function react_pointer_up(event)
     {
         const analog_stick_id = analog_stick.id;
 
-        analog_stick.releasePointerCapture(event.pointerId);      
-
-        // T: TODO Send the reset message for the analog stick
         let analog_stick_state = input_data.analog_sticks.get(analog_stick_id);
         analog_stick_state.drag = false;
         analog_stick_state.x = 0;
         analog_stick_state.y = 0;
         input_data.analog_sticks.set(analog_stick_id, analog_stick_state);
+
+        analog_stick.releasePointerCapture(event.pointerId);
+
+        move_knob(analog_stick, {x: 0, y: 0});
+
+        send_msg(analog_stick_move_category, { id: analog_stick_id });
 
         return;  
     }
@@ -323,7 +350,8 @@ function react_pointer_move(event)
         const analog_stick_id = analog_stick.id;
 
         let analog_stick_state = input_data.analog_sticks.get(analog_stick_id);
-        // T: Inte
+
+        // T: Check if the analog stick is already dragged
         if (! analog_stick_state.drag)
         {
             return;
@@ -334,21 +362,30 @@ function react_pointer_move(event)
         // T: Check if the pointer is in the circle of analog-stick
         const analog_stick_dist = analog_stick_coords.x * analog_stick_coords.x + analog_stick_coords.y * analog_stick_coords.y;
 
-        // T: DEBUG
-        console.log(`analog_stick_dist: ${analog_stick_dist}`);
+        // T: Check if the mouse is out of the space of the analog-stick base,
+        // in that case interrupt the tracking.
+        // T: TODO Probably we can write in a different way this code...
+        if (analog_stick_dist > 1.0)
+        {
+            analog_stick_state.drag = false;
+            analog_stick_state.x = 0;
+            analog_stick_state.y = 0;
+            input_data.analog_sticks.set(analog_stick_id, analog_stick_state);
 
-        // if ( > 1.0)
-        // {
-        //     // T: DEBUG
-        //     console.log("out of bound")
-        // }
+            analog_stick.releasePointerCapture(event.pointerId);
+
+            move_knob(analog_stick, { x: 0, y: 0});
+
+            send_msg(analog_stick_move_category, { id: analog_stick_id });
+
+            return;
+        }
 
         analog_stick_state.x = analog_stick_coords.x;
         analog_stick_state.y = analog_stick_coords.y;
         input_data.analog_sticks.set(analog_stick_id, analog_stick_state);
 
-        // T: DEBUG
-        console.log(`moved: ${analog_stick_state.x}, ${analog_stick_state.y}`);
+        move_knob(analog_stick, analog_stick_coords);
 
         send_msg(analog_stick_move_category, { id: analog_stick_id });
 
