@@ -27,6 +27,7 @@ public class WebSocketHandler : MonoBehaviour
     public static event Action<ButtonPressedEvent> on_button_pressed;
     public static event Action<ButtonReleasedEvent> on_button_released;
     public static event Action<SliderMovedEvent> on_slider_moved;
+    public static event Action<AnalogStickMoveEvent> on_analog_stick_moved;
     public static event Action<DeviceRotationEvent> on_device_rotation;
 
     // T: This is the queue that is used to store the messages that are received
@@ -231,6 +232,14 @@ public class WebSocketHandler : MonoBehaviour
                         // T: TODO set the forward field to false, and send that message, not this...
                         send_msg(category, msg.Data);
                     }
+                break;
+
+                case "analog_stick_move":
+                    // T: DEBUG
+                    Debug.Log("[NATS Receiver] Analog stick moved");
+
+                    AnalogStickMoveEvent analog_stick_event = JsonUtility.FromJson<AnalogStickMoveEvent>(msg.Data);
+                    on_analog_stick_moved?.Invoke(analog_stick_event);
                 break;
 
                 case "device_rotation":

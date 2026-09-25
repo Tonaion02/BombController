@@ -1,5 +1,6 @@
 // T: Import directly from your local files or CDN
 import { connect, StringCodec, Events } from "./nats.js";
+import { Vector2 } from './vector2.js';
 
 const target_ip = window.location.hostname;
 
@@ -50,7 +51,7 @@ function setup_input()
 
     for(const analog_stick_el of analog_stick_elements)
     {
-        input_data.analog_sticks.set(analog_stick_el.id, {drag: false, x: 0, y: 0});
+        input_data.analog_sticks.set(analog_stick_el.id, {drag: false});
     }
 }
 
@@ -221,36 +222,26 @@ function debug_draw_vec2d_knob(knob_vec)
 {
     const debug_vec2d_knob_line = document.getElementsByClassName("debug-overlay-vector2d-line-display")[0];
 
-    // T: If there isn't magnitude at all, don't display the line
-    // if(knob_vec.x == 0 && knob_vec.y == 0)
-    // {
-    //     debug_vec2d_knob_line.classList.add(".hidden");
-    // }
-    // else
+    knob_vec.y = -knob_vec.y;
+
+    const radians_angle = Math.atan2(knob_vec.y, knob_vec.x);
+    let degrees = radians_angle * (180 / Math.PI);
+
+    if (degrees < 0)
     {
-        // debug_vec2d_knob_line.classList.remove(".hidden");
-
-        knob_vec.y = -knob_vec.y;
-
-        const radians_angle = Math.atan2(knob_vec.y, knob_vec.x);
-        let degrees = radians_angle * (180 / Math.PI);
-
-        if (degrees < 0)
-        {
-            degrees += 360;
-        }
-
-        degrees = (degrees + 90) % 360;
-
-        debug_vec2d_knob_line.style.transform = `rotate(${degrees}deg)`;
-
-        const magnitude = Math.sqrt(knob_vec.x * knob_vec.x + knob_vec.y * knob_vec.y);
-        const h = magnitude * 25;
-        const top_ = 25 - h;
-
-        debug_vec2d_knob_line.style.height = `${h}px`;
-        debug_vec2d_knob_line.style.top = `${top_}px`;
+        degrees += 360;
     }
+
+    degrees = (degrees + 90) % 360;
+
+    debug_vec2d_knob_line.style.transform = `rotate(${degrees}deg)`;
+
+    const magnitude = Math.sqrt(knob_vec.x * knob_vec.x + knob_vec.y * knob_vec.y);
+    const h = magnitude * 25;
+    const top_ = 25 - h;
+
+    debug_vec2d_knob_line.style.height = `${h}px`;
+    debug_vec2d_knob_line.style.top = `${top_}px`;
 }
 
 // T: Move the circle that represent the knob of the analog-stick in a certain 
@@ -263,7 +254,7 @@ function move_knob(analog_stick, new_pos)
 
     const knob_analog_stick = analog_stick.children[0];
 
-    const knob_analog_stick_displ = { x: 10, y: 10 };
+    const knob_analog_stick_displ = new Vector2(10, 10);
 
     // T: TODO Probably it's necessary to add the difference between 
     knob_analog_stick.style.left = `${new_pos.x * (rect.width / 2) + knob_analog_stick_displ.x}px`;
@@ -275,25 +266,24 @@ function retrieve_coords_analog_stick(analog_stick, event)
     // T: Retrieve the rect that is around the touch area of the analog stick
     const rect = analog_stick.getBoundingClientRect();
 
-    const loc_x = event.clientX - rect.left;
-    const loc_y = event.clientY - rect.top;
+    const loc = new Vector2(0, 0);
+    loc.x = event.clientX - rect.left;
+    loc.y = event.clientY - rect.top;
 
     // T: Width must be the same of height
-    const center_x = rect.width / 2;
-    const center_y = rect.height / 2;
+    const center = new Vector2(rect.width / 2, rect.height / 2);
 
-    let delta_x = loc_x - center_x;
-    let delta_y = loc_y - center_y;
+    let delta = new Vector2(loc.x - center.x, loc.y - center.y);
 
     // T: Normalize coordinates
     // T: TODO Decide the precision of the coordinates
-    delta_x = delta_x / (rect.width / 2);
-    delta_y = delta_y / (rect.height / 2);
+    delta.x = delta.x / (rect.width / 2);
+    delta.y = delta.y / (rect.height / 2);
 
     // T: Inversion of the sign of delta_y
-    delta_y = -delta_y;
+    delta.y = -delta.y;
 
-    return { x: delta_x, y: delta_y };
+    return { x: delta.x, y: delta.y };
 }
 
 // T: On pointerdown
@@ -324,8 +314,6 @@ function react_pointer_down(event)
 
         let analog_stick_state = input_data.analog_sticks.get(analog_stick_id);
         analog_stick_state.drag = true;
-        analog_stick_state.x = analog_stick_coords.x;
-        analog_stick_state.y = analog_stick_coords.y;
         input_data.analog_sticks.set(analog_stick_id, analog_stick_state);
 
         analog_stick.setPointerCapture(event.pointerId);
@@ -365,17 +353,15 @@ function react_pointer_up(event)
         let analog_stick_state = input_data.analog_sticks.get(analog_stick_id);
 
         analog_stick_state.drag = false;
-        analog_stick_state.x = 0;
-        analog_stick_state.y = 0;
 
         input_data.analog_sticks.set(analog_stick_id, analog_stick_state);
 
         analog_stick.releasePointerCapture(event.pointerId);
 
-        move_knob(analog_stick, {x: 0, y: 0});
+        move_knob(analog_stick, new Vector2(0, 0));
 
         // T: DEBUG
-        debug_draw_vec2d_knob({x: 0, y: 0});
+        debug_draw_vec2d_knob(new Vector2(0, 0));
 
         send_msg(analog_stick_move_category, { id: analog_stick_id });
 
@@ -418,8 +404,8 @@ function react_pointer_move(event)
 
                 analog_stick.releasePointerCapture(event.pointerId);
 
-                analog_stick_state.x = 0;
-                analog_stick_state.y = 0;
+                // analog_stick_state.x = 0;
+                // analog_stick_state.y = 0;
 
                 analog_stick_coords.x = 0;
                 analog_stick_coords.y = 0;
@@ -430,11 +416,6 @@ function react_pointer_move(event)
                 analog_stick_coords.x = analog_stick_coords.x / analog_stick_magn;
                 analog_stick_coords.y = analog_stick_coords.y / analog_stick_magn;
             }
-        }
-        else
-        {
-            analog_stick_state.x = analog_stick_coords.x;
-            analog_stick_state.y = analog_stick_coords.y;
         }
 
         input_data.analog_sticks.set(analog_stick_id, analog_stick_state);
