@@ -266,6 +266,17 @@ input[type="range"] {
   gap: 4px; /* T: Space between rows */
 }
 
+/* T: Container that is used to pin element on the bottom left corner */
+.debug-overlay-bottom-left {
+  position: absolute;
+  left: 2px;
+  bottom: 0px;
+}
+
+.debug-overlay-hidden {
+  visibility: hidden;
+}
+
 /* T: Individual text row styling */
 .debug-overlay-write {
   color: #009d08;
@@ -276,7 +287,61 @@ input[type="range"] {
   line-height: 1.2;
 }
 
-.debug-overlay-hidden {
+.debug-overlay-vector2d-display {
+  position: relative;
+
+  width: 50px;
+  height: 50px;
+}
+
+.debug-overlay-y-axe {
+  position: absolute;
+
+  left: 23px;
+  width: 2px;
+  height: 50px;
+
+  background-color: whitesmoke;
+}
+
+.debug-overlay-x-axe {
+  position: absolute;
+
+  top: 23px;
+  width: 50px;
+  height: 2px;
+
+  background-color: whitesmoke;
+}
+
+.debug-overlay-circle-axe {
+  position: absolute;
+
+  border-radius: 50%;
+  border: 3px solid whitesmoke;
+
+  width: 50px;
+  height: 50px;
+
+  background-color: transparent;
+}
+
+.debug-overlay-vector2d-line-display {
+  position: absolute;
+
+  /* top: 23px; */
+  left: 23px;
+
+  width: 2px;
+  height: 25px;
+
+  transform-origin: bottom center;
+  transform: rotate(360deg);
+
+  background-color: green;
+}
+
+.debug-overlay-vector2d-line-display.hidden {
   visibility: hidden;
 }
 /* T: This is the style for the debug overlay (END) */

@@ -216,6 +216,43 @@ function process_msg(msg)
     // T: Dispatch messages on the base of the category (END)
 }
 
+// T: DEBUG (purely for debug purpose)
+function debug_draw_vec2d_knob(knob_vec)
+{
+    const debug_vec2d_knob_line = document.getElementsByClassName("debug-overlay-vector2d-line-display")[0];
+
+    // T: If there isn't magnitude at all, don't display the line
+    // if(knob_vec.x == 0 && knob_vec.y == 0)
+    // {
+    //     debug_vec2d_knob_line.classList.add(".hidden");
+    // }
+    // else
+    {
+        // debug_vec2d_knob_line.classList.remove(".hidden");
+
+        knob_vec.y = -knob_vec.y;
+
+        const radians_angle = Math.atan2(knob_vec.y, knob_vec.x);
+        let degrees = radians_angle * (180 / Math.PI);
+
+        if (degrees < 0)
+        {
+            degrees += 360;
+        }
+
+        degrees = (degrees + 90) % 360;
+
+        debug_vec2d_knob_line.style.transform = `rotate(${degrees}deg)`;
+
+        const magnitude = Math.sqrt(knob_vec.x * knob_vec.x + knob_vec.y * knob_vec.y);
+        const h = magnitude * 25;
+        const top_ = 25 - h;
+
+        debug_vec2d_knob_line.style.height = `${h}px`;
+        debug_vec2d_knob_line.style.top = `${top_}px`;
+    }
+}
+
 // T: Move the circle that represent the knob of the analog-stick in a certain 
 // position(the position specified is the position of the center).
 // T: TODO Make it variable the displacement that is added to the position
@@ -295,6 +332,9 @@ function react_pointer_down(event)
 
         move_knob(analog_stick, analog_stick_coords);
 
+        // T: DEBUG
+        debug_draw_vec2d_knob(analog_stick_coords);
+
         send_msg(analog_stick_move_category, { id: analog_stick_id });
 
         return;
@@ -333,6 +373,9 @@ function react_pointer_up(event)
         analog_stick.releasePointerCapture(event.pointerId);
 
         move_knob(analog_stick, {x: 0, y: 0});
+
+        // T: DEBUG
+        debug_draw_vec2d_knob({x: 0, y: 0});
 
         send_msg(analog_stick_move_category, { id: analog_stick_id });
 
@@ -395,8 +438,11 @@ function react_pointer_move(event)
         }
 
         input_data.analog_sticks.set(analog_stick_id, analog_stick_state);
-        
+
         move_knob(analog_stick, analog_stick_coords);
+
+        // T: DEBUG
+        debug_draw_vec2d_knob(analog_stick_coords);
 
         send_msg(analog_stick_move_category, { id: analog_stick_id });
 
