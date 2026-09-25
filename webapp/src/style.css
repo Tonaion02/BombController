@@ -7,8 +7,8 @@
 html, body {
   overscroll-behavior-y: auto;
 
-  touch-action: pan-y;
-  overflow-y: auto;
+  touch-action: none;
+  overflow: hidden;
 }
 
 body {
@@ -19,7 +19,7 @@ body {
   flex-direction: column;
   justify-content: flex-start; /* Aligns content to the top */
   align-items: center;
-  height: 100vh;
+  height: 100dvh;
   margin: 0;
   padding-top: 40px; /* Safe padding for status bar/camera notch */
   /* touch-action: none; */
@@ -146,6 +146,8 @@ input[type="range"] {
   border-radius: 50%;
 
   background-color: red;
+
+  touch-action: none;
 }
 
 .analog-stick-knob {
@@ -157,6 +159,7 @@ input[type="range"] {
   position: relative;
 
   pointer-events: none;
+  touch-action: none;
 
   background-color: green;
 }

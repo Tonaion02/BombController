@@ -323,9 +323,11 @@ function react_pointer_up(event)
         const analog_stick_id = analog_stick.id;
 
         let analog_stick_state = input_data.analog_sticks.get(analog_stick_id);
+
         analog_stick_state.drag = false;
         analog_stick_state.x = 0;
         analog_stick_state.y = 0;
+
         input_data.analog_sticks.set(analog_stick_id, analog_stick_state);
 
         analog_stick.releasePointerCapture(event.pointerId);
@@ -359,32 +361,41 @@ function react_pointer_move(event)
 
         const analog_stick_coords = retrieve_coords_analog_stick(analog_stick, event);
 
-        // T: Check if the pointer is in the circle of analog-stick
-        const analog_stick_dist = analog_stick_coords.x * analog_stick_coords.x + analog_stick_coords.y * analog_stick_coords.y;
+        // T: Compute the square of the magnitude
+        const analog_stick_magn = Math.sqrt(analog_stick_coords.x * analog_stick_coords.x + analog_stick_coords.y * analog_stick_coords.y);
 
         // T: Check if the mouse is out of the space of the analog-stick base,
         // in that case interrupt the tracking.
-        // T: TODO Probably we can write in a different way this code...
-        if (analog_stick_dist > 1.0)
+        if(analog_stick_magn > 1.0)
         {
-            analog_stick_state.drag = false;
-            analog_stick_state.x = 0;
-            analog_stick_state.y = 0;
-            input_data.analog_sticks.set(analog_stick_id, analog_stick_state);
+            // T: Reset the analog stick when 
+            if(analog_stick_magn > 2.0)
+            {
+                analog_stick_state.drag = false;
 
-            analog_stick.releasePointerCapture(event.pointerId);
+                analog_stick.releasePointerCapture(event.pointerId);
 
-            move_knob(analog_stick, { x: 0, y: 0});
+                analog_stick_state.x = 0;
+                analog_stick_state.y = 0;
 
-            send_msg(analog_stick_move_category, { id: analog_stick_id });
-
-            return;
+                analog_stick_coords.x = 0;
+                analog_stick_coords.y = 0;
+            }
+            else
+            {
+                // T: Clamp the components in a way that the magnitude is 1.0
+                analog_stick_coords.x = analog_stick_coords.x / analog_stick_magn;
+                analog_stick_coords.y = analog_stick_coords.y / analog_stick_magn;
+            }
+        }
+        else
+        {
+            analog_stick_state.x = analog_stick_coords.x;
+            analog_stick_state.y = analog_stick_coords.y;
         }
 
-        analog_stick_state.x = analog_stick_coords.x;
-        analog_stick_state.y = analog_stick_coords.y;
         input_data.analog_sticks.set(analog_stick_id, analog_stick_state);
-
+        
         move_knob(analog_stick, analog_stick_coords);
 
         send_msg(analog_stick_move_category, { id: analog_stick_id });
