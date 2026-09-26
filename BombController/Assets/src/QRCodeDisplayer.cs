@@ -47,13 +47,6 @@ public class QRCodeDisplayer : MonoBehaviour
                 qr_code_raw_image.texture = qr_texture;
             }
         }
-        // QRCodeGenerator qrGenerator = new QRCodeGenerator();
-        // QRCodeData qrCodeData = qrGenerator.CreateQrCode(get_local_ip_address(), QRCodeGenerator.ECCLevel.Q);
-        // UnityQRCode qrCode = new UnityQRCode(qrCodeData);
-        // Texture2D qrCodeAsTexture2D = qrCode.GetGraphic(20);
-
-        // T: DEBUG
-        Debug.Log("Everything all right");
     }
 
     private static string get_local_ip_address()

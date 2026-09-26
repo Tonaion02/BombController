@@ -20,7 +20,7 @@ public class ProcessWebSocketServer : MonoBehaviour
     [SerializeField] private string directory_server_executable_name = "WebSocketServer";
     [SerializeField] private int websocket_port = 8080;
     // T: TODO Now it's useless, decide if you want to implement it later or remove it directly
-    [SerializeField] private bool disable_tls = true;
+    // [SerializeField] private bool disable_tls = true;
 
     private Process server_process;
 

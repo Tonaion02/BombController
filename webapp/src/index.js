@@ -1,6 +1,7 @@
 // T: Import directly from your local files or CDN
 import { connect, StringCodec, Events } from "./nats.js";
 import { Vector2 } from './vector2.js';
+import { Vector3 } from "./vector3.js";
 
 const target_ip = window.location.hostname;
 
@@ -325,7 +326,7 @@ function react_pointer_down(event)
         // T: DEBUG
         debug_draw_vec2d_knob(analog_stick_coords);
 
-        send_msg(analog_stick_move_category, { id: analog_stick_id });
+        send_msg(analog_stick_move_category, { id: analog_stick_id, vec: analog_stick_coords });
 
         return;
     }
@@ -365,7 +366,7 @@ function react_pointer_up(event)
         // T: DEBUG
         debug_draw_vec2d_knob(new Vector2(0, 0));
 
-        send_msg(analog_stick_move_category, { id: analog_stick_id });
+        send_msg(analog_stick_move_category, { id: analog_stick_id, vec: new Vector2(0, 0) });
 
         return;  
     }
@@ -406,9 +407,6 @@ function react_pointer_move(event)
 
                 analog_stick.releasePointerCapture(event.pointerId);
 
-                // analog_stick_state.x = 0;
-                // analog_stick_state.y = 0;
-
                 analog_stick_coords.x = 0;
                 analog_stick_coords.y = 0;
             }
@@ -427,7 +425,7 @@ function react_pointer_move(event)
         // T: DEBUG
         debug_draw_vec2d_knob(analog_stick_coords);
 
-        send_msg(analog_stick_move_category, { id: analog_stick_id });
+        send_msg(analog_stick_move_category, { id: analog_stick_id, vec: analog_stick_coords });
 
         return;
     }
@@ -457,9 +455,77 @@ function react_input(event)
     }
 }
 
+// T: Convert the angle from radians to quaternion
+function rad_to_quaternion(angle, u)
+{
+    const angle_2 = angle / 2.0;
+
+    const cos = Math.cos(angle_2);
+    const sin = Math.sin(angle_2);
+
+    return { v: new Vector3(sin * u.x, sin * u.y, sin * u.z), w: cos};
+}
+
+// T: The product between two quaternions
+function quaternions_prod(v1, v2)
+{
+    const result = {v: new Vector3(0, 0, 0), w: 0};
+
+    result.w = (v1.w * v2.w) - v1.v.dot(v2.v);
+
+    const cross_prod = new Vector3(0, 0, 0);
+    cross_prod.crossVectors(v1.v, v2.v);
+
+    const scaled_v1 = v1.v.clone();
+    scaled_v1.multiplyScalar(v2.w);
+    const scaled_v2 = v2.v.clone();
+    scaled_v2.multiplyScalar(v1.w);
+
+    scaled_v1.add(scaled_v2);
+    
+    result.v.copy(scaled_v1);
+    result.v.add(cross_prod);
+
+    return result;
+}
+
+// T: This function is used to convert angles that are used to express
+// a sequence of rotation to quaternions to give to the receiver
+// a coherent and easy system for coordinates.
+function convert_orientation_angles(angles)
+{
+    const deg_to_rad = Math.PI / 180.0;
+
+    // T: DEBUG
+    console.log(angles);
+
+    angles.multiplyScalar(deg_to_rad);
+
+    // T: DEBUG
+    console.log(angles);
+
+    // // T: DEBUG
+    // console.log(angles);
+
+    const q_alpha = rad_to_quaternion(angles.x, new Vector3(0, 0, 1));
+    const q_beta = rad_to_quaternion(angles.y, new Vector3(1, 0, 0));
+    const q_gamma = rad_to_quaternion(angles.z, new Vector3(0, 1, 0));
+
+    console.log("Quaternions(alpha, beta, gamma)");
+    console.log(q_alpha);
+    console.log(q_beta);
+    console.log(q_gamma);
+
+    let result = quaternions_prod(q_alpha, q_beta);
+    result = quaternions_prod(result, q_gamma);
+
+    console.log(result);
+}
+
 // T: On device rotation
 // T: TODO I think that you will need a system that regulates the number of messages that are sent
 // in an agnostic way in respect to devices.
+// T: Adjust the way angles are represented using Quaternions
 function react_deviceorientation(event)
 {
     // T: DEBUG
@@ -474,6 +540,8 @@ function react_deviceorientation(event)
     {
         return;
     }
+
+    const test_converted_angles = convert_orientation_angles(new Vector3(alpha_, beta_, gamma_));
 
     // T: DEBUG
     debug_orientation(alpha_, beta_, gamma_);

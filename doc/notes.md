@@ -4,7 +4,10 @@
 
 - [x] Find a basic library for math(at least vectors...)
 
-- [ ] Start implementing QRCode generation for connection
+- [ ] Find an easy way to establish what are the available controllers for each game.
+
+- [x] Start implementing QRCode generation for connection
+- [ ] Support the possibility to generate multiple QRCode for different types of controllers.
 
 - [ ] Understand how to handle multiple players.
 - [ ] Understand how to handle sending of messages from Unity(Async, Await, maronn e patr extern).
@@ -14,7 +17,7 @@
 
 - [ ] WebSocket Server(NATS):
     - [x] Solve the problem of re-establish WebSocket Server when the scripts are re-compiled.
-    - [ ] Check better the code that start the WebSocket Server and the code of WebSocketHandler.
+    - [x] Check better the code that start the WebSocket Server and the code of WebSocketHandler.
     - [x] Investigate what is DontDestroyOnLoad... can't understand
     - [x] Test if the new way of doing it works...
     - [x] Introduce a better way to build the project, so for example an automatic way to download all the DLLs.
@@ -24,6 +27,7 @@
     - [ ] Substitute the ConcurrentQueue with a CustomQueue that exploit the pattern Single Producer - Single consumer.
     - [ ] Is it possible to establish a priority for messages?
     - [ ] Is it necessary to establish a limit of messages that are processed in each frame?
+    - [ ] Pass to UnityEvent, so they can be established also from the editor.
 
 - [ ] Understand how to create an ordering in how things happen(for example, if I need a OnEnable before another in Unity)
 - [ ] There are some errors with Permissions-Policy, probably introduced by nats.js.
@@ -34,6 +38,7 @@
     - [ ] Study quaternions to understand how to handle data that come from Compass
     - [x] Start implementing the analog stick
     - [x] Fix the analog stick
+    - [ ] Fix the info that are transfered from analog stick, so it's transfered the normalization of the vector and the magnitude.
     - [x] Fix the bug of device motion on IoS
     - [ ] Check Touch Events API and Pointer Events API to handle multiple inputs contemporary
     - [ ] Pass to a PWA(Progressive WebApp)
@@ -41,6 +46,7 @@
     - [x] Give the possibility to forward messages of some button click... for multiple reasons.
     - [x] Implement the slider
     - [x] Sync the slider about all the connected devices
+    - [ ] Setup a VirtualMachine for IoS to make some testing on that browser.
     - Client Connection:
         - [ ] Establish an id for each connection, or at least for each device that is connected
         - [x] Clients needs to connect to all the right topics(for example all the topics of the object that need to keep track of the state)
@@ -116,3 +122,9 @@ Then you can setup some things:
 link webapp     http://172.16.15.186:8081/src/index.html
 
 It's necessary that all devices are connected to the same network and that where the server is hosted there is the option Private Network set in Network configuration of Windows 11.
+
+## Retrieving angles from devices
+
+Through **deviceorientation** event in Javascript is possible to retrieve angles of rotation of the device.
+
+We can retrieve 3 angles, *alpha*, *beta* and *gamma*.
