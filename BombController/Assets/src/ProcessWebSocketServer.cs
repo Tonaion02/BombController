@@ -9,6 +9,8 @@ using Debug = UnityEngine.Debug;
     using UnityEditor;
 #endif
 
+public class StartedWebSocketServerEvent {}
+
 public class ProcessWebSocketServer : MonoBehaviour
 {
     private static ProcessWebSocketServer instance;
@@ -21,6 +23,8 @@ public class ProcessWebSocketServer : MonoBehaviour
     [SerializeField] private bool disable_tls = true;
 
     private Process server_process;
+
+    public static event Action<StartedWebSocketServerEvent> on_start_web_socket_server;
 
     private void Awake()
     {
@@ -143,6 +147,10 @@ public class ProcessWebSocketServer : MonoBehaviour
             // T: DEBUG
             // T: TODO Substitute with the right address to open...
             Debug.Log($"[NATS Server] Running on WebSocket port wss://localhost:{websocket_port}");
+
+            // T: TODO Understand if it is effectively fired after evertything is correctly started
+            StartedWebSocketServerEvent started_web_socket_server_event = new StartedWebSocketServerEvent();
+            on_start_web_socket_server?.Invoke(started_web_socket_server_event);
         }
         catch (Exception ex)
         {

@@ -1,26 +1,16 @@
 # NOTES
 
-The first phase to describe is the connection:
-- First, you try the connection from a client. The client is each instance of the webapp that wants to connect a controller. (Basically, who access to the page where you can choose a controller).
-- Then, you try a sort of phase of negotiation, you have this device, but it can be isn's supported, also, there can be some problem during connection, or something like that...
-- Then, there is an attempt to connect with the UnityPlugin, and at that point, the UnityPlugin generate a random number that identify that session on that instance of UnityPlugin.
-- Then, you can choose an username. (I don't know, probably, it's too much, it's something that you can develop from yourself)
-- Then, you can choose the controller. (Obviously at this point we know what is the application and what are the controllers that are supported)
-
-With this structure, the controller can't be used if it's not connected, but, I think that will start an offline option of the application.
-
-I think that I want to create something that display the number of users in that moment. (More debug than other)
-
-I have various doubt about WebApp client:
-- Is it better to generate event thats you can answer in Javascript?
-- Is it better to create class that represent the event that are received from messages from other device?
-
 ## TO-DO
 
-- [ ] Find a basic library for math(at least vectors...)
+- [x] Find a basic library for math(at least vectors...)
+
+- [ ] Start implementing QRCode generation for connection
 
 - [ ] Understand how to handle multiple players.
 - [ ] Understand how to handle sending of messages from Unity(Async, Await, maronn e patr extern).
+
+- [ ] Try to export like unitypackage
+- [ ] Understand how placement of objects work in unitypackage, because I don't want that you need to place too many objects after the installation of unitypackage.
 
 - [ ] WebSocket Server(NATS):
     - [x] Solve the problem of re-establish WebSocket Server when the scripts are re-compiled.
@@ -31,6 +21,9 @@ I have various doubt about WebApp client:
     - [ ] Find a way to print in a sort of dynamic console the state of the WebSocket Server.
     - [x] Check what is the TLS.
     - [ ] Handle connections, especially the ones that are inactive...
+    - [ ] Substitute the ConcurrentQueue with a CustomQueue that exploit the pattern Single Producer - Single consumer.
+    - [ ] Is it possible to establish a priority for messages?
+    - [ ] Is it necessary to establish a limit of messages that are processed in each frame?
 
 - [ ] Understand how to create an ordering in how things happen(for example, if I need a OnEnable before another in Unity)
 - [ ] There are some errors with Permissions-Policy, probably introduced by nats.js.
@@ -40,8 +33,8 @@ I have various doubt about WebApp client:
     - [x] Investigate how angles are handled
     - [ ] Study quaternions to understand how to handle data that come from Compass
     - [x] Start implementing the analog stick
-    - [ ] Fix the analog stick
-    - [ ] Fix the bug of device motion on IoS
+    - [x] Fix the analog stick
+    - [x] Fix the bug of device motion on IoS
     - [ ] Check Touch Events API and Pointer Events API to handle multiple inputs contemporary
     - [ ] Pass to a PWA(Progressive WebApp)
     - [ ] For how message dispatching is handled, it's not possible to receive a message that isn't sent on a specific subject beside input.*.

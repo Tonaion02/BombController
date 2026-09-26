@@ -222,6 +222,7 @@ function debug_draw_vec2d_knob(knob_vec)
 {
     const debug_vec2d_knob_line = document.getElementsByClassName("debug-overlay-vector2d-line-display")[0];
 
+    // T: Invert the coordinates on y
     knob_vec.y = -knob_vec.y;
 
     const radians_angle = Math.atan2(knob_vec.y, knob_vec.x);
@@ -232,6 +233,7 @@ function debug_draw_vec2d_knob(knob_vec)
         degrees += 360;
     }
 
+    // T: Rotate of 90 degrees and bring it in 0 - 360 degrees range
     degrees = (degrees + 90) % 360;
 
     debug_vec2d_knob_line.style.transform = `rotate(${degrees}deg)`;
@@ -514,7 +516,6 @@ function react_devicemotion()
 
 }
 
-// T: TODO rename this function, it's more the function to send a message than an input
 function send_msg(action, value)
 {
     if (!connection)

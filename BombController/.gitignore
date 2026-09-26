@@ -44,8 +44,7 @@ Assembly-CSharp.csproj
 *.unitypackage
 *.app
 sysinfo.txt
-/[Aa]ssets/Plugins/NATS/*.*
-/[Aa]ssets/Plugins/NATS.meta
+/[Aa]ssets/Plugins/
 /[Aa]ssets/StreamingAssets/WebSocketServer/
 /[Aa]ssets/StreamingAssets/WebSocketServer.meta
 /[Aa]ssets/_Recovery/

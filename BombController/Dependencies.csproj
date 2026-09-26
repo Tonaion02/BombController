@@ -9,7 +9,31 @@
 
   <ItemGroup>
     <PackageReference Include="NATS.Client.Core" Version="2.5.0" />
+    <PackageReference Include="QRCoder" Version="1.8.0"/>
   </ItemGroup>
+
+  <Target Name="OrganizePlugins" AfterTargets="Publish">
+    <PropertyGroup>
+      <PluginsDir>$(MSBuildProjectDirectory)\Assets\Plugins</PluginsDir>
+    </PropertyGroup>
+
+    <ItemGroup>
+      <QRCoderFiles Include="$(PublishDir)QRCoder*.dll" />
+      <NatsFiles Include="$(PublishDir)NATS*.dll; $(PublishDir)System.IO.Pipelines.dll; $(PublishDir)System.Threading.Channels.dll" />
+    </ItemGroup>
+
+    <!-- Create destination directories -->
+    <MakeDir Directories="$(PluginsDir)\QRCoder; $(PluginsDir)\NATS" />
+
+    <!-- Move QRCoder DLLs -->
+    <Move SourceFiles="@(QRCoderFiles)" DestinationFolder="$(PluginsDir)\QRCoder" />
+
+    <!-- Move NATS and its core network dependencies -->
+    <Move SourceFiles="@(NatsFiles)" DestinationFolder="$(PluginsDir)\NATS" />
+
+    <!-- Clean remaining DLLs in base directory if needed -->
+    <Message Text="[Publish] Organized dependencies into Assets/Plugins" Importance="high" />
+  </Target>
 
   <Target Name="FetchNatsServer" BeforeTargets="Build" Condition="!Exists('$(ServerOutputDir)\nats-server.exe')">
     <PropertyGroup>
