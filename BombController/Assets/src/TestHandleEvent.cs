@@ -70,8 +70,12 @@ public class TestHandleEvent : MonoBehaviour
 
     private void change_orientation_cube(DeviceRotationEvent device_rotation_event)
     {
+        // T: DEBUG
+        Debug.Log($"CHANGE ORIENTATION {device_rotation_event.rotation.x}, {device_rotation_event.rotation.y}, {device_rotation_event.rotation.z}, {device_rotation_event.rotation.w}");
+
         GameObject cube = gameObject.transform.GetChild(0).gameObject;
-        cube.transform.eulerAngles = new Vector3((float)device_rotation_event.beta, 0f, 0f);
+        // cube.transform.eulerAngles = new Vector3((float)30, 0f, 0f);
+        cube.transform.rotation = device_rotation_event.rotation;
     }
 
     private void dir_cube(ButtonPressedEvent button_pressed_event)

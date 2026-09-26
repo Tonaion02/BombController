@@ -64,9 +64,9 @@
 | Ref. Dependencies | Link | notes |
 |-----|------|-------|
 | Library to handle orientation + motion | https://github.com/adtile/Full-Tilt | It's useful because "theoritically" handle problems on different platforms and converting informations in a more useful format |
-|  |  |  |
-|  |  |  |
-|  |  |  |
+| Discussion about quaternions | https://stackoverflow.com/questions/69216465/the-simplest-way-to-solve-gimbal-lock-when-using-deviceorientation-events-in-jav | Discuss how with quaternions is possible to solve the problem of data that represent device orientation. |
+| Online converter of angles from various representation to quaternions | https://www.andre-gaschler.com/rotationconverter/ |  |
+| W3C about deviceorientation | https://www.w3.org/TR/orientation-event/ |  |
 |  |  |  |
 |  |  |  |
 |  |  |  |

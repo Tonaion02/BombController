@@ -511,6 +511,7 @@ function convert_orientation_angles(angles)
     const q_beta = rad_to_quaternion(angles.y, new Vector3(1, 0, 0));
     const q_gamma = rad_to_quaternion(angles.z, new Vector3(0, 1, 0));
 
+    // T: DEBUG
     console.log("Quaternions(alpha, beta, gamma)");
     console.log(q_alpha);
     console.log(q_beta);
@@ -519,7 +520,10 @@ function convert_orientation_angles(angles)
     let result = quaternions_prod(q_alpha, q_beta);
     result = quaternions_prod(result, q_gamma);
 
+    // T: DEBUG
     console.log(result);
+
+    return result;
 }
 
 // T: On device rotation
@@ -540,11 +544,6 @@ function react_deviceorientation(event)
     {
         return;
     }
-
-    const test_converted_angles = convert_orientation_angles(new Vector3(alpha_, beta_, gamma_));
-
-    // T: DEBUG
-    debug_orientation(alpha_, beta_, gamma_);
 
     const alpha_trunc = Math.trunc(alpha_);
     const beta_trunc = Math.trunc(beta_);
@@ -572,9 +571,21 @@ function react_deviceorientation(event)
     }
     // T: Detect when at least one of the angles changed (END)
 
+    // T: DEBUG
+    debug_orientation(alpha_, beta_, gamma_);
+
     if (changed)
     {
-        send_msg(device_rotation_category, { alpha: alpha_trunc, beta: beta_trunc, gamma: gamma_trunc });
+        let rotation_quaternion = convert_orientation_angles(new Vector3(alpha_, beta_, gamma_));
+
+        const screen_angle_rad = (window.screen.orientation ? window.screen.orientation.angle : 0) * (Math.PI / 180);
+        const screen_rotation_q = rad_to_quaternion(-screen_angle_rad, new Vector3(0, 0, 1));
+
+        rotation_quaternion = quaternions_prod(rotation_quaternion, screen_rotation_q);
+
+        // send_msg(device_rotation_category, { alpha: alpha_trunc, beta: beta_trunc, gamma: gamma_trunc });
+        // send_msg(device_rotation_category, { x: rotation_quaternion.v.x, y: rotation_quaternion.v.y, z: rotation_quaternion.v.z, w: rotation_quaternion.w});
+        send_msg(device_rotation_category, { rotation: {x: rotation_quaternion.v.x, y: rotation_quaternion.v.y, z: rotation_quaternion.v.z, w: rotation_quaternion.w} });
     }
 }
 

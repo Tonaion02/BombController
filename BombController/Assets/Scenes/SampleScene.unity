@@ -774,7 +774,7 @@ Transform:
   m_GameObject: {fileID: 653725744}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 3902, y: 417, z: -1050}
+  m_LocalPosition: {x: 3902, y: 417, z: -1058}
   m_LocalScale: {x: 50, y: 50, z: 50}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -1090,7 +1090,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: -0.3}
+  m_AnchoredPosition: {x: -429, y: -0.3}
   m_SizeDelta: {x: 100, y: 100}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &879795630
@@ -1914,7 +1914,6 @@ MonoBehaviour:
   server_executable_name: nats-server.exe
   directory_server_executable_name: WebSocketServer
   websocket_port: 8080
-  disable_tls: 1
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

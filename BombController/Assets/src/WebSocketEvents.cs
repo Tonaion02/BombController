@@ -34,12 +34,19 @@ public class SliderMovedEvent : BaseEvent
 }
 
 // T: TODO This event needs to be defined better
+// [Serializable]
+// public class DeviceRotationEvent : BaseEvent
+// {
+//     public int alpha;
+//     public int beta;
+//     public int gamma;
+// }
+
+// T: Represent the rotation of the device through quaternions
 [Serializable]
 public class DeviceRotationEvent : BaseEvent
 {
-    public int alpha;
-    public int beta;
-    public int gamma;
+    public Quaternion rotation;
 }
 
 [Serializable]
