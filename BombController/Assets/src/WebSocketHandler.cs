@@ -29,6 +29,7 @@ public class WebSocketHandler : MonoBehaviour
     public static event Action<SliderMovedEvent> on_slider_moved;
     public static event Action<AnalogStickMoveEvent> on_analog_stick_moved;
     public static event Action<DeviceRotationEvent> on_device_rotation;
+    public static event Action<DeviceRotationEvent2> on_device_rotation_2;
 
     // T: This is the queue that is used to store the messages that are received
     private readonly ConcurrentQueue<NatsMsg<string>> messages_queue = new ConcurrentQueue<NatsMsg<string>>();
@@ -244,10 +245,16 @@ public class WebSocketHandler : MonoBehaviour
 
                 case "device_rotation":
                     // T: DEBUG
-                    Debug.Log($"[NATS Receiver] Device rotation");
+                    // Debug.Log($"[NATS Receiver] Device rotation");
 
                     DeviceRotationEvent device_rotation_event = JsonUtility.FromJson<DeviceRotationEvent>(msg.Data);
                     on_device_rotation?.Invoke(device_rotation_event);
+                break;
+
+                case "device_rotation_2":
+
+                    DeviceRotationEvent2 device_rotation_event_2 = JsonUtility.FromJson<DeviceRotationEvent2>(msg.Data);
+                    on_device_rotation_2?.Invoke(device_rotation_event_2);
                 break;
 
                 default:

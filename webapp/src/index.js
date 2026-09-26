@@ -27,6 +27,7 @@ const slider_move_category = "slider_move";
 const button_press_category = "button_press";
 const button_released_category = "button_released";
 const device_rotation_category = "device_rotation";
+const device_rotation_category_2 = "device_rotation_2";
 const analog_stick_move_category = "analog_stick_move";
 
 
@@ -579,13 +580,12 @@ function react_deviceorientation(event)
         let rotation_quaternion = convert_orientation_angles(new Vector3(alpha_, beta_, gamma_));
 
         const screen_angle_rad = (window.screen.orientation ? window.screen.orientation.angle : 0) * (Math.PI / 180);
-        const screen_rotation_q = rad_to_quaternion(-screen_angle_rad, new Vector3(0, 0, 1));
+        // const screen_rotation_q = rad_to_quaternion(-screen_angle_rad, new Vector3(0, 0, 1));
 
-        rotation_quaternion = quaternions_prod(rotation_quaternion, screen_rotation_q);
+        // rotation_quaternion = quaternions_prod(rotation_quaternion, screen_rotation_q);
 
-        // send_msg(device_rotation_category, { alpha: alpha_trunc, beta: beta_trunc, gamma: gamma_trunc });
-        // send_msg(device_rotation_category, { x: rotation_quaternion.v.x, y: rotation_quaternion.v.y, z: rotation_quaternion.v.z, w: rotation_quaternion.w});
-        send_msg(device_rotation_category, { rotation: {x: rotation_quaternion.v.x, y: rotation_quaternion.v.y, z: rotation_quaternion.v.z, w: rotation_quaternion.w} });
+        // send_msg(device_rotation_category, { rotation: {x: rotation_quaternion.v.x, y: rotation_quaternion.v.y, z: rotation_quaternion.v.z, w: rotation_quaternion.w} });
+        send_msg(device_rotation_category_2, { alpha: alpha_trunc, beta: beta_trunc, gamma: gamma_trunc });
     }
 }
 

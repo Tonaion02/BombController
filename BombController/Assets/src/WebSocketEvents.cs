@@ -49,6 +49,13 @@ public class DeviceRotationEvent : BaseEvent
     public Quaternion rotation;
 }
 
+public class DeviceRotationEvent2 : BaseEvent
+{
+    public int alpha;
+    public int beta;
+    public int gamma;
+}
+
 [Serializable]
 public class ToggleSwitchEvent : BaseEvent
 {
