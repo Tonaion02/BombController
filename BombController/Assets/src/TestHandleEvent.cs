@@ -108,16 +108,10 @@ public class TestHandleEvent : MonoBehaviour
     {
         // T: DEBUG
         Debug.Log($"CHANGE ORIENTATION {device_rotation_event.rotation.x}, {device_rotation_event.rotation.y}, {device_rotation_event.rotation.z}, {device_rotation_event.rotation.w}");
-
-        // GameObject cube = gameObject.transform.GetChild(0).gameObject;
     }
 
     private void change_orientation_cube_2(DeviceRotationEvent2 device_rotation_event_2)
     {
-        // GameObject cube = gameObject;
-
-        // cube.transform.eulerAngles = new Vector3(device_rotation_event_2.alpha, device_rotation_event_2.beta, device_rotation_event_2.gamma);
-
         float degToRad = Mathf.Deg2Rad;
         float a = device_rotation_event_2.alpha * degToRad;
         float b = device_rotation_event_2.beta  * degToRad;

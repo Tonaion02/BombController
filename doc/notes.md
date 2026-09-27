@@ -27,19 +27,15 @@
     - [ ] Substitute the ConcurrentQueue with a CustomQueue that exploit the pattern Single Producer - Single consumer.
     - [ ] Is it possible to establish a priority for messages?
     - [ ] Is it necessary to establish a limit of messages that are processed in each frame?
-    - [ ] Pass to UnityEvent, so they can be established also from the editor.
+    - [ ] Pass to UnityEvent, so that function that responds to events can be also established from Unity UI.
 
 - [ ] Understand how to create an ordering in how things happen(for example, if I need a OnEnable before another in Unity)
 - [ ] There are some errors with Permissions-Policy, probably introduced by nats.js.
 
 - Webapp:
-    - [x] Implement a basic client to track gyroscope informations
-    - [x] Investigate how angles are handled
-    - [ ] Study quaternions to understand how to handle data that come from Compass
     - [x] Start implementing the analog stick
     - [x] Fix the analog stick
     - [ ] Fix the info that are transfered from analog stick, so it's transfered the normalization of the vector and the magnitude.
-    - [x] Fix the bug of device orientation on IoS
     - [ ] Check Touch Events API and Pointer Events API to handle multiple inputs contemporary
     - [ ] Pass to a PWA(Progressive WebApp)
     - [ ] For how message dispatching is handled, it's not possible to receive a message that isn't sent on a specific subject beside input.*.
@@ -47,8 +43,14 @@
     - [x] Implement the slider
     - [x] Sync the slider about all the connected devices
     - [ ] Setup a VirtualMachine for IoS to make some testing on that browser.
+    - Detect for the orientation and movement of the device:
+        - [x] Implement a basic client to track compass informations
+        - [x] Investigate how angles are handled
+        - [ ] Study quaternions to understand how to handle data that come from Compass
+        - [x] Fix the bug of device orientation on IoS
+        - [x] Create a 3D model that mimick the movement of the phone in Unty
     - Client Connection:
-        - [ ] Establish an id for each connection, or at least for each device that is connected
+        - [x] Establish an id for each connection, or at least for each device that is connected
         - [x] Clients needs to connect to all the right topics(for example all the topics of the object that need to keep track of the state)
         - [x] Understand better how wildcards works.
         - [x] Enables controller only once the connection is established...
