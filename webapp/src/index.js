@@ -527,6 +527,41 @@ function convert_orientation_angles(angles)
     return result;
 }
 
+// T: FAIL 1 (START)
+function computeRotationMatrix(alpha, beta, gamma) {
+  const degToRad = Math.PI / 180;
+  const a = (alpha || 0) * degToRad;
+  const b = (beta  || 0) * degToRad;
+  const g = (gamma || 0) * degToRad;
+
+  const cA = Math.cos(a), sA = Math.sin(a);
+  const cB = Math.cos(b), sB = Math.sin(b);
+  const cG = Math.cos(g), sG = Math.sin(g);
+
+  // W3C Device Orientation Matrix: R = Rz(alpha) * Rx(beta) * Ry(gamma)
+  return [
+    [cA * cG - sA * sB * sG,  -sA * cB,  cA * sG + sA * sB * cG],
+    [sA * cG + cA * sB * sG,   cA * cB,  sA * sG - cA * sB * cG],
+    [      -cB * sG        ,    sB   ,       cB * cG        ]
+  ];
+}
+
+function getBodyCentricAngles(R) {
+  const radToDeg = 180 / Math.PI;
+
+  // Extract intrinsic Body Angles from Rotation Matrix R
+  const pitchX = Math.atan2(-R[1][2], R[2][2]);                    // Right edge (X)
+  const yawY   = Math.asin(Math.max(-1, Math.min(1, R[0][2])));    // Top edge (Y)
+  const rollZ  = Math.atan2(-R[0][1], R[0][0]);                    // Screen/Display (Z)
+
+  return {
+    rightEdge_X: pitchX * radToDeg, // Tilt top forward/backward (-180° to 180°)
+    topEdge_Y:   yawY   * radToDeg, // Swivel left/right like a door (-90° to 90°)
+    display_Z:   rollZ  * radToDeg  // Spin clockwise/counter-clockwise (-180° to 180°)
+  };
+}
+// T: FAIL 1 (END)
+
 // T: On device rotation
 // T: TODO I think that you will need a system that regulates the number of messages that are sent
 // in an agnostic way in respect to devices.
@@ -577,6 +612,17 @@ function react_deviceorientation(event)
 
     if (changed)
     {
+        // T: FAIL 1 (START)
+        // Step A: Calculate 3x3 Rotation Matrix
+        const rotationMatrix = computeRotationMatrix(alpha_, beta_, gamma_);
+
+        // Step B: Calculate Body-Centric Angles
+        const bodyAngles = getBodyCentricAngles(rotationMatrix);
+
+        console.log("3x3 Matrix:", rotationMatrix);
+        console.log("Body Angles (deg):", bodyAngles);
+        // T: FAIL 1 (END)
+
         let rotation_quaternion = convert_orientation_angles(new Vector3(alpha_, beta_, gamma_));
 
         const screen_angle_rad = (window.screen.orientation ? window.screen.orientation.angle : 0) * (Math.PI / 180);
@@ -585,7 +631,8 @@ function react_deviceorientation(event)
         // rotation_quaternion = quaternions_prod(rotation_quaternion, screen_rotation_q);
 
         // send_msg(device_rotation_category, { rotation: {x: rotation_quaternion.v.x, y: rotation_quaternion.v.y, z: rotation_quaternion.v.z, w: rotation_quaternion.w} });
-        send_msg(device_rotation_category_2, { alpha: alpha_trunc, beta: beta_trunc, gamma: gamma_trunc });
+        // send_msg(device_rotation_category_2, { alpha: alpha_trunc, beta: beta_trunc, gamma: gamma_trunc });
+        send_msg(device_rotation_category_2, { alpha: bodyAngles.rightEdge_X, beta: bodyAngles.topEdge_Y, gamma: bodyAngles.display_Z });
     }
 }
 
@@ -676,9 +723,13 @@ function debug_orientation(alpha, beta, gamma)
     const debug_overlay_x = document.getElementById("debug-overlay-x");
     const debug_overlay_y = document.getElementById("debug-overlay-y");
     const debug_overlay_z = document.getElementById("debug-overlay-z");
+    const debug_overlay_ori = document.getElementById("debug-overlay-ori");
+
+    const screen_orientation = window.screen.orientation.angle;
 
     debug_overlay_x.textContent = `x: ${beta.toFixed(2)}`;
-    debug_overlay_y.textContent = `y: ${alpha.toFixed(2)}`;
-    debug_overlay_z.textContent = `z: ${gamma.toFixed(2)}`;
+    debug_overlay_y.textContent = `y: ${gamma.toFixed(2)}`;
+    debug_overlay_z.textContent = `z: ${alpha.toFixed(2)}`;
+    debug_overlay_ori.textContent = `ori: ${screen_orientation.toFixed(2)}`;
 }
 // T: DEBUG (END)

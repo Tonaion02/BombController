@@ -24,7 +24,8 @@ public class TestHandleEvent : MonoBehaviour
         WebSocketHandler.on_slider_moved += rotate_cube;
 
         // T: DEBUG (START)
-        GameObject cube = gameObject.transform.GetChild(0).gameObject;
+        // GameObject cube = gameObject.transform.GetChild(0).gameObject;
+        GameObject  cube = gameObject;
 
         MeshFilter filter = cube.GetComponent<MeshFilter>();
         MeshRenderer renderer = cube.GetComponent<MeshRenderer>();
@@ -82,7 +83,8 @@ public class TestHandleEvent : MonoBehaviour
 
     public void Update()
     {
-        GameObject cube = gameObject.transform.GetChild(0).gameObject;
+        // GameObject cube = gameObject.transform.GetChild(0).gameObject;
+        GameObject cube = gameObject;
 
         if(current_direction == 0) // T: Forward
         {
@@ -102,14 +104,30 @@ public class TestHandleEvent : MonoBehaviour
         }
     }
 
+    public void ApplyRotation(GameObject cube, float qx, float qy, float qz, float qw)
+    {
+        // 1. Convert Right-Handed (Browser W3C) to Left-Handed (Unity) space
+        Quaternion unitySpaceQuaternion = new Quaternion(-qx, -qy, -qz,  qw);
+
+        // 2. Base offset so holding the phone upright in hand matches facing the Unity camera
+        Quaternion baseHoldingOffset = Quaternion.Euler(90.0f, 0.0f, -90.0f);
+
+        // 3. Direct 1:1 rotation assignment
+        cube.transform.rotation = baseHoldingOffset * unitySpaceQuaternion;
+    }
+
     private void change_orientation_cube(DeviceRotationEvent device_rotation_event)
     {
         // T: DEBUG
         Debug.Log($"CHANGE ORIENTATION {device_rotation_event.rotation.x}, {device_rotation_event.rotation.y}, {device_rotation_event.rotation.z}, {device_rotation_event.rotation.w}");
 
-        GameObject cube = gameObject.transform.GetChild(0).gameObject;
+        // GameObject cube = gameObject.transform.GetChild(0).gameObject;
+
+        ApplyRotation(gameObject, device_rotation_event.rotation.x, device_rotation_event.rotation.y, device_rotation_event.rotation.z, device_rotation_event.rotation.w);
+
         // cube.transform.eulerAngles = new Vector3((float)30, 0f, 0f);
-        cube.transform.rotation = new Quaternion(-device_rotation_event.rotation.x, -device_rotation_event.rotation.y, -device_rotation_event.rotation.z, device_rotation_event.rotation.w);
+        // cube.transform.rotation = new Quaternion(-device_rotation_event.rotation.x, -device_rotation_event.rotation.y, -device_rotation_event.rotation.z, device_rotation_event.rotation.w);
+        // cube.transform.rotation = new Quaternion()
         
         // cube.transform.rotation = device_rotation_event.rotation;
         // float angle = GetProjectedAngle(device_rotation_event.rotation, Vector3.forward, Vector3.up);
@@ -121,8 +139,9 @@ public class TestHandleEvent : MonoBehaviour
 
     private void change_orientation_cube_2(DeviceRotationEvent2 device_rotation_event_2)
     {
-        GameObject cube = gameObject.transform.GetChild(0).gameObject;
-        float roll_angle = device_rotation_event_2.alpha;
+        // GameObject cube = gameObject.transform.GetChild(0).gameObject;
+        GameObject cube = gameObject;
+        // float roll_angle = device_rotation_event_2.alpha;
 
         cube.transform.eulerAngles = new Vector3(device_rotation_event_2.alpha, device_rotation_event_2.beta, device_rotation_event_2.gamma);
     }

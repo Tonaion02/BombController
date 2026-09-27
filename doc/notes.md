@@ -39,7 +39,7 @@
     - [x] Start implementing the analog stick
     - [x] Fix the analog stick
     - [ ] Fix the info that are transfered from analog stick, so it's transfered the normalization of the vector and the magnitude.
-    - [x] Fix the bug of device motion on IoS
+    - [x] Fix the bug of device orientation on IoS
     - [ ] Check Touch Events API and Pointer Events API to handle multiple inputs contemporary
     - [ ] Pass to a PWA(Progressive WebApp)
     - [ ] For how message dispatching is handled, it's not possible to receive a message that isn't sent on a specific subject beside input.*.
@@ -67,7 +67,7 @@
 | Discussion about quaternions | https://stackoverflow.com/questions/69216465/the-simplest-way-to-solve-gimbal-lock-when-using-deviceorientation-events-in-jav | Discuss how with quaternions is possible to solve the problem of data that represent device orientation. |
 | Online converter of angles from various representation to quaternions | https://www.andre-gaschler.com/rotationconverter/ |  |
 | W3C about deviceorientation | https://www.w3.org/TR/orientation-event/ |  |
-|  |  |  |
+|  | https://stackoverflow.com/questions/56769428/device-orientation-using-quaternion |  |
 |  |  |  |
 |  |  |  |
 |  |  |  |
