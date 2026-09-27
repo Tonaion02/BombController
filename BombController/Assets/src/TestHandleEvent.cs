@@ -104,84 +104,50 @@ public class TestHandleEvent : MonoBehaviour
         }
     }
 
-    public void ApplyRotation(GameObject cube, float qx, float qy, float qz, float qw)
-    {
-        // 1. Convert Right-Handed (Browser W3C) to Left-Handed (Unity) space
-        Quaternion unitySpaceQuaternion = new Quaternion(-qx, -qy, -qz,  qw);
-
-        // 2. Base offset so holding the phone upright in hand matches facing the Unity camera
-        Quaternion baseHoldingOffset = Quaternion.Euler(90.0f, 0.0f, -90.0f);
-
-        // 3. Direct 1:1 rotation assignment
-        cube.transform.rotation = baseHoldingOffset * unitySpaceQuaternion;
-    }
-
     private void change_orientation_cube(DeviceRotationEvent device_rotation_event)
     {
         // T: DEBUG
         Debug.Log($"CHANGE ORIENTATION {device_rotation_event.rotation.x}, {device_rotation_event.rotation.y}, {device_rotation_event.rotation.z}, {device_rotation_event.rotation.w}");
 
         // GameObject cube = gameObject.transform.GetChild(0).gameObject;
-
-        ApplyRotation(gameObject, device_rotation_event.rotation.x, device_rotation_event.rotation.y, device_rotation_event.rotation.z, device_rotation_event.rotation.w);
-
-        // cube.transform.eulerAngles = new Vector3((float)30, 0f, 0f);
-        // cube.transform.rotation = new Quaternion(-device_rotation_event.rotation.x, -device_rotation_event.rotation.y, -device_rotation_event.rotation.z, device_rotation_event.rotation.w);
-        // cube.transform.rotation = new Quaternion()
-        
-        // cube.transform.rotation = device_rotation_event.rotation;
-        // float angle = GetProjectedAngle(device_rotation_event.rotation, Vector3.forward, Vector3.up);
-        // cube.transform.eulerAngles = new Vector3(angle, 0f, 0f);
-
-        // float roll_angle = GetAngleAroundAxis(device_rotation_event.rotation, Vector3.forward);
-        // cube.transform.eulerAngles = new Vector3(roll_angle, 0f, 0f);
     }
 
     private void change_orientation_cube_2(DeviceRotationEvent2 device_rotation_event_2)
     {
-        // GameObject cube = gameObject.transform.GetChild(0).gameObject;
-        GameObject cube = gameObject;
-        // float roll_angle = device_rotation_event_2.alpha;
+        // GameObject cube = gameObject;
 
-        cube.transform.eulerAngles = new Vector3(device_rotation_event_2.alpha, device_rotation_event_2.beta, device_rotation_event_2.gamma);
-    }
+        // cube.transform.eulerAngles = new Vector3(device_rotation_event_2.alpha, device_rotation_event_2.beta, device_rotation_event_2.gamma);
 
-    public static float GetAngleAroundAxis(Quaternion rotation, Vector3 axis)
-    {
-        axis.Normalize();
+        float degToRad = Mathf.Deg2Rad;
+        float a = device_rotation_event_2.alpha * degToRad;
+        float b = device_rotation_event_2.beta  * degToRad;
+        float g = device_rotation_event_2.gamma * degToRad;
 
-        // 1. Extract the imaginary vector part of the quaternion (x, y, z)
-        Vector3 qVector = new Vector3(rotation.x, rotation.y, rotation.z);
+        float cA = Mathf.Cos(a), sA = Mathf.Sin(a);
+        float cB = Mathf.Cos(b), sB = Mathf.Sin(b);
+        float cG = Mathf.Cos(g), sG = Mathf.Sin(g);
 
-        // 2. Project the vector part onto the target axis
-        Vector3 projectedVector = Vector3.Project(qVector, axis);
+        // 1. Compute 3D direction vectors from W3C matrix in Earth East-North-Up space
+        // Top Edge vector (Device Y)
+        Vector3 w3cTopEdge = new Vector3(
+            -sA * cB,               // East  (X)
+            cA * cB,               // North (Y)
+            sB                     // Up    (Z)
+        );
 
-        // 3. Reconstruct and normalize the pure twist quaternion
-        Quaternion twist = new Quaternion(projectedVector.x, projectedVector.y, projectedVector.z, rotation.w).normalized;
+        // Out-of-screen Normal vector (Device Z)
+        Vector3 w3cDisplayOut = new Vector3(
+            cA * sG + sA * sB * cG, // East  (X)
+            sA * sG - cA * sB * cG, // North (Y)
+            cB * cG                 // Up    (Z)
+        );
 
-        // 4. Convert twist quaternion to Angle-Axis
-        twist.ToAngleAxis(out float angle, out Vector3 twistAxis);
+        // 2. Remap W3C Right-Handed (X=East, Y=North, Z=Up) -> Unity Left-Handed (X=East, Y=Up, Z=North)
+        Vector3 unityTopEdge   = new Vector3(w3cTopEdge.x,   w3cTopEdge.z,   w3cTopEdge.y);
+        Vector3 unityDisplayOut = new Vector3(w3cDisplayOut.x, w3cDisplayOut.z, w3cDisplayOut.y);
 
-        // 5. Ensure the angle sign matches the direction of target axis
-        if (Vector3.Dot(axis, twistAxis) < 0)
-        {
-            angle = -angle;
-        }
-
-        // 6. Normalize angle to range (-180 to 180)
-        return Mathf.DeltaAngle(0, angle);
-    }
-
-    public static float GetProjectedAngle(Quaternion rotation, Vector3 targetAxis, Vector3 referenceDirection)
-    {
-        // 1. Rotate reference direction by full 3D quaternion
-        Vector3 rotatedDir = rotation * referenceDirection;
-
-        // 2. Flatten the vector onto the plane perpendicular to targetAxis
-        Vector3 projectedDir = Vector3.ProjectOnPlane(rotatedDir, targetAxis);
-
-        // 3. Measure signed angle (-180° to +180°) around targetAxis
-        return Vector3.SignedAngle(referenceDirection, projectedDir, targetAxis);
+        // 3. Apply full 3D rotation directly to transform
+        transform.rotation = Quaternion.LookRotation(unityDisplayOut, unityTopEdge);
     }
 
     private void dir_cube(ButtonPressedEvent button_pressed_event)

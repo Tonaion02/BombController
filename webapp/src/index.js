@@ -562,6 +562,45 @@ function getBodyCentricAngles(R) {
 }
 // T: FAIL 1 (END)
 
+// T: FAIL 2 (START)
+function getFullBodyAngles(alpha, beta, gamma) {
+  const degToRad = Math.PI / 180;
+  const radToDeg = 180 / Math.PI;
+
+  const a = (alpha || 0) * degToRad;
+  const b = (beta  || 0) * degToRad;
+  const g = (gamma || 0) * degToRad;
+
+  const cA = Math.cos(a), sA = Math.sin(a);
+  const cB = Math.cos(b), sB = Math.sin(b);
+  const cG = Math.cos(g), sG = Math.sin(g);
+
+  // 3x3 Rotation Matrix Elements
+  const r00 = cA * cG - sA * sB * sG;
+  const r01 = -sA * cB;
+  const r02 = cA * sG + sA * sB * cG;
+
+  const r10 = sA * cG + cA * sB * sG;
+  const r11 = cA * cB;
+  const r12 = sA * sG - cA * sB * cG;
+
+  const r20 = -cB * sG;
+  const r21 = sB;
+  const r22 = cB * cG;
+
+  return {
+    // 1. Rotation around Display Z-axis (Steering wheel spin)
+    display_Z: Math.atan2(r20, r21) * radToDeg,
+
+    // 2. Rotation around Right Edge X-axis (Pitch forward/backward)
+    rightEdge_X: Math.atan2(-r12, r22) * radToDeg,
+
+    // 3. Rotation around Top Edge Y-axis (Compass swivel / Heading)
+    topEdge_Y: Math.atan2(r01, r11) * radToDeg
+  };
+}
+// T: FAIL 2 (END)
+
 // T: On device rotation
 // T: TODO I think that you will need a system that regulates the number of messages that are sent
 // in an agnostic way in respect to devices.
@@ -623,6 +662,8 @@ function react_deviceorientation(event)
         console.log("Body Angles (deg):", bodyAngles);
         // T: FAIL 1 (END)
 
+
+
         let rotation_quaternion = convert_orientation_angles(new Vector3(alpha_, beta_, gamma_));
 
         const screen_angle_rad = (window.screen.orientation ? window.screen.orientation.angle : 0) * (Math.PI / 180);
@@ -632,7 +673,19 @@ function react_deviceorientation(event)
 
         // send_msg(device_rotation_category, { rotation: {x: rotation_quaternion.v.x, y: rotation_quaternion.v.y, z: rotation_quaternion.v.z, w: rotation_quaternion.w} });
         // send_msg(device_rotation_category_2, { alpha: alpha_trunc, beta: beta_trunc, gamma: gamma_trunc });
-        send_msg(device_rotation_category_2, { alpha: bodyAngles.rightEdge_X, beta: bodyAngles.topEdge_Y, gamma: bodyAngles.display_Z });
+        send_msg(device_rotation_category_2, { alpha: alpha_, beta: beta_, gamma: gamma_ });
+        
+        // FAIL 1
+        // send_msg(device_rotation_category_2, { alpha: bodyAngles.rightEdge_X, beta: bodyAngles.topEdge_Y, gamma: bodyAngles.display_Z });
+
+
+
+
+        // FAIL 2 (START)
+        const bodyAngles2 = getFullBodyAngles(alpha_, beta_, gamma_);
+
+        // send_msg(device_rotation_category_2, { alpha: bodyAngles2.rightEdge_X, beta: bodyAngles2.topEdge_Y, gamma: bodyAngles2.display_Z });
+        // FAIL 2 (END)
     }
 }
 
