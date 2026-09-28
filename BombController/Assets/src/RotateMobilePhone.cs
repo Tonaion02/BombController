@@ -1,0 +1,174 @@
+using System;
+using UnityEngine;
+
+
+
+
+
+public class RotateMobilePhone : MonoBehaviour
+{
+    public void OnEnable()
+    {
+        WebSocketHandler.instance.on_device_rotation.AddListener(change_orientation_cube);
+        WebSocketHandler.instance.on_device_rotation_2.AddListener(change_orientation_cube_2);
+
+        // WebSocketHandler.instance.on_device_rotation += change_orientation_cube;
+        // WebSocketHandler.instance.on_device_rotation_2 += change_orientation_cube_2;
+
+        // T: DEBUG (START)
+        // GameObject cube = gameObject.transform.GetChild(0).gameObject;
+        GameObject  cube = gameObject;
+
+        MeshFilter filter = cube.GetComponent<MeshFilter>();
+        MeshRenderer renderer = cube.GetComponent<MeshRenderer>();
+
+        // 1. Build custom cube mesh with unique face UVs
+        filter.mesh = Create6ColorCubeMesh();
+
+        // 2. Create 3x2 pixel grid texture (6 distinct colors)
+        Texture2D debugTex = new Texture2D(3, 2);
+        debugTex.filterMode = FilterMode.Point; // Prevents color bleeding
+
+        Color[] faceColors = new Color[]
+        {
+            Color.red,     // Face 0: Right  (+X)
+            Color.cyan,    // Face 1: Left   (-X)
+            Color.green,   // Face 2: Top    (+Y)
+            Color.magenta, // Face 3: Bottom (-Y)
+            Color.blue,    // Face 4: Front  (+Z)
+            Color.yellow   // Face 5: Back   (-Z)
+        };
+
+        debugTex.SetPixels(faceColors);
+        debugTex.Apply();
+
+        // 3. Create material and assign texture
+        Shader shader = Shader.Find("Universal Render Pipeline/Unlit") 
+                     ?? Shader.Find("Unlit/Texture") 
+                     ?? Shader.Find("Standard");
+
+        Material mat = new Material(shader);
+        mat.mainTexture = debugTex;
+        renderer.material = mat;
+        // T: DEBUG (END)
+    }
+
+    public void OnDisable()
+    {
+        WebSocketHandler.instance.on_device_rotation.RemoveListener(change_orientation_cube);
+        WebSocketHandler.instance.on_device_rotation_2.RemoveListener(change_orientation_cube_2);
+
+        // WebSocketHandler.instance.on_device_rotation -= change_orientation_cube;
+        // WebSocketHandler.instance.on_device_rotation_2 -= change_orientation_cube_2;
+    }
+
+    public void Start()
+    {
+
+    }
+
+    public void Update()
+    {
+
+    }
+
+    private void change_orientation_cube(DeviceRotationEvent device_rotation_event)
+    {
+        // T: DEBUG
+        Debug.Log($"CHANGE ORIENTATION {device_rotation_event.rotation.x}, {device_rotation_event.rotation.y}, {device_rotation_event.rotation.z}, {device_rotation_event.rotation.w}");
+
+        // GameObject cube = gameObject.transform.GetChild(0).gameObject;
+    }
+
+    private void change_orientation_cube_2(DeviceRotationEvent2 device_rotation_event_2)
+    {
+        float degToRad = Mathf.Deg2Rad;
+        float a = device_rotation_event_2.alpha * degToRad;
+        float b = device_rotation_event_2.beta  * degToRad;
+        float g = device_rotation_event_2.gamma * degToRad;
+
+        float cA = Mathf.Cos(a), sA = Mathf.Sin(a);
+        float cB = Mathf.Cos(b), sB = Mathf.Sin(b);
+        float cG = Mathf.Cos(g), sG = Mathf.Sin(g);
+
+        // 1. Compute 3D direction vectors from W3C matrix in Earth East-North-Up space
+        // Top Edge vector (Device Y)
+        Vector3 w3cTopEdge = new Vector3(
+            -sA * cB,               // East  (X)
+            cA * cB,               // North (Y)
+            sB                     // Up    (Z)
+        );
+
+        // Out-of-screen Normal vector (Device Z)
+        Vector3 w3cDisplayOut = new Vector3(
+            cA * sG + sA * sB * cG, // East  (X)
+            sA * sG - cA * sB * cG, // North (Y)
+            cB * cG                 // Up    (Z)
+        );
+
+        // 2. Remap W3C Right-Handed (X=East, Y=North, Z=Up) -> Unity Left-Handed (X=East, Y=Up, Z=North)
+        Vector3 unityTopEdge   = new Vector3(w3cTopEdge.x,   w3cTopEdge.z,   w3cTopEdge.y);
+        Vector3 unityDisplayOut = new Vector3(w3cDisplayOut.x, w3cDisplayOut.z, w3cDisplayOut.y);
+
+        // 3. Apply full 3D rotation directly to transform
+        transform.rotation = Quaternion.LookRotation(unityDisplayOut, unityTopEdge);
+    }
+
+    // T: DEBUG
+    private Mesh Create6ColorCubeMesh()
+    {
+        Mesh mesh = new Mesh { name = "DebugCubeMesh" };
+
+        // 24 Vertices (4 per face)
+        Vector3[] vertices = new Vector3[]
+        {
+            // Right (+X)
+            new Vector3( 0.5f, -0.5f, -0.5f), new Vector3( 0.5f,  0.5f, -0.5f), new Vector3( 0.5f,  0.5f,  0.5f), new Vector3( 0.5f, -0.5f,  0.5f),
+            // Left (-X)
+            new Vector3(-0.5f, -0.5f,  0.5f), new Vector3(-0.5f,  0.5f,  0.5f), new Vector3(-0.5f,  0.5f, -0.5f), new Vector3(-0.5f, -0.5f, -0.5f),
+            // Top (+Y)
+            new Vector3(-0.5f,  0.5f, -0.5f), new Vector3(-0.5f,  0.5f,  0.5f), new Vector3( 0.5f,  0.5f,  0.5f), new Vector3( 0.5f,  0.5f, -0.5f),
+            // Bottom (-Y)
+            new Vector3(-0.5f, -0.5f,  0.5f), new Vector3(-0.5f, -0.5f, -0.5f), new Vector3( 0.5f, -0.5f, -0.5f), new Vector3( 0.5f, -0.5f,  0.5f),
+            // Front (+Z)
+            new Vector3( 0.5f, -0.5f,  0.5f), new Vector3( 0.5f,  0.5f,  0.5f), new Vector3(-0.5f,  0.5f,  0.5f), new Vector3(-0.5f, -0.5f,  0.5f),
+            // Back (-Z)
+            new Vector3(-0.5f, -0.5f, -0.5f), new Vector3(-0.5f,  0.5f, -0.5f), new Vector3( 0.5f,  0.5f, -0.5f), new Vector3( 0.5f, -0.5f, -0.5f)
+        };
+
+        // UV coordinates mapping each face to one pixel in the 3x2 grid
+        Vector2[] uvs = new Vector2[24];
+        for (int i = 0; i < 6; i++)
+        {
+            float u = ((i % 3) + 0.5f) / 3f;
+            float v = ((i / 3) + 0.5f) / 2f;
+            Vector2 faceCenter = new Vector2(u, v);
+
+            uvs[i * 4 + 0] = faceCenter;
+            uvs[i * 4 + 1] = faceCenter;
+            uvs[i * 4 + 2] = faceCenter;
+            uvs[i * 4 + 3] = faceCenter;
+        }
+
+        // Triangles for 6 faces
+        int[] triangles = new int[36];
+        for (int i = 0; i < 6; i++)
+        {
+            int vIndex = i * 4;
+            int tIndex = i * 6;
+            triangles[tIndex + 0] = vIndex + 0;
+            triangles[tIndex + 1] = vIndex + 1;
+            triangles[tIndex + 2] = vIndex + 2;
+            triangles[tIndex + 3] = vIndex + 0;
+            triangles[tIndex + 4] = vIndex + 2;
+            triangles[tIndex + 5] = vIndex + 3;
+        }
+
+        mesh.vertices = vertices;
+        mesh.uv = uvs;
+        mesh.triangles = triangles;
+        mesh.RecalculateNormals();
+
+        return mesh;
+    }
+}

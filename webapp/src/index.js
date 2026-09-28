@@ -258,6 +258,7 @@ function move_knob(analog_stick, new_pos)
 
     const knob_analog_stick = analog_stick.children[0];
 
+    // T: This is the basic displacement of the analog stick web element
     const knob_analog_stick_displ = new Vector2(10, 10);
 
     // T: TODO Probably it's necessary to add the difference between 
@@ -265,6 +266,8 @@ function move_knob(analog_stick, new_pos)
     knob_analog_stick.style.top = `${-new_pos.y * (rect.width / 2) + knob_analog_stick_displ.y}px`;
 }
 
+// T: This function return a vector v that represent the position of the analog stick.
+// v = {x, y} with x and y that are in the range [-1, 1].
 function retrieve_coords_analog_stick(analog_stick, event)
 {
     // T: Retrieve the rect that is around the touch area of the analog stick
@@ -369,11 +372,12 @@ function react_pointer_up(event)
 
         send_msg(analog_stick_move_category, { id: analog_stick_id, vec: new Vector2(0, 0) });
 
-        return;  
+        return;
     }
 }
 
 // T: On pointermove
+// T: OPT Is it possible to optimize away all the square-root
 function react_pointer_move(event)
 {
     // T: DEBUG
@@ -456,155 +460,10 @@ function react_input(event)
     }
 }
 
-// T: Convert the angle from radians to quaternion
-function rad_to_quaternion(angle, u)
-{
-    const angle_2 = angle / 2.0;
-
-    const cos = Math.cos(angle_2);
-    const sin = Math.sin(angle_2);
-
-    return { v: new Vector3(sin * u.x, sin * u.y, sin * u.z), w: cos};
-}
-
-// T: The product between two quaternions
-function quaternions_prod(v1, v2)
-{
-    const result = {v: new Vector3(0, 0, 0), w: 0};
-
-    result.w = (v1.w * v2.w) - v1.v.dot(v2.v);
-
-    const cross_prod = new Vector3(0, 0, 0);
-    cross_prod.crossVectors(v1.v, v2.v);
-
-    const scaled_v1 = v1.v.clone();
-    scaled_v1.multiplyScalar(v2.w);
-    const scaled_v2 = v2.v.clone();
-    scaled_v2.multiplyScalar(v1.w);
-
-    scaled_v1.add(scaled_v2);
-    
-    result.v.copy(scaled_v1);
-    result.v.add(cross_prod);
-
-    return result;
-}
-
-// T: This function is used to convert angles that are used to express
-// a sequence of rotation to quaternions to give to the receiver
-// a coherent and easy system for coordinates.
-function convert_orientation_angles(angles)
-{
-    const deg_to_rad = Math.PI / 180.0;
-
-    // T: DEBUG
-    console.log(angles);
-
-    angles.multiplyScalar(deg_to_rad);
-
-    // T: DEBUG
-    console.log(angles);
-
-    // // T: DEBUG
-    // console.log(angles);
-
-    const q_alpha = rad_to_quaternion(angles.x, new Vector3(0, 0, 1));
-    const q_beta = rad_to_quaternion(angles.y, new Vector3(1, 0, 0));
-    const q_gamma = rad_to_quaternion(angles.z, new Vector3(0, 1, 0));
-
-    // T: DEBUG
-    console.log("Quaternions(alpha, beta, gamma)");
-    console.log(q_alpha);
-    console.log(q_beta);
-    console.log(q_gamma);
-
-    let result = quaternions_prod(q_alpha, q_beta);
-    result = quaternions_prod(result, q_gamma);
-
-    // T: DEBUG
-    console.log(result);
-
-    return result;
-}
-
-// T: FAIL 1 (START)
-function computeRotationMatrix(alpha, beta, gamma) {
-  const degToRad = Math.PI / 180;
-  const a = (alpha || 0) * degToRad;
-  const b = (beta  || 0) * degToRad;
-  const g = (gamma || 0) * degToRad;
-
-  const cA = Math.cos(a), sA = Math.sin(a);
-  const cB = Math.cos(b), sB = Math.sin(b);
-  const cG = Math.cos(g), sG = Math.sin(g);
-
-  // W3C Device Orientation Matrix: R = Rz(alpha) * Rx(beta) * Ry(gamma)
-  return [
-    [cA * cG - sA * sB * sG,  -sA * cB,  cA * sG + sA * sB * cG],
-    [sA * cG + cA * sB * sG,   cA * cB,  sA * sG - cA * sB * cG],
-    [      -cB * sG        ,    sB   ,       cB * cG        ]
-  ];
-}
-
-function getBodyCentricAngles(R) {
-  const radToDeg = 180 / Math.PI;
-
-  // Extract intrinsic Body Angles from Rotation Matrix R
-  const pitchX = Math.atan2(-R[1][2], R[2][2]);                    // Right edge (X)
-  const yawY   = Math.asin(Math.max(-1, Math.min(1, R[0][2])));    // Top edge (Y)
-  const rollZ  = Math.atan2(-R[0][1], R[0][0]);                    // Screen/Display (Z)
-
-  return {
-    rightEdge_X: pitchX * radToDeg, // Tilt top forward/backward (-180° to 180°)
-    topEdge_Y:   yawY   * radToDeg, // Swivel left/right like a door (-90° to 90°)
-    display_Z:   rollZ  * radToDeg  // Spin clockwise/counter-clockwise (-180° to 180°)
-  };
-}
-// T: FAIL 1 (END)
-
-// T: FAIL 2 (START)
-function getFullBodyAngles(alpha, beta, gamma) {
-  const degToRad = Math.PI / 180;
-  const radToDeg = 180 / Math.PI;
-
-  const a = (alpha || 0) * degToRad;
-  const b = (beta  || 0) * degToRad;
-  const g = (gamma || 0) * degToRad;
-
-  const cA = Math.cos(a), sA = Math.sin(a);
-  const cB = Math.cos(b), sB = Math.sin(b);
-  const cG = Math.cos(g), sG = Math.sin(g);
-
-  // 3x3 Rotation Matrix Elements
-  const r00 = cA * cG - sA * sB * sG;
-  const r01 = -sA * cB;
-  const r02 = cA * sG + sA * sB * cG;
-
-  const r10 = sA * cG + cA * sB * sG;
-  const r11 = cA * cB;
-  const r12 = sA * sG - cA * sB * cG;
-
-  const r20 = -cB * sG;
-  const r21 = sB;
-  const r22 = cB * cG;
-
-  return {
-    // 1. Rotation around Display Z-axis (Steering wheel spin)
-    display_Z: Math.atan2(r20, r21) * radToDeg,
-
-    // 2. Rotation around Right Edge X-axis (Pitch forward/backward)
-    rightEdge_X: Math.atan2(-r12, r22) * radToDeg,
-
-    // 3. Rotation around Top Edge Y-axis (Compass swivel / Heading)
-    topEdge_Y: Math.atan2(r01, r11) * radToDeg
-  };
-}
-// T: FAIL 2 (END)
-
 // T: On device rotation
-// T: TODO I think that you will need a system that regulates the number of messages that are sent
-// in an agnostic way in respect to devices.
-// T: Adjust the way angles are represented using Quaternions
+// T: TODO I think that we need a system to regulates the number of messages that are sent to Unity
+// in an agnostic way in respect to the performance of the device.
+// T: TODO Adjust the way angles are represented using Quaternions
 function react_deviceorientation(event)
 {
     // T: DEBUG
@@ -627,21 +486,13 @@ function react_deviceorientation(event)
     // T: Detect when at least one of the angles changed (START)
     let changed = false;
 
-    if(alpha_trunc != input_data.alpha)
+    // T: If at least one of the angles change you update all the values
+    if(alpha_trunc != input_data.alpha || beta_trunc != input_data.beta || gamma_trunc != input_data.gamma)
     {
-        input_data.alpha = alpha_trunc;
-        changed = true;
-    }
+        input_data.alpha    = alpha_trunc;
+        input_data.beta     = beta_trunc;
+        input_data.gamma    = gamma_trunc;
 
-    if(beta_trunc != input_data.beta)
-    {
-        input_data.beta = beta_trunc;
-        changed = true;
-    }
-
-    if(gamma_trunc != input_data.gamma)
-    {
-        input_data.gamma = gamma_trunc;
         changed = true;
     }
     // T: Detect when at least one of the angles changed (END)
@@ -651,41 +502,7 @@ function react_deviceorientation(event)
 
     if (changed)
     {
-        // T: FAIL 1 (START)
-        // Step A: Calculate 3x3 Rotation Matrix
-        const rotationMatrix = computeRotationMatrix(alpha_, beta_, gamma_);
-
-        // Step B: Calculate Body-Centric Angles
-        const bodyAngles = getBodyCentricAngles(rotationMatrix);
-
-        console.log("3x3 Matrix:", rotationMatrix);
-        console.log("Body Angles (deg):", bodyAngles);
-        // T: FAIL 1 (END)
-
-
-
-        let rotation_quaternion = convert_orientation_angles(new Vector3(alpha_, beta_, gamma_));
-
-        const screen_angle_rad = (window.screen.orientation ? window.screen.orientation.angle : 0) * (Math.PI / 180);
-        // const screen_rotation_q = rad_to_quaternion(-screen_angle_rad, new Vector3(0, 0, 1));
-
-        // rotation_quaternion = quaternions_prod(rotation_quaternion, screen_rotation_q);
-
-        // send_msg(device_rotation_category, { rotation: {x: rotation_quaternion.v.x, y: rotation_quaternion.v.y, z: rotation_quaternion.v.z, w: rotation_quaternion.w} });
-        // send_msg(device_rotation_category_2, { alpha: alpha_trunc, beta: beta_trunc, gamma: gamma_trunc });
         send_msg(device_rotation_category_2, { alpha: alpha_, beta: beta_, gamma: gamma_ });
-        
-        // FAIL 1
-        // send_msg(device_rotation_category_2, { alpha: bodyAngles.rightEdge_X, beta: bodyAngles.topEdge_Y, gamma: bodyAngles.display_Z });
-
-
-
-
-        // FAIL 2 (START)
-        const bodyAngles2 = getFullBodyAngles(alpha_, beta_, gamma_);
-
-        // send_msg(device_rotation_category_2, { alpha: bodyAngles2.rightEdge_X, beta: bodyAngles2.topEdge_Y, gamma: bodyAngles2.display_Z });
-        // FAIL 2 (END)
     }
 }
 
