@@ -7,13 +7,13 @@ using UnityEngine;
 
 public class RotateMobilePhone : MonoBehaviour
 {
-    // [SerializeField] private SoundManager sound_manager;
-    // private int current_direction = -1;
-
     public void OnEnable()
     {
-        WebSocketHandler.on_device_rotation += change_orientation_cube;
-        WebSocketHandler.on_device_rotation_2 += change_orientation_cube_2;
+        WebSocketHandler.instance.on_device_rotation.AddListener(change_orientation_cube);
+        WebSocketHandler.instance.on_device_rotation_2.AddListener(change_orientation_cube_2);
+
+        // WebSocketHandler.instance.on_device_rotation += change_orientation_cube;
+        // WebSocketHandler.instance.on_device_rotation_2 += change_orientation_cube_2;
 
         // T: DEBUG (START)
         // GameObject cube = gameObject.transform.GetChild(0).gameObject;
@@ -55,8 +55,11 @@ public class RotateMobilePhone : MonoBehaviour
 
     public void OnDisable()
     {
-        WebSocketHandler.on_device_rotation -= change_orientation_cube;
-        WebSocketHandler.on_device_rotation_2 -= change_orientation_cube_2;
+        WebSocketHandler.instance.on_device_rotation.RemoveListener(change_orientation_cube);
+        WebSocketHandler.instance.on_device_rotation_2.RemoveListener(change_orientation_cube_2);
+
+        // WebSocketHandler.instance.on_device_rotation -= change_orientation_cube;
+        // WebSocketHandler.instance.on_device_rotation_2 -= change_orientation_cube_2;
     }
 
     public void Start()
@@ -66,25 +69,7 @@ public class RotateMobilePhone : MonoBehaviour
 
     public void Update()
     {
-        // GameObject cube = gameObject.transform.GetChild(0).gameObject;
-        // GameObject cube = gameObject;
 
-        // if(current_direction == 0) // T: Forward
-        // {
-        //     cube.transform.position = new Vector3(cube.transform.position.x + 1, cube.transform.position.y, cube.transform.position.z);
-        // }
-        // else if(current_direction == 1) // T: Right
-        // {
-        //     cube.transform.position = new Vector3(cube.transform.position.x, cube.transform.position.y, cube.transform.position.z - 1);
-        // }
-        // else if(current_direction == 2) // T: Backward
-        // {
-        //     cube.transform.position = new Vector3(cube.transform.position.x - 1, cube.transform.position.y, cube.transform.position.z);
-        // }
-        // else if(current_direction == 3) // T: Left
-        // {
-        //     cube.transform.position = new Vector3(cube.transform.position.x, cube.transform.position.y, cube.transform.position.z + 1);
-        // }
     }
 
     private void change_orientation_cube(DeviceRotationEvent device_rotation_event)

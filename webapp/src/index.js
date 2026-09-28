@@ -258,6 +258,7 @@ function move_knob(analog_stick, new_pos)
 
     const knob_analog_stick = analog_stick.children[0];
 
+    // T: This is the basic displacement of the analog stick web element
     const knob_analog_stick_displ = new Vector2(10, 10);
 
     // T: TODO Probably it's necessary to add the difference between 
@@ -265,6 +266,8 @@ function move_knob(analog_stick, new_pos)
     knob_analog_stick.style.top = `${-new_pos.y * (rect.width / 2) + knob_analog_stick_displ.y}px`;
 }
 
+// T: This function return a vector v that represent the position of the analog stick.
+// v = {x, y} with x and y that are in the range [-1, 1].
 function retrieve_coords_analog_stick(analog_stick, event)
 {
     // T: Retrieve the rect that is around the touch area of the analog stick
@@ -369,11 +372,12 @@ function react_pointer_up(event)
 
         send_msg(analog_stick_move_category, { id: analog_stick_id, vec: new Vector2(0, 0) });
 
-        return;  
+        return;
     }
 }
 
 // T: On pointermove
+// T: OPT Is it possible to optimize away all the square-root
 function react_pointer_move(event)
 {
     // T: DEBUG
@@ -457,8 +461,8 @@ function react_input(event)
 }
 
 // T: On device rotation
-// T: TODO I think that you will need a system that regulates the number of messages that are sent
-// in an agnostic way in respect to devices.
+// T: TODO I think that we need a system to regulates the number of messages that are sent to Unity
+// in an agnostic way in respect to the performance of the device.
 // T: TODO Adjust the way angles are represented using Quaternions
 function react_deviceorientation(event)
 {
@@ -482,21 +486,13 @@ function react_deviceorientation(event)
     // T: Detect when at least one of the angles changed (START)
     let changed = false;
 
-    if(alpha_trunc != input_data.alpha)
+    // T: If at least one of the angles change you update all the values
+    if(alpha_trunc != input_data.alpha || beta_trunc != input_data.beta || gamma_trunc != input_data.gamma)
     {
-        input_data.alpha = alpha_trunc;
-        changed = true;
-    }
+        input_data.alpha    = alpha_trunc;
+        input_data.beta     = beta_trunc;
+        input_data.gamma    = gamma_trunc;
 
-    if(beta_trunc != input_data.beta)
-    {
-        input_data.beta = beta_trunc;
-        changed = true;
-    }
-
-    if(gamma_trunc != input_data.gamma)
-    {
-        input_data.gamma = gamma_trunc;
         changed = true;
     }
     // T: Detect when at least one of the angles changed (END)

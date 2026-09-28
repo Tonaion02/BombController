@@ -1,5 +1,7 @@
 # NOTES
 
+For now we are following a lazy-way to define the application.
+
 ## TO-DO
 
 - [x] Find a basic library for math(at least vectors...)
