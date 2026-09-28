@@ -18,8 +18,8 @@ public class TestHandleEvent : MonoBehaviour
         WebSocketHandler.on_button_pressed += dir_cube;
         WebSocketHandler.on_button_released += undir_cube;
 
-        WebSocketHandler.on_device_rotation += change_orientation_cube;
-        WebSocketHandler.on_device_rotation_2 += change_orientation_cube_2;
+        // WebSocketHandler.on_device_rotation += change_orientation_cube;
+        // WebSocketHandler.on_device_rotation_2 += change_orientation_cube_2;
 
         WebSocketHandler.on_slider_moved += rotate_cube;
 
@@ -70,8 +70,8 @@ public class TestHandleEvent : MonoBehaviour
         WebSocketHandler.on_button_pressed -= dir_cube;
         WebSocketHandler.on_button_released -= undir_cube;
 
-        WebSocketHandler.on_device_rotation -= change_orientation_cube;
-        WebSocketHandler.on_device_rotation_2 -= change_orientation_cube_2;
+        // WebSocketHandler.on_device_rotation -= change_orientation_cube;
+        // WebSocketHandler.on_device_rotation_2 -= change_orientation_cube_2;
 
         WebSocketHandler.on_slider_moved -= rotate_cube;
     }
@@ -88,66 +88,20 @@ public class TestHandleEvent : MonoBehaviour
 
         if(current_direction == 0) // T: Forward
         {
-            cube.transform.position = new Vector3(cube.transform.position.x + 1, cube.transform.position.y, cube.transform.position.z);
+            cube.transform.position = new Vector3(cube.transform.position.x, cube.transform.position.y, cube.transform.position.z + 1);
         }
         else if(current_direction == 1) // T: Right
         {
-            cube.transform.position = new Vector3(cube.transform.position.x, cube.transform.position.y, cube.transform.position.z - 1);
+            cube.transform.position = new Vector3(cube.transform.position.x + 1, cube.transform.position.y, cube.transform.position.z);
         }
         else if(current_direction == 2) // T: Backward
         {
-            cube.transform.position = new Vector3(cube.transform.position.x - 1, cube.transform.position.y, cube.transform.position.z);
+            cube.transform.position = new Vector3(cube.transform.position.x, cube.transform.position.y, cube.transform.position.z - 1);
         }
         else if(current_direction == 3) // T: Left
         {
-            cube.transform.position = new Vector3(cube.transform.position.x, cube.transform.position.y, cube.transform.position.z + 1);
+            cube.transform.position = new Vector3(cube.transform.position.x - 1, cube.transform.position.y, cube.transform.position.z);
         }
-    }
-
-    private void change_orientation_cube(DeviceRotationEvent device_rotation_event)
-    {
-        // T: DEBUG
-        Debug.Log($"CHANGE ORIENTATION {device_rotation_event.rotation.x}, {device_rotation_event.rotation.y}, {device_rotation_event.rotation.z}, {device_rotation_event.rotation.w}");
-
-        // GameObject cube = gameObject.transform.GetChild(0).gameObject;
-    }
-
-    private void change_orientation_cube_2(DeviceRotationEvent2 device_rotation_event_2)
-    {
-        // GameObject cube = gameObject;
-
-        // cube.transform.eulerAngles = new Vector3(device_rotation_event_2.alpha, device_rotation_event_2.beta, device_rotation_event_2.gamma);
-
-        float degToRad = Mathf.Deg2Rad;
-        float a = device_rotation_event_2.alpha * degToRad;
-        float b = device_rotation_event_2.beta  * degToRad;
-        float g = device_rotation_event_2.gamma * degToRad;
-
-        float cA = Mathf.Cos(a), sA = Mathf.Sin(a);
-        float cB = Mathf.Cos(b), sB = Mathf.Sin(b);
-        float cG = Mathf.Cos(g), sG = Mathf.Sin(g);
-
-        // 1. Compute 3D direction vectors from W3C matrix in Earth East-North-Up space
-        // Top Edge vector (Device Y)
-        Vector3 w3cTopEdge = new Vector3(
-            -sA * cB,               // East  (X)
-            cA * cB,               // North (Y)
-            sB                     // Up    (Z)
-        );
-
-        // Out-of-screen Normal vector (Device Z)
-        Vector3 w3cDisplayOut = new Vector3(
-            cA * sG + sA * sB * cG, // East  (X)
-            sA * sG - cA * sB * cG, // North (Y)
-            cB * cG                 // Up    (Z)
-        );
-
-        // 2. Remap W3C Right-Handed (X=East, Y=North, Z=Up) -> Unity Left-Handed (X=East, Y=Up, Z=North)
-        Vector3 unityTopEdge   = new Vector3(w3cTopEdge.x,   w3cTopEdge.z,   w3cTopEdge.y);
-        Vector3 unityDisplayOut = new Vector3(w3cDisplayOut.x, w3cDisplayOut.z, w3cDisplayOut.y);
-
-        // 3. Apply full 3D rotation directly to transform
-        transform.rotation = Quaternion.LookRotation(unityDisplayOut, unityTopEdge);
     }
 
     private void dir_cube(ButtonPressedEvent button_pressed_event)
