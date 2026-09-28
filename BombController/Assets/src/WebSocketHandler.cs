@@ -31,14 +31,7 @@ public class WebSocketHandler : MonoBehaviour
     public UnityEvent<SliderMovedEvent>         on_slider_moved;
     public UnityEvent<AnalogStickMoveEvent>     on_analog_stick_moved;
     public UnityEvent<DeviceRotationEvent>      on_device_rotation;
-    public UnityEvent<DeviceRotationEvent2>     on_device_rotation_2;
-
-    // public static event Action<ButtonPressedEvent>      on_button_pressed;
-    // public static event Action<ButtonReleasedEvent>     on_button_released;
-    // public static event Action<SliderMovedEvent>        on_slider_moved;
-    // public static event Action<AnalogStickMoveEvent>    on_analog_stick_moved;
-    // public static event Action<DeviceRotationEvent>     on_device_rotation;
-    // public static event Action<DeviceRotationEvent2>    on_device_rotation_2;
+    public UnityEvent<RawDeviceRotationEvent>   on_raw_device_rotation;
 
     // T: This is the queue that is used to store the messages that are received
     // T: OPT It is possible to optimize this queue, here we can use a queue for a SPSC(Single-Producer-Single-Consumer)
@@ -261,10 +254,9 @@ public class WebSocketHandler : MonoBehaviour
                     on_device_rotation?.Invoke(device_rotation_event);
                 break;
 
-                case "device_rotation_2":
-
-                    DeviceRotationEvent2 device_rotation_event_2 = JsonUtility.FromJson<DeviceRotationEvent2>(msg.Data);
-                    on_device_rotation_2?.Invoke(device_rotation_event_2);
+                case "raw_device_rotation":
+                    RawDeviceRotationEvent raw_device_rotation_event = JsonUtility.FromJson<RawDeviceRotationEvent>(msg.Data);
+                    on_raw_device_rotation?.Invoke(raw_device_rotation_event);
                 break;
 
                 default:

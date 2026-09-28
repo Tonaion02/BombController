@@ -33,23 +33,14 @@ public class SliderMovedEvent : BaseEvent
     public int value;
 }
 
-// T: TODO This event needs to be defined better
-// [Serializable]
-// public class DeviceRotationEvent : BaseEvent
-// {
-//     public int alpha;
-//     public int beta;
-//     public int gamma;
-// }
-
-// T: Represent the rotation of the device through quaternions
+// T: TODO Currently unused, we will se if they can be useful
 [Serializable]
 public class DeviceRotationEvent : BaseEvent
 {
     public Quaternion rotation;
 }
 
-public class DeviceRotationEvent2 : BaseEvent
+public class RawDeviceRotationEvent : BaseEvent
 {
     public int alpha;
     public int beta;
@@ -65,6 +56,5 @@ public class ToggleSwitchEvent : BaseEvent
 [Serializable]
 public class AnalogStickMoveEvent : BaseEvent
 {
-    public float x;
-    public float y;
+    Vector2 vec;
 }

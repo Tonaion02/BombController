@@ -1280,6 +1280,96 @@ MonoBehaviour:
   listen_subject: input.unity.>
   client_subject: input.client
   connection_request_subject: connection
+  on_button_pressed:
+    m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 1594501453}
+        m_TargetAssemblyTypeName: TestHandleEvent, Assembly-CSharp
+        m_MethodName: change_color_cube
+        m_Mode: 0
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
+      - m_Target: {fileID: 1594501453}
+        m_TargetAssemblyTypeName: TestHandleEvent, Assembly-CSharp
+        m_MethodName: dir_cube
+        m_Mode: 0
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
+      - m_Target: {fileID: 1594501453}
+        m_TargetAssemblyTypeName: TestHandleEvent, Assembly-CSharp
+        m_MethodName: play_music
+        m_Mode: 0
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
+  on_button_released:
+    m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 1594501453}
+        m_TargetAssemblyTypeName: TestHandleEvent, Assembly-CSharp
+        m_MethodName: undir_cube
+        m_Mode: 0
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
+  on_slider_moved:
+    m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 1594501453}
+        m_TargetAssemblyTypeName: TestHandleEvent, Assembly-CSharp
+        m_MethodName: rotate_cube
+        m_Mode: 0
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
+  on_analog_stick_moved:
+    m_PersistentCalls:
+      m_Calls: []
+  on_device_rotation:
+    m_PersistentCalls:
+      m_Calls: []
+  on_raw_device_rotation:
+    m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 653725749}
+        m_TargetAssemblyTypeName: RotateMobilePhone, Assembly-CSharp
+        m_MethodName: change_orientation_cube_2
+        m_Mode: 0
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
 --- !u!1 &960726972
 GameObject:
   m_ObjectHideFlags: 0
@@ -1906,9 +1996,9 @@ SceneRoots:
   - {fileID: 135971234}
   - {fileID: 2138217046}
   - {fileID: 960003821}
-  - {fileID: 1216977007}
-  - {fileID: 1579432687}
+  - {fileID: 653725745}
   - {fileID: 137626561}
   - {fileID: 159645403}
-  - {fileID: 653725745}
+  - {fileID: 1216977007}
+  - {fileID: 1579432687}
   - {fileID: 1594501457}

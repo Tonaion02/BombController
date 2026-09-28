@@ -9,8 +9,8 @@ let connection = null;
 let client_id = null;
 
 // T: TODO Fix the values(you need to use plain without dot for get by className)
-const type_btn = '.type-btn';
-const type_slider = '.type-slider';
+const type_btn = 'type-btn';
+const type_slider = 'type-slider';
 const slider_label = '.type-slider-label';
 // const type_dpad_btn = ".type-dpad-btn";
 const type_analog_stick = "type-analog-stick";
@@ -26,9 +26,9 @@ const connection_subject = "connection";
 const slider_move_category = "slider_move";
 const button_press_category = "button_press";
 const button_released_category = "button_released";
-const device_rotation_category = "device_rotation";
-const device_rotation_category_2 = "device_rotation_2";
 const analog_stick_move_category = "analog_stick_move";
+const raw_device_rotation_category = "raw_device_rotation";
+const device_rotation_category = "device_rotation";
 
 
 
@@ -290,7 +290,8 @@ function retrieve_coords_analog_stick(analog_stick, event)
     // T: Inversion of the sign of delta_y
     delta.y = -delta.y;
 
-    return { x: delta.x, y: delta.y };
+    // return { x: delta.x, y: delta.y };
+    return delta;
 }
 
 // T: On pointerdown
@@ -299,7 +300,7 @@ function react_pointer_down(event)
     // T: DEBUG
     console.log(event);
 
-    const button = event.target.closest(type_btn);
+    const button = event.target.closest("." + type_btn);
     if (button)
     {
         const button_id = button.id;
@@ -342,7 +343,7 @@ function react_pointer_up(event)
     // T: DEBUG
     console.log(event);
 
-    const button = event.target.closest(type_btn);
+    const button = event.target.closest("." + type_btn);
     if (button)
     {
         const button_id = button.id;
@@ -442,7 +443,7 @@ function react_input(event)
     // T: DEBUG
     console.log(event);
 
-    const slider = event.target.closest(type_slider);
+    const slider = event.target.closest("." + type_slider);
 
     if (slider)
     {
@@ -456,7 +457,7 @@ function react_input(event)
         // T: DEBUG
         console.log(`Slider [${slider_id}] changed to: ${slider_val} forward: ${forward}`);
 
-        send_msg(slider_move_category, { id: slider_id, value: slider_val, forward: forward});
+        send_msg(slider_move_category, { id: slider_id, forward: forward, value: slider_val});
     }
 }
 
@@ -502,7 +503,7 @@ function react_deviceorientation(event)
 
     if (changed)
     {
-        send_msg(device_rotation_category_2, { alpha: alpha_, beta: beta_, gamma: gamma_ });
+        send_msg(raw_device_rotation_category, { alpha: alpha_, beta: beta_, gamma: gamma_ });
     }
 }
 
@@ -559,7 +560,7 @@ function on_dom_content_loaded()
     document.addEventListener('pointermove', react_pointer_move);
     document.addEventListener('input', react_input);
 
-    const is_there_device_rotation = document.getElementsByClassName("type-device-rotation");
+    const is_there_device_rotation = document.getElementsByClassName(type_device_rotation);
     if(is_there_device_rotation.length > 0)
     {
         window.addEventListener('deviceorientation', react_deviceorientation);

@@ -9,14 +9,10 @@ public class RotateMobilePhone : MonoBehaviour
 {
     public void OnEnable()
     {
-        WebSocketHandler.instance.on_device_rotation.AddListener(change_orientation_cube);
-        WebSocketHandler.instance.on_device_rotation_2.AddListener(change_orientation_cube_2);
-
-        // WebSocketHandler.instance.on_device_rotation += change_orientation_cube;
-        // WebSocketHandler.instance.on_device_rotation_2 += change_orientation_cube_2;
+        // WebSocketHandler.instance.on_device_rotation.AddListener(change_orientation_cube);
+        // WebSocketHandler.instance.on_raw_device_rotation.AddListener(change_orientation_cube_2);
 
         // T: DEBUG (START)
-        // GameObject cube = gameObject.transform.GetChild(0).gameObject;
         GameObject  cube = gameObject;
 
         MeshFilter filter = cube.GetComponent<MeshFilter>();
@@ -55,11 +51,8 @@ public class RotateMobilePhone : MonoBehaviour
 
     public void OnDisable()
     {
-        WebSocketHandler.instance.on_device_rotation.RemoveListener(change_orientation_cube);
-        WebSocketHandler.instance.on_device_rotation_2.RemoveListener(change_orientation_cube_2);
-
-        // WebSocketHandler.instance.on_device_rotation -= change_orientation_cube;
-        // WebSocketHandler.instance.on_device_rotation_2 -= change_orientation_cube_2;
+        // WebSocketHandler.instance.on_device_rotation.RemoveListener(change_orientation_cube);
+        // WebSocketHandler.instance.on_raw_device_rotation.RemoveListener(change_orientation_cube_2);
     }
 
     public void Start()
@@ -72,20 +65,18 @@ public class RotateMobilePhone : MonoBehaviour
 
     }
 
-    private void change_orientation_cube(DeviceRotationEvent device_rotation_event)
+    public void change_orientation_cube(DeviceRotationEvent device_rotation_event)
     {
         // T: DEBUG
         Debug.Log($"CHANGE ORIENTATION {device_rotation_event.rotation.x}, {device_rotation_event.rotation.y}, {device_rotation_event.rotation.z}, {device_rotation_event.rotation.w}");
-
-        // GameObject cube = gameObject.transform.GetChild(0).gameObject;
     }
 
-    private void change_orientation_cube_2(DeviceRotationEvent2 device_rotation_event_2)
+    public void change_orientation_cube_2(RawDeviceRotationEvent raw_device_rotation_event)
     {
         float degToRad = Mathf.Deg2Rad;
-        float a = device_rotation_event_2.alpha * degToRad;
-        float b = device_rotation_event_2.beta  * degToRad;
-        float g = device_rotation_event_2.gamma * degToRad;
+        float a = raw_device_rotation_event.alpha * degToRad;
+        float b = raw_device_rotation_event.beta  * degToRad;
+        float g = raw_device_rotation_event.gamma * degToRad;
 
         float cA = Mathf.Cos(a), sA = Mathf.Sin(a);
         float cB = Mathf.Cos(b), sB = Mathf.Sin(b);
