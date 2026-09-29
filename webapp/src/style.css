@@ -26,6 +26,33 @@ body {
   gap: 30px;
 }
 
+#controller-root {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  transform-origin: center center;
+
+  display: flex;
+  flex-direction: row;
+  justify-content: space-around;
+  align-items: center;
+}
+
+.scrollable-container {
+  max-height: 80dvh;         /* Constrains height so content can overflow */
+  overflow-y: auto;          /* Enables vertical scrolling */
+  touch-action: pan-y;       /* Overrides global touch-action: none to allow touch scrolling */
+  -webkit-overflow-scrolling: touch; /* Smooth momentum scrolling on iOS */
+  
+  /* Retains structural alignment for wrapped items */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  padding: 10px;
+}
+
 .control-container {
   display: flex;
   flex-direction: column;
@@ -46,7 +73,8 @@ body {
   box-shadow: 0 4px 6px rgba(0,0,0,0.3);
 
   /* T: This option is really usefull, it's possible to disabilitate with this for example the refresh scrolling down on android devices...*/
-  /* touch-action: manipulation; */ 
+  /* touch-action: manipulation; */
+  touch-action: none;
 }
 
 .style-btn:active {
@@ -139,7 +167,7 @@ input[type="range"] {
 
 
 
-/* T: This is the style that is used analog stick (START)*/
+/* T: This is the style that is used for the analog stick (START)*/
 .analog-stick-base {
   width: 150px;
   height: 150px;
@@ -163,7 +191,7 @@ input[type="range"] {
 
   background-color: green;
 }
-/* T: This is the style that is used analog stick (END)*/
+/* T: This is the style that is used for the analog stick (END)*/
 
 
 

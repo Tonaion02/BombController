@@ -30,6 +30,8 @@ const analog_stick_move_category = "analog_stick_move";
 const raw_device_rotation_category = "raw_device_rotation";
 const device_rotation_category = "device_rotation";
 
+const controller_root_div_id = "controller-root";
+
 
 
 
@@ -282,7 +284,7 @@ function move_knob(analog_stick, new_pos)
         pos.x = pos.y;
         pos.y = -t;
     }
-    else if (input_data.controller_orientation == "upside_down_portrait")
+    else if (input_data.controller_orientation == "inverted_portrait")
     {
 
     }
@@ -335,9 +337,14 @@ function retrieve_coords_analog_stick(analog_stick, event)
     }
     else if(input_data.controller_orientation == "right_landscape")
     {
+        // T: inversion of axes to be compliant with the orientation of the controller
         const t = delta.y;
         delta.y = delta.x;
         delta.x = -t;
+    }
+    else if(input_data.controller_orientation == "inverted_portrait")
+    {
+
     }
     else
     {
@@ -583,6 +590,90 @@ function send_msg(action, value)
     console.log("Sent to Unity:", payload);
 }
 
+function apply_counter_rotation()
+{
+    const controller_root_div = document.getElementById(controller_root_div_id);
+    if (! controller_root_div)
+    {
+        return;
+    }
+
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const is_currently_portrait = vw < vh;
+
+    let should_swap_dims = false;
+    let degrees = 0;
+
+    switch (input_data.controller_orientation)
+    {
+        case "portrait":
+            if (! is_currently_portrait)
+            {
+                degrees = -90;
+                should_swap_dims = true;
+            }
+            else
+            {
+                degrees = 0;
+                should_swap_dims = false;
+            }
+        break;
+
+        case "left_landscape":
+            if (! is_currently_portrait)
+            {
+                degrees = 90;
+                should_swap_dims = true;
+            }
+            else
+            {
+                degrees = 0;
+                should_swap_dims = false;
+            }
+        break;
+
+        case "right_landscape":
+            if (! is_currently_portrait)
+            {
+                degrees = -90;
+                should_swap_dims = true;
+            }
+            else
+            {
+                degrees = 180;
+                should_swap_dims = false;
+            }
+        break;
+
+        case "inverted_portrait":
+            if (! is_currently_portrait)
+            {
+                degrees = 90;
+                should_swap_dims = true;
+            }
+            else
+            {
+                degrees = 180;
+                should_swap_dims = false;
+            }
+        break;
+    }
+
+    if (should_swap_dims)
+    {
+        controller_root_div.style.width = `${vh}px`;
+        controller_root_div.style.height = `${vw}px`;
+    }
+    else
+    {
+        controller_root_div.style.width = `${vw}px`;
+        controller_root_div.style.height = `${vh}px`;
+    }
+
+    controller_root_div.style.transform = `translate(-50%, -50%) rotate(${degrees}deg)`;
+}
+
 // T: TODO Retrieve all the elements that represents working analog sticks
 function on_dom_content_loaded()
 {
@@ -597,6 +688,9 @@ function on_dom_content_loaded()
         // T: DEBUG
         console.log("The context is secure");
     }
+
+    // T: Apply counter rotation
+    apply_counter_rotation();
 
     setup_input();
 
@@ -619,6 +713,9 @@ function on_dom_content_loaded()
     {
         window.addEventListener('deviceorientation', react_deviceorientation);
     }
+
+    window.addEventListener('orientationchange', apply_counter_rotation);
+    window.addEventListener('resize', apply_counter_rotation);
     // T: Attach event listeners to track events generations (END)
 
     // T: Connect to the 'server'
