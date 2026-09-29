@@ -15,53 +15,52 @@ body {
   font-family: system-ui, -apple-system, sans-serif;
   background-color: #121214;
   color: #ffffff;
+
   display: flex;
   flex-direction: column;
   justify-content: flex-start; /* Aligns content to the top */
   align-items: center;
   height: 100dvh;
+
   margin: 0;
   padding-top: 40px; /* Safe padding for status bar/camera notch */
-  /* touch-action: none; */
   gap: 30px;
+
+  /* touch-action: none; */
 }
 
 #controller-root {
   position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
+  width: 100vw;
+  height: 100vh;
+
   transform-origin: center center;
 
-  display: flex;
-  justify-content: space-around;
+  /* display: flex;
+  flex-direction: column; */
+  justify-content: center;
   align-items: center;
 }
 
-/* T: LANDSCAPE TARGET */
+/* T: Layout landscape  */
 #controller-root.layout-landscape {
-  flex-direction: row;
+  /* flex-direction: row; */
+
+  width: 100vh;
+  height: 100vw;
+  
+  top: calc(50% - 50vw);
+  left: calc(50% - 50vh);
+
+  transform: rotate(-90deg);
 }
 
-#controller-root.layout-landscape .control-container,
-#controller-root.layout-landscape .scrollable-container {
-  height: 85%;
-  max-width: 30%;
-}
-
-/* T: PORTRAIT TARGET */
+/* T: Layout portrait */
 #controller-root.layout-portrait {
-  flex-direction: column;
-}
-
-#controller-root.layout-portrait .control-container,
-#controller-root.layout-portrait .scrollable-container {
-  width: 85%;
-  max-height: 30dvh; /* Constrains height so middle section scrolls */
+  
 }
 
 .scrollable-container {
-  max-height: 80dvh;         /* Constrains height so content can overflow */
   overflow-y: auto;          /* Enables vertical scrolling */
   touch-action: pan-y;       /* Overrides global touch-action: none to allow touch scrolling */
   -webkit-overflow-scrolling: touch; /* Smooth momentum scrolling on iOS */
@@ -70,6 +69,8 @@ body {
   display: flex;
   flex-direction: column;
   align-items: center;
+
+  max-height: 80dvh;         /* Constrains height so content can overflow */
   gap: 20px;
   padding: 10px;
 }
@@ -78,6 +79,7 @@ body {
   display: flex;
   flex-direction: column;
   align-items: center;
+
   width: 85%;
   max-width: 320px;
 }

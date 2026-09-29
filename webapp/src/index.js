@@ -602,65 +602,15 @@ function apply_counter_rotation()
     const vw = window.innerWidth;
     const vh = window.innerHeight;
     const is_currently_portrait = vw < vh;
-    const is_target_landscape = input_data.controller_orientation == "left_landscape";
 
-    if (is_target_landscape)
+    if (is_currently_portrait)
     {
-        controller_root_div.classList.add("layout-landscape");
-        controller_root_div.classList.remove("layout-portrait");
-    }
-    else
-    {
-        controller_root_div.classList.add("layout-portrait");
         controller_root_div.classList.remove("layout-landscape");
     }
-
-    let degrees = 0;
-    let should_swap_dims = false;
-
-    switch (input_data.controller_orientation)
-    {
-        case 'left_landscape':
-            console.log("POrcodio");
-
-            if (is_currently_portrait)
-            {
-                degrees = 90;
-                should_swap_dims = true;
-            }
-            else
-            {
-                degrees = 0;
-                should_swap_dims = false;
-            }
-        break;
-
-        case 'portrait':
-            if (! is_currently_portrait)
-            {
-                degrees = -90;
-                should_swap_dims = true;
-            }
-            else
-            {
-                degrees = 0;
-                should_swap_dims = false;
-            }
-        break;
-    }
-
-    if (should_swap_dims)
-    {
-        controller_root_div.style.width = `${vh}px`;
-        controller_root_div.style.height = `${vw}px`;
-    }
     else
     {
-        controller_root_div.style.width = `${vw}px`;
-        controller_root_div.style.height = `${vh}px`;
+        controller_root_div.classList.add("layout-landscape");
     }
-
-    controller_root_div.style.transform = `translate(-50%, -50%) rotate(${degrees}deg)`;
 }
 
 // T: TODO Retrieve all the elements that represents working analog sticks
@@ -684,7 +634,7 @@ function on_dom_content_loaded()
     setup_input();
 
     // T: DEBUG
-    activate_debug_overlay();
+    // activate_debug_overlay();
 
     overlay = document.getElementsByClassName("overlay")[0];
     success_connection_text = document.getElementsByClassName("success-text")[0];
@@ -692,6 +642,9 @@ function on_dom_content_loaded()
     lost_connection_text = document.getElementsByClassName("lost-conn-text")[0];
 
     // T: Attach event listeners to track events generations (START)
+    window.addEventListener('orientationchange', apply_counter_rotation);
+    window.addEventListener('resize', apply_counter_rotation);
+
     document.addEventListener('pointerdown', react_pointer_down);
     document.addEventListener('pointerup', react_pointer_up);
     document.addEventListener('pointermove', react_pointer_move);
@@ -702,9 +655,6 @@ function on_dom_content_loaded()
     {
         window.addEventListener('deviceorientation', react_deviceorientation);
     }
-
-    window.addEventListener('orientationchange', apply_counter_rotation);
-    window.addEventListener('resize', apply_counter_rotation);
     // T: Attach event listeners to track events generations (END)
 
     // T: Connect to the 'server'
