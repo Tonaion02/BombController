@@ -255,6 +255,9 @@ public class WebSocketHandler : MonoBehaviour
                 break;
 
                 case "raw_device_rotation":
+                    // T: DEBUG
+                    Debug.Log($"[NATS Receiver] Raw Device Rotation");
+
                     RawDeviceRotationEvent raw_device_rotation_event = JsonUtility.FromJson<RawDeviceRotationEvent>(msg.Data);
                     on_raw_device_rotation?.Invoke(raw_device_rotation_event);
                 break;

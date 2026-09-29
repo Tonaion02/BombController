@@ -12,20 +12,10 @@ public class TestHandleEvent : MonoBehaviour
 
     public void OnEnable()
     {
-        // WebSocketHandler.instance.on_button_pressed.AddListener(play_music);
-        // WebSocketHandler.instance.on_button_pressed.AddListener(change_color_cube);
-        // WebSocketHandler.instance.on_button_pressed.AddListener(dir_cube);
-        // WebSocketHandler.instance.on_button_released.AddListener(undir_cube);
-        // WebSocketHandler.instance.on_slider_moved.AddListener(rotate_cube);
     }
 
     public void OnDisable()
     {
-        // WebSocketHandler.instance.on_button_pressed.RemoveListener(play_music);
-        // WebSocketHandler.instance.on_button_pressed.RemoveListener(change_color_cube);
-        // WebSocketHandler.instance.on_button_pressed.RemoveListener(dir_cube);
-        // WebSocketHandler.instance.on_button_released.RemoveListener(undir_cube);
-        // WebSocketHandler.instance.on_slider_moved.RemoveListener(rotate_cube);
     }
 
     public void Start()

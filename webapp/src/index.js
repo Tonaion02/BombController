@@ -43,7 +43,10 @@ let input_data =
     gamma: 0,
 
     // T: These is used to keep in memory that we are dragging an analog stick
-    analog_sticks: new Map()
+    analog_sticks: new Map(),
+
+    // T: TODO Probably the difference between right and left landscape is useless
+    controller_orientation: "right_landscape"
 };
 
 // T: This function is used to setup input
@@ -53,7 +56,7 @@ function setup_input()
 
     for(const analog_stick_el of analog_stick_elements)
     {
-        input_data.analog_sticks.set(analog_stick_el.id, {drag: false});
+        input_data.analog_sticks.set(analog_stick_el.id, { drag: false });
     }
 }
 
@@ -261,9 +264,40 @@ function move_knob(analog_stick, new_pos)
     // T: This is the basic displacement of the analog stick web element
     const knob_analog_stick_displ = new Vector2(10, 10);
 
+    const pos = new_pos.clone();
+
+    if (input_data.controller_orientation == "portrait")
+    {
+        pos.y = -pos.y;
+    }
+    else if (input_data.controller_orientation == "left_landscape")
+    {
+        const t = pos.x;
+        pos.x = pos.y;
+        pos.y = t;
+    }
+    else if (input_data.controller_orientation == "right_landscape")
+    {
+        const t = pos.x;
+        pos.x = pos.y;
+        pos.y = -t;
+    }
+    else if (input_data.controller_orientation == "upside_down_portrait")
+    {
+
+    }
+    else
+    {
+        // T: ERROR
+        console.error(`This controller orientation is unkown: ${input_data.controller_orientation}`);
+    }
+
+    pos.x = pos.x * (rect.width / 2) + knob_analog_stick_displ.x;
+    pos.y = pos.y * (rect.height / 2) + knob_analog_stick_displ.y;
+
     // T: TODO Probably it's necessary to add the difference between 
-    knob_analog_stick.style.left = `${new_pos.x * (rect.width / 2) + knob_analog_stick_displ.x}px`;
-    knob_analog_stick.style.top = `${-new_pos.y * (rect.width / 2) + knob_analog_stick_displ.y}px`;
+    knob_analog_stick.style.left = `${pos.x}px`;
+    knob_analog_stick.style.top = `${pos.y}px`;
 }
 
 // T: This function return a vector v that represent the position of the analog stick.
@@ -287,10 +321,30 @@ function retrieve_coords_analog_stick(analog_stick, event)
     delta.x = delta.x / (rect.width / 2);
     delta.y = delta.y / (rect.height / 2);
 
-    // T: Inversion of the sign of delta_y
-    delta.y = -delta.y;
+    if (input_data.controller_orientation == "portrait")
+    {
+        // T: Inversion of the sign of delta_y
+        delta.y = -delta.y;
+    }
+    else if(input_data.controller_orientation == "left_landscape")
+    {
+        // T: Inversion of axes to be compliant with the orientation of the controller
+        const t = delta.y;
+        delta.y = delta.x;
+        delta.x = t;
+    }
+    else if(input_data.controller_orientation == "right_landscape")
+    {
+        const t = delta.y;
+        delta.y = delta.x;
+        delta.x = -t;
+    }
+    else
+    {
+        // T: ERROR, or at least a warning for debug purpose
+        console.log("You set an orientation of the controller that doesn't exist");
+    }
 
-    // return { x: delta.x, y: delta.y };
     return delta;
 }
 
@@ -305,7 +359,7 @@ function react_pointer_down(event)
     {
         const button_id = button.id;
 
-        send_msg(button_press_category, { id: button_id });
+        send_msg(button_press_category, { client_id: client_id, id: button_id });
  
         return;
     }
@@ -331,7 +385,7 @@ function react_pointer_down(event)
         // T: DEBUG
         debug_draw_vec2d_knob(analog_stick_coords);
 
-        send_msg(analog_stick_move_category, { id: analog_stick_id, vec: analog_stick_coords });
+        send_msg(analog_stick_move_category, { client_id: client_id, id: analog_stick_id, vec: analog_stick_coords });
 
         return;
     }
@@ -348,7 +402,7 @@ function react_pointer_up(event)
     {
         const button_id = button.id;
 
-        send_msg(button_released_category, { id: button_id });
+        send_msg(button_released_category, { client_id: client_id, id: button_id });
 
         return;
     }
@@ -371,7 +425,7 @@ function react_pointer_up(event)
         // T: DEBUG
         debug_draw_vec2d_knob(new Vector2(0, 0));
 
-        send_msg(analog_stick_move_category, { id: analog_stick_id, vec: new Vector2(0, 0) });
+        send_msg(analog_stick_move_category, { client_id: client_id, id: analog_stick_id, vec: new Vector2(0, 0) });
 
         return;
     }
@@ -431,7 +485,7 @@ function react_pointer_move(event)
         // T: DEBUG
         debug_draw_vec2d_knob(analog_stick_coords);
 
-        send_msg(analog_stick_move_category, { id: analog_stick_id, vec: analog_stick_coords });
+        send_msg(analog_stick_move_category, { client_id: client_id, id: analog_stick_id, vec: analog_stick_coords });
 
         return;
     }
@@ -457,7 +511,7 @@ function react_input(event)
         // T: DEBUG
         console.log(`Slider [${slider_id}] changed to: ${slider_val} forward: ${forward}`);
 
-        send_msg(slider_move_category, { id: slider_id, forward: forward, value: slider_val});
+        send_msg(slider_move_category, { client_id: client_id, id: slider_id, forward: forward, value: slider_val});
     }
 }
 
@@ -503,11 +557,11 @@ function react_deviceorientation(event)
 
     if (changed)
     {
-        send_msg(raw_device_rotation_category, { alpha: alpha_, beta: beta_, gamma: gamma_ });
+        send_msg(raw_device_rotation_category, { client_id: client_id, alpha: alpha_, beta: beta_, gamma: gamma_ });
     }
 }
 
-// T: TODO Implement it to detec motion
+// T: TODO Implement it to detect motion
 function react_devicemotion()
 {
 
@@ -554,7 +608,7 @@ function on_dom_content_loaded()
     error_connection_text = document.getElementsByClassName("error-text")[0];
     lost_connection_text = document.getElementsByClassName("lost-conn-text")[0];
 
-    // T: Capture events (START)
+    // T: Attach event listeners to track events generations (START)
     document.addEventListener('pointerdown', react_pointer_down);
     document.addEventListener('pointerup', react_pointer_up);
     document.addEventListener('pointermove', react_pointer_move);
@@ -565,7 +619,7 @@ function on_dom_content_loaded()
     {
         window.addEventListener('deviceorientation', react_deviceorientation);
     }
-    // T: Capture events (END)
+    // T: Attach event listeners to track events generations (END)
 
     // T: Connect to the 'server'
     connect_to_unity(target_ip);

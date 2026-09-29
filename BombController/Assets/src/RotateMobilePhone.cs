@@ -9,9 +9,6 @@ public class RotateMobilePhone : MonoBehaviour
 {
     public void OnEnable()
     {
-        // WebSocketHandler.instance.on_device_rotation.AddListener(change_orientation_cube);
-        // WebSocketHandler.instance.on_raw_device_rotation.AddListener(change_orientation_cube_2);
-
         // T: DEBUG (START)
         GameObject  cube = gameObject;
 
@@ -51,8 +48,6 @@ public class RotateMobilePhone : MonoBehaviour
 
     public void OnDisable()
     {
-        // WebSocketHandler.instance.on_device_rotation.RemoveListener(change_orientation_cube);
-        // WebSocketHandler.instance.on_raw_device_rotation.RemoveListener(change_orientation_cube_2);
     }
 
     public void Start()
