@@ -34,9 +34,30 @@ body {
   transform-origin: center center;
 
   display: flex;
-  flex-direction: row;
   justify-content: space-around;
   align-items: center;
+}
+
+/* T: LANDSCAPE TARGET */
+#controller-root.layout-landscape {
+  flex-direction: row;
+}
+
+#controller-root.layout-landscape .control-container,
+#controller-root.layout-landscape .scrollable-container {
+  height: 85%;
+  max-width: 30%;
+}
+
+/* T: PORTRAIT TARGET */
+#controller-root.layout-portrait {
+  flex-direction: column;
+}
+
+#controller-root.layout-portrait .control-container,
+#controller-root.layout-portrait .scrollable-container {
+  width: 85%;
+  max-height: 30dvh; /* Constrains height so middle section scrolls */
 }
 
 .scrollable-container {

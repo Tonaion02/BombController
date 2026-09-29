@@ -48,7 +48,8 @@ let input_data =
     analog_sticks: new Map(),
 
     // T: TODO Probably the difference between right and left landscape is useless
-    controller_orientation: "right_landscape"
+    controller_orientation: "portrait"
+    // controller_orientation: "left_landscape"
 };
 
 // T: This function is used to setup input
@@ -601,27 +602,28 @@ function apply_counter_rotation()
     const vw = window.innerWidth;
     const vh = window.innerHeight;
     const is_currently_portrait = vw < vh;
+    const is_target_landscape = input_data.controller_orientation == "left_landscape";
 
-    let should_swap_dims = false;
+    if (is_target_landscape)
+    {
+        controller_root_div.classList.add("layout-landscape");
+        controller_root_div.classList.remove("layout-portrait");
+    }
+    else
+    {
+        controller_root_div.classList.add("layout-portrait");
+        controller_root_div.classList.remove("layout-landscape");
+    }
+
     let degrees = 0;
+    let should_swap_dims = false;
 
     switch (input_data.controller_orientation)
     {
-        case "portrait":
-            if (! is_currently_portrait)
-            {
-                degrees = -90;
-                should_swap_dims = true;
-            }
-            else
-            {
-                degrees = 0;
-                should_swap_dims = false;
-            }
-        break;
+        case 'left_landscape':
+            console.log("POrcodio");
 
-        case "left_landscape":
-            if (! is_currently_portrait)
+            if (is_currently_portrait)
             {
                 degrees = 90;
                 should_swap_dims = true;
@@ -633,7 +635,7 @@ function apply_counter_rotation()
             }
         break;
 
-        case "right_landscape":
+        case 'portrait':
             if (! is_currently_portrait)
             {
                 degrees = -90;
@@ -641,20 +643,7 @@ function apply_counter_rotation()
             }
             else
             {
-                degrees = 180;
-                should_swap_dims = false;
-            }
-        break;
-
-        case "inverted_portrait":
-            if (! is_currently_portrait)
-            {
-                degrees = 90;
-                should_swap_dims = true;
-            }
-            else
-            {
-                degrees = 180;
+                degrees = 0;
                 should_swap_dims = false;
             }
         break;
