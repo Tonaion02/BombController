@@ -37,8 +37,9 @@ For now we are following a lazy-way to define the application.
 - Webapp:
     - [x] Start implementing the analog stick
     - [x] Fix the analog stick
-    - [ ] Fix the info that are transfered from analog stick, so it's transfered the normalization of the vector and the magnitude.
-    - [ ] Check Touch Events API and Pointer Events API to handle multiple inputs contemporary
+    - [x] Check Touch Events API and Pointer Events API to handle multiple inputs contemporary
+    - [ ] Implement a mechanism that fix the orientation of the webapp(even if you rotate the phone, web-elements doesn't change orientation)
+    - [ ] Implement fixed controller orientation
     - [ ] Pass to a PWA(Progressive WebApp)
     - [ ] For how message dispatching is handled, it's not possible to receive a message that isn't sent on a specific subject beside input.*.
     - [x] Give the possibility to forward messages of some button click... for multiple reasons.
