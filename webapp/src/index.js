@@ -285,21 +285,21 @@ function move_knob(analog_stick, new_pos)
 
     const pos = new_pos.clone();
 
-    if (input_data.phone_orientation == "portrait")
-    {
-        // pos.y = -pos.y;
-    }
-    else if(input_data.phone_orientation == "landscape")
-    {
-        const t = pos.x;
-        pos.x = - pos.y;
-        pos.y = t;
-    }
-    else
-    {
-        // T: ERROR
-        console.warn(`phone orientation not recognized: ${input_data.phone_orientation}`);
-    }
+    // if (input_data.phone_orientation == "portrait")
+    // {
+    //     // pos.y = -pos.y;
+    // }
+    // else if(input_data.phone_orientation == "landscape")
+    // {
+    //     const t = pos.x;
+    //     pos.x = - pos.y;
+    //     pos.y = t;
+    // }
+    // else
+    // {
+    //     // T: ERROR
+    //     console.warn(`phone orientation not recognized: ${input_data.phone_orientation}`);
+    // }
 
     // T: TODO Currently unused
     // if (input_data.controller_orientation == "portrait")
@@ -356,6 +356,17 @@ function retrieve_coords_analog_stick(analog_stick, event)
     // T: TODO Decide the precision of the coordinates
     delta.x = delta.x / (rect.width / 2);
     delta.y = delta.y / (rect.height / 2);
+
+    if (input_data.phone_orientation == "portrait")
+    {
+        
+    }
+    else
+    {
+        const t = delta.x;
+        delta.x = - delta.y;
+        delta.y = t;
+    }
 
     // if (input_data.controller_orientation == "portrait")
     // {
