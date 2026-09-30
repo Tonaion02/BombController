@@ -23,36 +23,31 @@ body {
   height: 100dvh;
 
   margin: 0;
-  padding-top: 40px; /* Safe padding for status bar/camera notch */
   gap: 30px;
-
-  /* touch-action: none; */
 }
 
 #controller-root {
   position: absolute;
-  width: 100vw;
-  height: 100vh;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100dvh;
 
   transform-origin: center center;
 
-  /* display: flex;
-  flex-direction: column; */
-  justify-content: center;
+  display: flex;
+  flex-direction: column;
+  /* justify-content: center; */
   align-items: center;
 }
 
 /* T: Layout landscape  */
 #controller-root.layout-landscape {
-  /* flex-direction: row; */
-
-  width: 100vh;
-  height: 100vw;
-  
-  top: calc(50% - 50vw);
-  left: calc(50% - 50vh);
-
-  transform: rotate(-90deg);
+  width: 100dvh;
+  height: 100dvw;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) rotate(-90deg);
 }
 
 /* T: Layout portrait */
@@ -61,18 +56,23 @@ body {
 }
 
 .scrollable-container {
-  overflow-y: auto;          /* Enables vertical scrolling */
-  touch-action: pan-y;       /* Overrides global touch-action: none to allow touch scrolling */
-  -webkit-overflow-scrolling: touch; /* Smooth momentum scrolling on iOS */
+  width: 100%;
+  max-height: 80dvh; /* Limita l'altezza massima per far scattare l'overflow */
+  gap: 20px;
+  padding: 20px 20px 20px 20px; /* Padding inferiore per non tagliare l'ultimo elemento */
+
+  overflow-y: auto;          /* Abilita lo scorrimento verticale */
+  touch-action: pan-y pan-x; /* Permette il gesture dello scroll touch anche con layout ruotato */
+  -webkit-overflow-scrolling: touch; /* Scorrimento fluido su iOS */
   
-  /* Retains structural alignment for wrapped items */
   display: flex;
   flex-direction: column;
   align-items: center;
+}
 
-  max-height: 80dvh;         /* Constrains height so content can overflow */
-  gap: 20px;
-  padding: 10px;
+/* Impedisce ai componenti interni di restringersi, forzando l'overflow */
+.scrollable-container > * {
+  flex-shrink: 0;
 }
 
 .control-container {
@@ -110,10 +110,43 @@ label {
   font-size: 1.1rem;
 }
 
-input[type="range"] {
+.slider-wrapper {
+  width: 100%;
+  height: 40px; 
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.slider-wrapper input[type="range"] {
   width: 100%;
   height: 12px;
   accent-color: #22c55e;
+  cursor: pointer;
+
+  /* T: Critical, is necessary to remove the delay for disambinguation */
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+#controller-root.layout-landscape input[type="range"] {
+  /* Forces native browser engine to track physical Y-axis touch movements */
+  writing-mode: vertical-lr;
+  direction: rtl;
+
+  /* transform: rotate(90deg); */
+
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) rotate(90deg);
+
+  /* Rotated inside the container, it renders visually horizontal */
+  width: 12px;
+  height: 280px;
+  
+  touch-action: none;
   cursor: pointer;
 }
 
