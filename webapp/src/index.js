@@ -47,6 +47,8 @@ let input_data =
     // T: These is used to keep in memory that we are dragging an analog stick
     analog_sticks: new Map(),
 
+    phone_orientation: null,
+
     // T: TODO Probably the difference between right and left landscape is useless
     controller_orientation: "portrait"
     // controller_orientation: "left_landscape"
@@ -61,6 +63,20 @@ function setup_input()
     {
         input_data.analog_sticks.set(analog_stick_el.id, { drag: false });
     }
+
+    // T: Detect screen orientation type (START)
+    if (screen.orientation.type.startsWith("landscape"))
+    {
+        input_data.phone_orientation = "landscape";
+    }
+    else
+    {
+        input_data.phone_orientation = "portrait";
+    }
+
+    // T: DEBUG
+    console.log(`phone orientation: ${input_data.phone_orientation}`);
+    // T: Detect screen orientation type (END)
 }
 
 let overlay = null;
@@ -269,31 +285,48 @@ function move_knob(analog_stick, new_pos)
 
     const pos = new_pos.clone();
 
-    if (input_data.controller_orientation == "portrait")
+    if (input_data.phone_orientation == "portrait")
     {
-        pos.y = -pos.y;
+        // pos.y = -pos.y;
     }
-    else if (input_data.controller_orientation == "left_landscape")
+    else if(input_data.phone_orientation == "landscape")
     {
         const t = pos.x;
-        pos.x = pos.y;
+        pos.x = - pos.y;
         pos.y = t;
-    }
-    else if (input_data.controller_orientation == "right_landscape")
-    {
-        const t = pos.x;
-        pos.x = pos.y;
-        pos.y = -t;
-    }
-    else if (input_data.controller_orientation == "inverted_portrait")
-    {
-
     }
     else
     {
         // T: ERROR
-        console.error(`This controller orientation is unkown: ${input_data.controller_orientation}`);
+        console.warn(`phone orientation not recognized: ${input_data.phone_orientation}`);
     }
+
+    // T: TODO Currently unused
+    // if (input_data.controller_orientation == "portrait")
+    // {
+    //     pos.y = -pos.y;
+    // }
+    // else if (input_data.controller_orientation == "left_landscape")
+    // {
+    //     const t = pos.x;
+    //     pos.x = pos.y;
+    //     pos.y = t;
+    // }
+    // else if (input_data.controller_orientation == "right_landscape")
+    // {
+    //     const t = pos.x;
+    //     pos.x = pos.y;
+    //     pos.y = -t;
+    // }
+    // else if (input_data.controller_orientation == "inverted_portrait")
+    // {
+
+    // }
+    // else
+    // {
+    //     // T: ERROR
+    //     console.error(`This controller orientation is unkown: ${input_data.controller_orientation}`);
+    // }
 
     pos.x = pos.x * (rect.width / 2) + knob_analog_stick_displ.x;
     pos.y = pos.y * (rect.height / 2) + knob_analog_stick_displ.y;
@@ -324,34 +357,34 @@ function retrieve_coords_analog_stick(analog_stick, event)
     delta.x = delta.x / (rect.width / 2);
     delta.y = delta.y / (rect.height / 2);
 
-    if (input_data.controller_orientation == "portrait")
-    {
-        // T: Inversion of the sign of delta_y
-        delta.y = -delta.y;
-    }
-    else if(input_data.controller_orientation == "left_landscape")
-    {
-        // T: Inversion of axes to be compliant with the orientation of the controller
-        const t = delta.y;
-        delta.y = delta.x;
-        delta.x = t;
-    }
-    else if(input_data.controller_orientation == "right_landscape")
-    {
-        // T: inversion of axes to be compliant with the orientation of the controller
-        const t = delta.y;
-        delta.y = delta.x;
-        delta.x = -t;
-    }
-    else if(input_data.controller_orientation == "inverted_portrait")
-    {
+    // if (input_data.controller_orientation == "portrait")
+    // {
+    //     // T: Inversion of the sign of delta_y
+    //     delta.y = -delta.y;
+    // }
+    // else if(input_data.controller_orientation == "left_landscape")
+    // {
+    //     // T: Inversion of axes to be compliant with the orientation of the controller
+    //     const t = delta.y;
+    //     delta.y = delta.x;
+    //     delta.x = t;
+    // }
+    // else if(input_data.controller_orientation == "right_landscape")
+    // {
+    //     // T: inversion of axes to be compliant with the orientation of the controller
+    //     const t = delta.y;
+    //     delta.y = delta.x;
+    //     delta.x = -t;
+    // }
+    // else if(input_data.controller_orientation == "inverted_portrait")
+    // {
 
-    }
-    else
-    {
-        // T: ERROR, or at least a warning for debug purpose
-        console.log("You set an orientation of the controller that doesn't exist");
-    }
+    // }
+    // else
+    // {
+    //     // T: ERROR, or at least a warning for debug purpose
+    //     console.log("You set an orientation of the controller that doesn't exist");
+    // }
 
     return delta;
 }
@@ -613,10 +646,27 @@ function apply_counter_rotation()
     }
 }
 
+function on_rotation_change(event)
+{
+    if (event.target.type.startsWith("landscape"))
+    {
+        input_data.phone_orientation = "landscape";
+    }
+    else
+    {
+        input_data.phone_orientation = "portrait";
+    }
+
+    // T: DEBUG
+    console.log(`phone orientation: ${input_data.phone_orientation}`);
+
+    apply_counter_rotation();
+}
+
 // T: TODO Retrieve all the elements that represents working analog sticks
 function on_dom_content_loaded()
 {
-    if(! window.isSecureContext)
+    if (! window.isSecureContext)
     {
         // T: Fatal Error
         console.Error("The context isn't secure, missing certificates");
@@ -642,8 +692,14 @@ function on_dom_content_loaded()
     lost_connection_text = document.getElementsByClassName("lost-conn-text")[0];
 
     // T: Attach event listeners to track events generations (START)
-    window.addEventListener('orientationchange', apply_counter_rotation);
-    window.addEventListener('resize', apply_counter_rotation);
+    // window.addEventListener('orientationchange', apply_counter_rotation);
+    // window.addEventListener('resize', apply_counter_rotation);
+    
+    // window.addEventListener('orientationchange', on_rotation_change);
+    // window.addEventListener('resize', apply_counter_rotation);
+
+    screen.orientation.addEventListener("change", on_rotation_change);
+    window.addEventListener("resize", apply_counter_rotation);
 
     document.addEventListener('pointerdown', react_pointer_down);
     document.addEventListener('pointerup', react_pointer_up);
