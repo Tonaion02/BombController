@@ -1321,7 +1321,7 @@ MonoBehaviour:
         m_CallState: 2
       - m_Target: {fileID: 1515845519}
         m_TargetAssemblyTypeName: RotatingCube, Assembly-CSharp
-        m_MethodName: reset_rotation
+        m_MethodName: button_pressed
         m_Mode: 0
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
