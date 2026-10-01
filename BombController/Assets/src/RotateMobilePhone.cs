@@ -97,7 +97,9 @@ public class RotateMobilePhone : MonoBehaviour
         Vector3 unityDisplayOut = new Vector3(w3cDisplayOut.x, w3cDisplayOut.z, w3cDisplayOut.y);
 
         // 3. Apply full 3D rotation directly to transform
-        transform.rotation = Quaternion.LookRotation(unityDisplayOut, unityTopEdge);
+        Quaternion current_rotation = Quaternion.LookRotation(unityDisplayOut, unityTopEdge);
+
+        transform.rotation = current_rotation;
     }
 
     // T: DEBUG

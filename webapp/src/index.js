@@ -474,7 +474,6 @@ function react_input(event)
     console.log(event);
 
     const slider = event.target.closest("." + type_slider);
-
     if (slider)
     {
         const slider_id = slider.id;
