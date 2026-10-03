@@ -29,7 +29,7 @@ For now we are following a lazy-way to define the application.
     - [ ] Substitute the ConcurrentQueue with a CustomQueue that exploit the pattern Single Producer - Single consumer.
     - [ ] Is it possible to establish a priority for messages?
     - [ ] Is it necessary to establish a limit of messages that are processed in each frame?
-    - [ ] Pass to UnityEvent, so that function that responds to events can be also established from Unity UI.
+    - [x] Pass to UnityEvent, so that function that responds to events can be also established from Unity UI.
 
 - [ ] Understand how to create an ordering in how things happen(for example, if I need a OnEnable before another in Unity)
 - [ ] There are some errors with Permissions-Policy, probably introduced by nats.js.
@@ -46,12 +46,19 @@ For now we are following a lazy-way to define the application.
     - [x] Implement the slider
     - [x] Sync the slider about all the connected devices
     - [ ] Setup a VirtualMachine for IoS to make some testing on that browser.
+    - [ ] Implement UI radio buttons.
+    - Implement multi-stage controllers:
+        - [ ] Implement first versions of this mechanism
     - Detect for the orientation and movement of the device:
         - [x] Implement a basic client to track compass informations
         - [x] Investigate how angles are handled
         - [ ] Study quaternions to understand how to handle data that come from Compass
         - [x] Fix the bug of device orientation on IoS
-        - [x] Create a 3D model that mimick the movement of the phone in Unty
+        - [x] Create a 3D model that mimick the movement of the phone in Unity
+        - [x] Implemented a fixed method to extract angle that coherent on each angle.
+        - [x] Implemented a method to rotate a single angle at time.
+        - [ ] Decide where the logic of extraction of angles needs to be placed, on the client or on the server.
+        - [ ] Start implementing the system for device motion.
     - Client Connection:
         - [x] Establish an id for each connection, or at least for each device that is connected
         - [x] Clients needs to connect to all the right topics(for example all the topics of the object that need to keep track of the state)
@@ -80,7 +87,7 @@ For now we are following a lazy-way to define the application.
 
 | Ref. Dependencies | Link | notes |
 |-----|------|-------|
-| NATS.Client.Core | https://www.nuget.org/packages/NATS.Client.Core/ | This is necessary to connect Unity to NATS, download the package, rename with extension .zip and then exctract |
+| NATS.Client.Core | https://www.nuget.org/packages/NATS.Client.Core/ | This is necessary to connect Unity to NATS, download the package, rename with extension .zip and then extract |
 | NATS.Client.Abstractions | https://www.nuget.org/packages/NATS.Client.Abstractions | This is necessary because it's used by the precedent package, same way to retrieve it. |
 |  | https://www.nuget.org/packages/microsoft.extensions.primitives/ | Another package that is required. |
 |  | https://www.nuget.org/packages/System.Threading.Channels/11.0.0-rc.1.26425.128 | Another package that is required. |

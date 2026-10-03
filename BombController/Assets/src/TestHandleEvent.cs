@@ -8,7 +8,13 @@ using UnityEngine;
 public class TestHandleEvent : MonoBehaviour
 {
     [SerializeField] private SoundManager sound_manager;
-    private int current_direction = -1;
+    [SerializeField] private float increment = 0.1f;
+    // private int current_direction = -1;
+
+    private bool forward_dir = false;
+    private bool back_dir = false;
+    private bool right_dir = false;
+    private bool left_dir = false;
 
     public void OnEnable()
     {
@@ -27,21 +33,21 @@ public class TestHandleEvent : MonoBehaviour
     {
         GameObject cube = gameObject;
 
-        if(current_direction == 0) // T: Forward
+        if (forward_dir)
         {
-            cube.transform.position = new Vector3(cube.transform.position.x, cube.transform.position.y, cube.transform.position.z + 1);
+            cube.transform.position = new Vector3(cube.transform.position.x, cube.transform.position.y, cube.transform.position.z + increment);
         }
-        else if(current_direction == 1) // T: Right
+        if (back_dir)
         {
-            cube.transform.position = new Vector3(cube.transform.position.x + 1, cube.transform.position.y, cube.transform.position.z);
+            cube.transform.position = new Vector3(cube.transform.position.x, cube.transform.position.y, cube.transform.position.z - increment);
         }
-        else if(current_direction == 2) // T: Backward
+        if(right_dir)
         {
-            cube.transform.position = new Vector3(cube.transform.position.x, cube.transform.position.y, cube.transform.position.z - 1);
+            cube.transform.position = new Vector3(cube.transform.position.x + increment, cube.transform.position.y, cube.transform.position.z);
         }
-        else if(current_direction == 3) // T: Left
+        if(left_dir)
         {
-            cube.transform.position = new Vector3(cube.transform.position.x - 1, cube.transform.position.y, cube.transform.position.z);
+            cube.transform.position = new Vector3(cube.transform.position.x - increment, cube.transform.position.y, cube.transform.position.z);
         }
     }
 
@@ -49,30 +55,39 @@ public class TestHandleEvent : MonoBehaviour
     {
         if(button_pressed_event.id == "dpad_up")
         {
-            current_direction = 0;
+            forward_dir = true;
         }
         else if(button_pressed_event.id == "dpad_right")
         {
-            current_direction = 1;
+            right_dir = true;
         }
         else if(button_pressed_event.id == "dpad_down")
         {
-            current_direction = 2;
+            back_dir = true;
         }
         else if(button_pressed_event.id == "dpad_left")
         {
-            current_direction = 3;
+            left_dir = true;
         }
     }
 
     public void undir_cube(ButtonReleasedEvent button_released_event)
     {
-        if(button_released_event.id == "dpad_up"
-        || button_released_event.id == "dpad_right"
-        || button_released_event.id == "dpad_down"
-        || button_released_event.id == "dpad_left")
+        if(button_released_event.id == "dpad_up")
         {
-            current_direction = -1;
+            forward_dir = false;
+        }
+        else if(button_released_event.id == "dpad_right")
+        {
+            right_dir = false;
+        }
+        else if(button_released_event.id == "dpad_down")
+        {
+            back_dir = false;
+        }
+        else if(button_released_event.id == "dpad_left")
+        {
+            left_dir = false;
         }
     }
 

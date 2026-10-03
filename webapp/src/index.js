@@ -12,7 +12,8 @@ const type_btn = 'type-btn';
 const type_slider = 'type-slider';
 // T: TODO Fix the values(you need to use plain without dot for get by className)
 const slider_label = '.type-slider-label';
-// const type_dpad_btn = ".type-dpad-btn";
+const type_dpad_area = 'dpad';
+const type_dpad_btn = 'dpad-btn';
 const type_analog_stick = "type-analog-stick";
 const type_device_rotation = "type-device-rotation";
 
@@ -46,6 +47,7 @@ let input_data =
 
     // T: These is used to keep in memory that we are dragging an analog stick
     analog_sticks: new Map(),
+    dpad_buttons: new Set(),
 
     phone_orientation: null,
 
@@ -324,6 +326,83 @@ function retrieve_coords_analog_stick(analog_stick, event)
     return delta;
 }
 
+// T: This is the function that is used to detect what buttons are pressed of a specific dpad
+function buttons_pressed_dpad(dpad, event)
+{
+    const touch = new Vector2(event.clientX, event.clientY);
+
+    const finger_radius = 12;
+
+    const buttons = dpad.querySelectorAll('.' + type_dpad_btn);
+    const new_active = new Set();
+
+    // T: Check for collision from finger with all the buttons of this dpad (START)
+    for(const btn of buttons)
+    {
+        const rect = btn.getBoundingClientRect();
+
+        const overlap = (
+            touch.x + finger_radius >= rect.left &&
+            touch.x - finger_radius <= rect.right &&
+            touch.y + finger_radius >= rect.top &&
+            touch.y - finger_radius <= rect.bottom
+        );
+
+        if (overlap)
+        {
+            new_active.add(btn.id);
+        }
+    }
+    // T: Check for collision from finger with all the buttons of this dpad (END)
+
+    for(const btn_id of new_active)
+    {
+        if(! input_data.dpad_buttons.has(btn_id))
+        {
+            const btn = document.getElementById(btn_id);
+            if (btn)
+            {
+                btn.classList.add("is-pressed");
+
+                send_msg(button_press_category, { client_id: client_id, id: btn_id });
+            }
+        }
+    }
+
+    for(const btn_id of input_data.dpad_buttons)
+    {
+        if (! new_active.has(btn_id))
+        {
+            const btn = document.getElementById(btn_id);
+            if (btn)
+            {
+                btn.classList.remove("is-pressed");
+
+                send_msg(button_released_category, { client_id: client_id, id: btn_id });
+            }
+        }
+    }
+
+    input_data.dpad_buttons = new_active;
+}
+
+// T: Clear the states of buttons pressed
+function clear_button_pressed(dpad, event)
+{
+    for(const btn_id of input_data.dpad_buttons)
+    {
+        const btn = document.getElementById(btn_id);
+        if (btn)
+        {
+            btn.classList.remove("is-pressed");
+
+            send_msg(button_released_category, { client_id: client_id, id: btn_id });
+        }
+    }
+
+    input_data.dpad_buttons.clear();
+}
+
 // T: On pointerdown
 function react_pointer_down(event)
 {
@@ -335,8 +414,19 @@ function react_pointer_down(event)
     {
         const button_id = button.id;
 
+        // T: Add the style to indicate that is clicked
+        button.classList.add("is-pressed");
+
         send_msg(button_press_category, { client_id: client_id, id: button_id });
  
+        return;
+    }
+
+    const dpad = event.target.closest("." + type_dpad_area);
+    if (dpad)
+    {
+        dpad.setPointerCapture(event.pointerId);
+        buttons_pressed_dpad(dpad, event);
         return;
     }
 
@@ -378,8 +468,22 @@ function react_pointer_up(event)
     {
         const button_id = button.id;
 
+        // T: Remove the style because it's not pressed anymore
+        button.classList.remove("is-pressed");
+
         send_msg(button_released_category, { client_id: client_id, id: button_id });
 
+        return;
+    }
+
+    const dpad = event.target.closest("." + type_dpad_area);
+    if (dpad && dpad.hasPointerCapture(event.pointerId))
+    {
+        // T: Release the pointer of the dpad
+        dpad.releasePointerCapture(event.pointerId);
+
+        // T: clear the states of the buttons of the dpad
+        clear_button_pressed();
         return;
     }
 
@@ -413,6 +517,13 @@ function react_pointer_move(event)
 {
     // T: DEBUG
     // console.log(event);
+
+    const dpad = event.target.closest("." + type_dpad_area);
+    if (dpad && dpad.hasPointerCapture(event.pointerId))
+    {
+        buttons_pressed_dpad(dpad, event);
+        return;
+    }
 
     const analog_stick = event.target.closest("." + type_analog_stick);
     if (analog_stick)
