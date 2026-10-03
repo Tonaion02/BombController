@@ -1,8 +1,3 @@
-
-
-
-
-
 export const CONST = Object.freeze({
     type_btn: 'type-btn',
     type_slider: 'type-slider',

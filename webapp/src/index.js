@@ -3,17 +3,18 @@ import { connect, StringCodec, Events } from "./nats.js";
 import { Vector2 } from './vector2.js';
 import { Vector3 } from "./vector3.js";
 import { CONST } from "./const.js";
-import { input_data, setup_input } from "./input.js";
+import { 
+    input_data, setup_input,
+    debug_draw_vec2d_knob, move_knob, retrieve_coords_analog_stick,
+    buttons_pressed_dpad, clear_button_dpad_pressed
+ } from "./input.js";
+import { CONN_DATA, request_client_id, send_msg } from "./msg.js";
 
 
 
 
 
 const target_ip = window.location.hostname;
-const string_codec = StringCodec();
-
-let connection = null;
-let client_id = null;
 
 
 
@@ -26,30 +27,6 @@ let lost_connection_text = null;
 
 
 
-// T: Request a new client id
-async function request_client_id()
-{
-    // T: Establish the id for this client (START)
-    try
-    {
-        const req = "";
-        // T: TODO Regulate better the timeout...
-        let reply = await connection.request(CONST.connection_subject, string_codec.encode(req), { timeout: 3000 });
-
-        reply = string_codec.decode(reply.data);
-
-        return reply;
-    }
-    catch(err)
-    {
-        // T: Error
-        console.error("No answer for new client id", err);
-    }
-
-    throw new Error("Failed to create a new client id");
-    // T: Establish the id for this client (END)
-}
-
 async function connect_to_unity(host_ip)
 {
     const server_host = `wss://${host_ip}:8080`;
@@ -57,17 +34,17 @@ async function connect_to_unity(host_ip)
     try
     {
         // T: Connect to the WebSocket Server of Unity
-        connection = await connect({
+        CONN_DATA.connection = await connect({
             servers: [server_host],
             maxReconnectAttempts: -1,       // T: Keep attempting reconnection indefinitely
             reconnectTimeWait: 500,
         });
 
         // T: Establish the id for this client with Unity
-        client_id = await request_client_id();
+        CONN_DATA.client_id = await request_client_id();
 
         // T: Receive messages and process them (START)
-        const sub = connection.subscribe(CONST.input_receive_subject);
+        const sub = CONN_DATA.connection.subscribe(CONST.input_receive_subject);
 
         // T: TODO Move this out in a another fuction
         (async () => {
@@ -84,7 +61,7 @@ async function connect_to_unity(host_ip)
         monitor_connection_status();
 
         // T: DEBUG
-        console.log(`Connected to Unity via NATS! client_id: ${client_id}`);
+        console.log(`Connected to Unity via NATS! client_id: ${CONN_DATA.client_id}`);
 
         // T: Remove the overlay when you are connected
         overlay.classList.add('hidden');
@@ -105,7 +82,7 @@ async function connect_to_unity(host_ip)
 // The function try the reconnection in the case in which the connection is interrupted.
 async function monitor_connection_status()
 {
-    for await (const status of connection.status())
+    for await (const status of CONN_DATA.connection.status())
     {
         switch (status.type)
         {
@@ -179,196 +156,10 @@ function process_msg(msg)
     // T: Dispatch messages on the base of the category (END)
 }
 
-// T: DEBUG (purely for debug purpose)
-function debug_draw_vec2d_knob(knob_vec)
-{
-    const debug_vec2d_knob_line = document.getElementsByClassName("debug-overlay-vector2d-line-display")[0];
 
-    // T: Invert the coordinates on y
-    knob_vec.y = -knob_vec.y;
 
-    const radians_angle = Math.atan2(knob_vec.y, knob_vec.x);
-    let degrees = radians_angle * (180 / Math.PI);
 
-    if (degrees < 0)
-    {
-        degrees += 360;
-    }
 
-    // T: Rotate of 90 degrees and bring it in 0 - 360 degrees range
-    degrees = (degrees + 90) % 360;
-
-    debug_vec2d_knob_line.style.transform = `rotate(${degrees}deg)`;
-
-    const magnitude = Math.sqrt(knob_vec.x * knob_vec.x + knob_vec.y * knob_vec.y);
-    const h = magnitude * 25;
-    const top_ = 25 - h;
-
-    debug_vec2d_knob_line.style.height = `${h}px`;
-    debug_vec2d_knob_line.style.top = `${top_}px`;
-}
-
-// T: Move the circle that represent the knob of the analog-stick in a certain 
-// position(the position specified is the position of the center).
-// T: TODO Make it variable the displacement that is added to the position
-function move_knob(analog_stick, new_pos)
-{
-    // T: Retrieve the rect that is the bounding box of the base analog-stick
-    const rect = analog_stick.getBoundingClientRect();
-
-    const knob_analog_stick = analog_stick.children[0];
-
-    // T: This is the basic displacement of the analog stick web element
-    const knob_analog_stick_displ = new Vector2(10, 10);
-
-    const pos = new_pos.clone();
-
-    pos.x = pos.x * (rect.width / 2) + knob_analog_stick_displ.x;
-    pos.y = pos.y * (rect.height / 2) + knob_analog_stick_displ.y;
-
-    // T: TODO Probably it's necessary to add the difference between 
-    knob_analog_stick.style.left = `${pos.x}px`;
-    knob_analog_stick.style.top = `${pos.y}px`;
-}
-
-// T: This function return a vector v that represent the position of the analog stick.
-// v = {x, y} with x and y that are in the range [-1, 1].
-function retrieve_coords_analog_stick(analog_stick, event)
-{
-    // T: Retrieve the rect that is around the touch area of the analog stick
-    const rect = analog_stick.getBoundingClientRect();
-
-    const loc = new Vector2(0, 0);
-    loc.x = event.clientX - rect.left;
-    loc.y = event.clientY - rect.top;
-
-    // T: Width must be the same of height
-    const center = new Vector2(rect.width / 2, rect.height / 2);
-
-    let delta = new Vector2(loc.x - center.x, loc.y - center.y);
-
-    // T: Normalize coordinates
-    // T: TODO Decide the precision of the coordinates
-    delta.x = delta.x / (rect.width / 2);
-    delta.y = delta.y / (rect.height / 2);
-
-    if (input_data.phone_orientation == "landscape")
-    {
-        const t = delta.x;
-        delta.x = - delta.y;
-        delta.y = t;
-    }
-
-    return delta;
-}
-
-// T: This is the function that is used to retrieve all the active buttons of dpad
-function get_total_active_dpad_buttons()
-{
-    const total = new Set();
-    for(const finger_set of input_data.dpad_pointers.values())
-    {
-        for(const btn_id of finger_set)
-        {
-            total.add(btn_id);
-        }
-    }
-    return total;
-}
-
-// T: This is the function that is used to detect what buttons are pressed of a specific dpad
-function buttons_pressed_dpad(dpad, event)
-{
-    const touch = new Vector2(event.clientX, event.clientY);
-
-    const finger_radius = 12;
-
-    const buttons = dpad.querySelectorAll('.' + CONST.type_dpad_btn);
-    const finger_active = new Set();
-
-    // T: Check for collision from finger with all the buttons of this dpad (START)
-    for(const btn of buttons)
-    {
-        const rect = btn.getBoundingClientRect();
-
-        const overlap = (
-            touch.x + finger_radius >= rect.left &&
-            touch.x - finger_radius <= rect.right &&
-            touch.y + finger_radius >= rect.top &&
-            touch.y - finger_radius <= rect.bottom
-        );
-
-        if (overlap)
-        {
-            finger_active.add(btn.id);
-        }
-    }
-    // T: Check for collision from finger with all the buttons of this dpad (END)
-
-    const prev_total = get_total_active_dpad_buttons();
-
-    input_data.dpad_pointers.set(event.pointerId, finger_active);
-
-    const new_total = get_total_active_dpad_buttons();
-
-    for(const btn_id of new_total)
-    {
-        if (! prev_total.has(btn_id))
-        {
-            const btn = document.getElementById(btn_id);
-            if (btn)
-            {
-                btn.classList.add("is-pressed");
-
-                send_msg(CONST.button_press_category, { client_id: client_id, id: btn_id });
-            }
-        }
-    }
-
-    for(const btn_id of prev_total)
-    {
-        if (! new_total.has(btn_id))
-        {
-            const btn = document.getElementById(btn_id);
-            if (btn)
-            {
-                btn.classList.remove("is-pressed");
-
-                send_msg(CONST.button_released_category, { client_id: client_id, id: btn_id });
-            }
-        }
-    }
-}
-
-// T: Clear the states of buttons pressed
-function clear_button_dpad_pressed(dpad, event)
-{
-    if (! input_data.dpad_pointers.has(event.pointerId))
-    {
-        return;
-    }
-
-    const prev_total = get_total_active_dpad_buttons();
-
-    // T: Remove fingers from tracking
-    input_data.dpad_pointers.delete(event.pointerId);
-
-    const new_total = get_total_active_dpad_buttons();
-
-    for(const btn_id of prev_total)
-    {
-        if (! new_total.has(btn_id))
-        {
-            const btn = document.getElementById(btn_id);
-            if (btn)
-            {
-                btn.classList.remove("is-pressed");
-
-                send_msg(CONST.button_released_category, { client_id: client_id, id: btn_id });
-            }
-        }
-    }
-}
 
 // T: On pointerdown
 function react_pointer_down(event)
@@ -384,7 +175,7 @@ function react_pointer_down(event)
         // T: Add the style to indicate that is clicked
         button.classList.add("is-pressed");
 
-        send_msg(CONST.button_press_category, { client_id: client_id, id: button_id });
+        send_msg(CONST.button_press_category, { client_id: CONN_DATA.client_id, id: button_id });
  
         return;
     }
@@ -418,7 +209,7 @@ function react_pointer_down(event)
         // T: DEBUG
         debug_draw_vec2d_knob(analog_stick_coords);
 
-        send_msg(CONST.analog_stick_move_category, { client_id: client_id, id: analog_stick_id, vec: analog_stick_coords });
+        send_msg(CONST.analog_stick_move_category, { client_id: CONN_DATA.client_id, id: analog_stick_id, vec: analog_stick_coords });
 
         return;
     }
@@ -438,7 +229,7 @@ function react_pointer_up(event)
         // T: Remove the style because it's not pressed anymore
         button.classList.remove("is-pressed");
 
-        send_msg(CONST.button_released_category, { client_id: client_id, id: button_id });
+        send_msg(CONST.button_released_category, { client_id: CONN_DATA.client_id, id: button_id });
 
         return;
     }
@@ -452,6 +243,7 @@ function react_pointer_up(event)
         }
 
         clear_button_dpad_pressed(dpad, event);
+
         return;
     }
 
@@ -473,7 +265,7 @@ function react_pointer_up(event)
         // T: DEBUG
         debug_draw_vec2d_knob(new Vector2(0, 0));
 
-        send_msg(CONST.analog_stick_move_category, { client_id: client_id, id: analog_stick_id, vec: new Vector2(0, 0) });
+        send_msg(CONST.analog_stick_move_category, { client_id: CONN_DATA.client_id, id: analog_stick_id, vec: new Vector2(0, 0) });
 
         return;
     }
@@ -540,7 +332,7 @@ function react_pointer_move(event)
         // T: DEBUG
         debug_draw_vec2d_knob(analog_stick_coords);
 
-        send_msg(CONST.analog_stick_move_category, { client_id: client_id, id: analog_stick_id, vec: analog_stick_coords });
+        send_msg(CONST.analog_stick_move_category, { client_id: CONN_DATA.client_id, id: analog_stick_id, vec: analog_stick_coords });
 
         return;
     }
@@ -565,7 +357,7 @@ function react_input(event)
         // T: DEBUG
         console.log(`Slider [${slider_id}] changed to: ${slider_val} forward: ${forward}`);
 
-        send_msg(CONST.slider_move_category, { client_id: client_id, id: slider_id, forward: forward, value: slider_val});
+        send_msg(CONST.slider_move_category, { client_id: CONN_DATA.client_id, id: slider_id, forward: forward, value: slider_val});
     }
 }
 
@@ -611,7 +403,7 @@ function react_deviceorientation(event)
 
     if (changed)
     {
-        send_msg(CONST.raw_device_rotation_category, { client_id: client_id, alpha: alpha_, beta: beta_, gamma: gamma_ });
+        send_msg(CONST.raw_device_rotation_category, { client_id: CONN_DATA.client_id, alpha: alpha_, beta: beta_, gamma: gamma_ });
     }
 }
 
@@ -619,22 +411,6 @@ function react_deviceorientation(event)
 function react_devicemotion()
 {
 
-}
-
-function send_msg(action, value)
-{
-    if (!connection)
-    {
-        return;
-    }
-
-    const payload = JSON.stringify(value);
-
-    // T: Publish payload to the subject Unity is listening to
-    connection.publish(`${CONST.input_send_subject}.${action.toLowerCase()}`, string_codec.encode(payload));
-
-    // T: DEBUG
-    console.log("Sent to Unity:", payload);
 }
 
 function apply_counter_rotation()
@@ -690,6 +466,9 @@ function on_dom_content_loaded()
         // T: DEBUG
         console.log("The context is secure");
     }
+
+    // T: Setup string_codec
+    CONN_DATA.string_codec = StringCodec();
 
     // T: Apply counter rotation
     apply_counter_rotation();
