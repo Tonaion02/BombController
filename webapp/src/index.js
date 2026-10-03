@@ -47,7 +47,9 @@ let input_data =
 
     // T: These is used to keep in memory that we are dragging an analog stick
     analog_sticks: new Map(),
-    dpad_buttons: new Set(),
+    dpad_buttons: new Map(),
+
+    dpad_pointers: new Map(),
 
     phone_orientation: null,
 
@@ -326,6 +328,20 @@ function retrieve_coords_analog_stick(analog_stick, event)
     return delta;
 }
 
+// T: This is the function that is used to retrieve all the active buttons of dpad
+function get_total_active_dpad_buttons()
+{
+    const total = new Set();
+    for(const finger_set of input_data.dpad_pointers.values())
+    {
+        for(const btn_id of finger_set)
+        {
+            total.add(btn_id);
+        }
+    }
+    return total;
+}
+
 // T: This is the function that is used to detect what buttons are pressed of a specific dpad
 function buttons_pressed_dpad(dpad, event)
 {
@@ -334,7 +350,7 @@ function buttons_pressed_dpad(dpad, event)
     const finger_radius = 12;
 
     const buttons = dpad.querySelectorAll('.' + type_dpad_btn);
-    const new_active = new Set();
+    const finger_active = new Set();
 
     // T: Check for collision from finger with all the buttons of this dpad (START)
     for(const btn of buttons)
@@ -350,14 +366,20 @@ function buttons_pressed_dpad(dpad, event)
 
         if (overlap)
         {
-            new_active.add(btn.id);
+            finger_active.add(btn.id);
         }
     }
     // T: Check for collision from finger with all the buttons of this dpad (END)
 
-    for(const btn_id of new_active)
+    const prev_total = get_total_active_dpad_buttons();
+
+    input_data.dpad_pointers.set(event.pointerId, finger_active);
+
+    const new_total = get_total_active_dpad_buttons();
+
+    for(const btn_id of new_total)
     {
-        if(! input_data.dpad_buttons.has(btn_id))
+        if (! prev_total.has(btn_id))
         {
             const btn = document.getElementById(btn_id);
             if (btn)
@@ -369,9 +391,9 @@ function buttons_pressed_dpad(dpad, event)
         }
     }
 
-    for(const btn_id of input_data.dpad_buttons)
+    for(const btn_id of prev_total)
     {
-        if (! new_active.has(btn_id))
+        if (! new_total.has(btn_id))
         {
             const btn = document.getElementById(btn_id);
             if (btn)
@@ -382,25 +404,36 @@ function buttons_pressed_dpad(dpad, event)
             }
         }
     }
-
-    input_data.dpad_buttons = new_active;
 }
 
 // T: Clear the states of buttons pressed
 function clear_button_pressed(dpad, event)
 {
-    for(const btn_id of input_data.dpad_buttons)
+    if (! input_data.dpad_pointers.has(event.pointerId))
     {
-        const btn = document.getElementById(btn_id);
-        if (btn)
-        {
-            btn.classList.remove("is-pressed");
-
-            send_msg(button_released_category, { client_id: client_id, id: btn_id });
-        }
+        return;
     }
 
-    input_data.dpad_buttons.clear();
+    const prev_total = get_total_active_dpad_buttons();
+
+    // T: Remove fingers from tracking
+    input_data.dpad_pointers.delete(event.pointerId);
+
+    const new_total = get_total_active_dpad_buttons();
+
+    for(const btn_id of prev_total)
+    {
+        if (! new_total.has(btn_id))
+        {
+            const btn = document.getElementById(btn_id);
+            if (btn)
+            {
+                btn.classList.remove("is-pressed");
+
+                send_msg(button_released_category, { client_id: client_id, id: btn_id });
+            }
+        }
+    }
 }
 
 // T: On pointerdown
@@ -476,14 +509,15 @@ function react_pointer_up(event)
         return;
     }
 
-    const dpad = event.target.closest("." + type_dpad_area);
-    if (dpad && dpad.hasPointerCapture(event.pointerId))
+    if (input_data.dpad_pointers.has(event.pointerId))
     {
-        // T: Release the pointer of the dpad
-        dpad.releasePointerCapture(event.pointerId);
+        const dpad = event.target.closest("." + type_dpad_area);
+        if (dpad && dpad.hasPointerCapture(event.pointerId))
+        {
+            dpad.releasePointerCapture(event.pointerId);
+        }
 
-        // T: clear the states of the buttons of the dpad
-        clear_button_pressed();
+        clear_button_pressed(dpad, event);
         return;
     }
 
@@ -737,12 +771,6 @@ function on_dom_content_loaded()
     lost_connection_text = document.getElementsByClassName("lost-conn-text")[0];
 
     // T: Attach event listeners to track events generations (START)
-    // window.addEventListener('orientationchange', apply_counter_rotation);
-    // window.addEventListener('resize', apply_counter_rotation);
-    
-    // window.addEventListener('orientationchange', on_rotation_change);
-    // window.addEventListener('resize', apply_counter_rotation);
-
     screen.orientation.addEventListener("change", on_rotation_change);
     window.addEventListener("resize", apply_counter_rotation);
 
