@@ -2,86 +2,20 @@
 import { connect, StringCodec, Events } from "./nats.js";
 import { Vector2 } from './vector2.js';
 import { Vector3 } from "./vector3.js";
+import { CONST } from "./const.js";
+import { input_data, setup_input } from "./input.js";
+
+
+
+
 
 const target_ip = window.location.hostname;
+const string_codec = StringCodec();
 
 let connection = null;
 let client_id = null;
 
-const type_btn = 'type-btn';
-const type_slider = 'type-slider';
-// T: TODO Fix the values(you need to use plain without dot for get by className)
-const slider_label = '.type-slider-label';
-const type_dpad_area = 'dpad';
-const type_dpad_btn = 'dpad-btn';
-const type_analog_stick = "type-analog-stick";
-const type_device_rotation = "type-device-rotation";
 
-const string_codec = StringCodec();
-
-const input_send_subject = "input.unity";
-const input_receive_subject = "input.client.>";
-const connection_subject = "connection";
-
-// T: TODO Check if is it possible to substitute that with something that is better suited to categories
-const slider_move_category = "slider_move";
-const button_press_category = "button_press";
-const button_released_category = "button_released";
-const analog_stick_move_category = "analog_stick_move";
-const raw_device_rotation_category = "raw_device_rotation";
-const device_rotation_category = "device_rotation";
-
-const controller_root_div_id = "controller-root";
-
-
-
-
-
-// T: The state that is necessary to keep in memory to make possible that inputs work correctly.
-let input_data =
-{
-    // T: These are variables that represent angles of rotation of a phone
-    alpha: 0,
-    beta: 0,
-    gamma: 0,
-
-    // T: These is used to keep in memory that we are dragging an analog stick
-    analog_sticks: new Map(),
-    dpad_buttons: new Map(),
-
-    dpad_pointers: new Map(),
-
-    phone_orientation: null,
-
-    // T: TODO Probably the difference between right and left landscape is useless
-    controller_orientation: "portrait"
-    // controller_orientation: "left_landscape"
-};
-
-// T: This function is used to setup input
-function setup_input()
-{
-    const analog_stick_elements = document.getElementsByClassName(type_analog_stick);
-
-    for(const analog_stick_el of analog_stick_elements)
-    {
-        input_data.analog_sticks.set(analog_stick_el.id, { drag: false });
-    }
-
-    // T: Detect screen orientation type (START)
-    if (screen.orientation.type.startsWith("landscape"))
-    {
-        input_data.phone_orientation = "landscape";
-    }
-    else
-    {
-        input_data.phone_orientation = "portrait";
-    }
-
-    // T: DEBUG
-    console.log(`phone orientation: ${input_data.phone_orientation}`);
-    // T: Detect screen orientation type (END)
-}
 
 let overlay = null;
 let success_connection_text = null;
@@ -100,7 +34,7 @@ async function request_client_id()
     {
         const req = "";
         // T: TODO Regulate better the timeout...
-        let reply = await connection.request(connection_subject, string_codec.encode(req), { timeout: 3000 });
+        let reply = await connection.request(CONST.connection_subject, string_codec.encode(req), { timeout: 3000 });
 
         reply = string_codec.decode(reply.data);
 
@@ -133,7 +67,7 @@ async function connect_to_unity(host_ip)
         client_id = await request_client_id();
 
         // T: Receive messages and process them (START)
-        const sub = connection.subscribe(input_receive_subject);
+        const sub = connection.subscribe(CONST.input_receive_subject);
 
         // T: TODO Move this out in a another fuction
         (async () => {
@@ -231,7 +165,7 @@ function process_msg(msg)
     console.log(event);
 
     // T: Dispatch messages on the base of the category (START)
-    if (category == slider_move_category)
+    if (category == CONST.slider_move_category)
     {
         const value_string = event.value.toString();
 
@@ -349,7 +283,7 @@ function buttons_pressed_dpad(dpad, event)
 
     const finger_radius = 12;
 
-    const buttons = dpad.querySelectorAll('.' + type_dpad_btn);
+    const buttons = dpad.querySelectorAll('.' + CONST.type_dpad_btn);
     const finger_active = new Set();
 
     // T: Check for collision from finger with all the buttons of this dpad (START)
@@ -386,7 +320,7 @@ function buttons_pressed_dpad(dpad, event)
             {
                 btn.classList.add("is-pressed");
 
-                send_msg(button_press_category, { client_id: client_id, id: btn_id });
+                send_msg(CONST.button_press_category, { client_id: client_id, id: btn_id });
             }
         }
     }
@@ -400,14 +334,14 @@ function buttons_pressed_dpad(dpad, event)
             {
                 btn.classList.remove("is-pressed");
 
-                send_msg(button_released_category, { client_id: client_id, id: btn_id });
+                send_msg(CONST.button_released_category, { client_id: client_id, id: btn_id });
             }
         }
     }
 }
 
 // T: Clear the states of buttons pressed
-function clear_button_pressed(dpad, event)
+function clear_button_dpad_pressed(dpad, event)
 {
     if (! input_data.dpad_pointers.has(event.pointerId))
     {
@@ -430,7 +364,7 @@ function clear_button_pressed(dpad, event)
             {
                 btn.classList.remove("is-pressed");
 
-                send_msg(button_released_category, { client_id: client_id, id: btn_id });
+                send_msg(CONST.button_released_category, { client_id: client_id, id: btn_id });
             }
         }
     }
@@ -442,7 +376,7 @@ function react_pointer_down(event)
     // T: DEBUG
     console.log(event);
 
-    const button = event.target.closest("." + type_btn);
+    const button = event.target.closest("." + CONST.type_btn);
     if (button)
     {
         const button_id = button.id;
@@ -450,12 +384,12 @@ function react_pointer_down(event)
         // T: Add the style to indicate that is clicked
         button.classList.add("is-pressed");
 
-        send_msg(button_press_category, { client_id: client_id, id: button_id });
+        send_msg(CONST.button_press_category, { client_id: client_id, id: button_id });
  
         return;
     }
 
-    const dpad = event.target.closest("." + type_dpad_area);
+    const dpad = event.target.closest("." + CONST.type_dpad_area);
     if (dpad)
     {
         dpad.setPointerCapture(event.pointerId);
@@ -463,7 +397,7 @@ function react_pointer_down(event)
         return;
     }
 
-    const analog_stick = event.target.closest("." + type_analog_stick);
+    const analog_stick = event.target.closest("." + CONST.type_analog_stick);
     if (analog_stick)
     {
         // T: DEBUG
@@ -484,7 +418,7 @@ function react_pointer_down(event)
         // T: DEBUG
         debug_draw_vec2d_knob(analog_stick_coords);
 
-        send_msg(analog_stick_move_category, { client_id: client_id, id: analog_stick_id, vec: analog_stick_coords });
+        send_msg(CONST.analog_stick_move_category, { client_id: client_id, id: analog_stick_id, vec: analog_stick_coords });
 
         return;
     }
@@ -496,7 +430,7 @@ function react_pointer_up(event)
     // T: DEBUG
     console.log(event);
 
-    const button = event.target.closest("." + type_btn);
+    const button = event.target.closest("." + CONST.type_btn);
     if (button)
     {
         const button_id = button.id;
@@ -504,24 +438,24 @@ function react_pointer_up(event)
         // T: Remove the style because it's not pressed anymore
         button.classList.remove("is-pressed");
 
-        send_msg(button_released_category, { client_id: client_id, id: button_id });
+        send_msg(CONST.button_released_category, { client_id: client_id, id: button_id });
 
         return;
     }
 
     if (input_data.dpad_pointers.has(event.pointerId))
     {
-        const dpad = event.target.closest("." + type_dpad_area);
+        const dpad = event.target.closest("." + CONST.type_dpad_area);
         if (dpad && dpad.hasPointerCapture(event.pointerId))
         {
             dpad.releasePointerCapture(event.pointerId);
         }
 
-        clear_button_pressed(dpad, event);
+        clear_button_dpad_pressed(dpad, event);
         return;
     }
 
-    const analog_stick = event.target.closest("." + type_analog_stick);
+    const analog_stick = event.target.closest("." + CONST.type_analog_stick);
     if(analog_stick)
     {
         const analog_stick_id = analog_stick.id;
@@ -539,7 +473,7 @@ function react_pointer_up(event)
         // T: DEBUG
         debug_draw_vec2d_knob(new Vector2(0, 0));
 
-        send_msg(analog_stick_move_category, { client_id: client_id, id: analog_stick_id, vec: new Vector2(0, 0) });
+        send_msg(CONST.analog_stick_move_category, { client_id: client_id, id: analog_stick_id, vec: new Vector2(0, 0) });
 
         return;
     }
@@ -552,14 +486,14 @@ function react_pointer_move(event)
     // T: DEBUG
     // console.log(event);
 
-    const dpad = event.target.closest("." + type_dpad_area);
+    const dpad = event.target.closest("." + CONST.type_dpad_area);
     if (dpad && dpad.hasPointerCapture(event.pointerId))
     {
         buttons_pressed_dpad(dpad, event);
         return;
     }
 
-    const analog_stick = event.target.closest("." + type_analog_stick);
+    const analog_stick = event.target.closest("." + CONST.type_analog_stick);
     if (analog_stick)
     {
         const analog_stick_id = analog_stick.id;
@@ -606,7 +540,7 @@ function react_pointer_move(event)
         // T: DEBUG
         debug_draw_vec2d_knob(analog_stick_coords);
 
-        send_msg(analog_stick_move_category, { client_id: client_id, id: analog_stick_id, vec: analog_stick_coords });
+        send_msg(CONST.analog_stick_move_category, { client_id: client_id, id: analog_stick_id, vec: analog_stick_coords });
 
         return;
     }
@@ -618,7 +552,7 @@ function react_input(event)
     // T: DEBUG
     console.log(event);
 
-    const slider = event.target.closest("." + type_slider);
+    const slider = event.target.closest("." + CONST.type_slider);
     if (slider)
     {
         const slider_id = slider.id;
@@ -631,7 +565,7 @@ function react_input(event)
         // T: DEBUG
         console.log(`Slider [${slider_id}] changed to: ${slider_val} forward: ${forward}`);
 
-        send_msg(slider_move_category, { client_id: client_id, id: slider_id, forward: forward, value: slider_val});
+        send_msg(CONST.slider_move_category, { client_id: client_id, id: slider_id, forward: forward, value: slider_val});
     }
 }
 
@@ -677,7 +611,7 @@ function react_deviceorientation(event)
 
     if (changed)
     {
-        send_msg(raw_device_rotation_category, { client_id: client_id, alpha: alpha_, beta: beta_, gamma: gamma_ });
+        send_msg(CONST.raw_device_rotation_category, { client_id: client_id, alpha: alpha_, beta: beta_, gamma: gamma_ });
     }
 }
 
@@ -697,7 +631,7 @@ function send_msg(action, value)
     const payload = JSON.stringify(value);
 
     // T: Publish payload to the subject Unity is listening to
-    connection.publish(`${input_send_subject}.${action.toLowerCase()}`, string_codec.encode(payload));
+    connection.publish(`${CONST.input_send_subject}.${action.toLowerCase()}`, string_codec.encode(payload));
 
     // T: DEBUG
     console.log("Sent to Unity:", payload);
@@ -705,7 +639,7 @@ function send_msg(action, value)
 
 function apply_counter_rotation()
 {
-    const controller_root_div = document.getElementById(controller_root_div_id);
+    const controller_root_div = document.getElementById(CONST.controller_root_div_id);
     if (! controller_root_div)
     {
         return;
@@ -779,7 +713,7 @@ function on_dom_content_loaded()
     document.addEventListener('pointermove', react_pointer_move);
     document.addEventListener('input', react_input);
 
-    const is_there_device_rotation = document.getElementsByClassName(type_device_rotation);
+    const is_there_device_rotation = document.getElementsByClassName(CONST.type_device_rotation);
     if(is_there_device_rotation.length > 0)
     {
         window.addEventListener('deviceorientation', react_deviceorientation);

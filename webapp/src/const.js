@@ -1,0 +1,29 @@
+
+
+
+
+
+export const CONST = Object.freeze({
+    type_btn: 'type-btn',
+    type_slider: 'type-slider',
+    // T: TODO Fix the values(you need to use plain without dot for get by className)
+    slider_label: '.type-slider-label',
+    type_dpad_area: 'dpad',
+    type_dpad_btn: 'dpad-btn',
+    type_analog_stick: "type-analog-stick",
+    type_device_rotation: "type-device-rotation",
+
+    input_send_subject: "input.unity",
+    input_receive_subject: "input.client.>",
+    connection_subject: "connection",
+
+    // T: TODO Check if is it possible to substitute that with something that is better suited to categories
+    slider_move_category: "slider_move",
+    button_press_category: "button_press",
+    button_released_category: "button_released",
+    analog_stick_move_category: "analog_stick_move",
+    raw_device_rotation_category: "raw_device_rotation",
+    device_rotation_category: "device_rotation",
+
+    controller_root_div_id: "controller-root"
+});
