@@ -19,6 +19,7 @@ export const CONST = Object.freeze({
     analog_stick_move_category: "analog_stick_move",
     raw_device_rotation_category: "raw_device_rotation",
     device_rotation_category: "device_rotation",
+    remote_vibrate_category: "remote_vibrate",
 
     controller_root_div_id: "controller-root"
 });

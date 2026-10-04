@@ -134,7 +134,7 @@ function process_msg(msg)
     }
 
     // T: Decode the payload from uint8 to json
-    const text_payload = string_codec.decode(msg.data);
+    const text_payload = CONN_DATA.string_codec.decode(msg.data);
     // T: Parse event from json
     const event = JSON.parse(text_payload);
 
@@ -153,6 +153,19 @@ function process_msg(msg)
 
         return;
     }
+    else if (category == CONST.remote_vibrate_category)
+    {
+        const success = navigator.vibrate(200);
+        if (success)
+        {
+            
+        }
+    }
+    else
+    {
+        // T: DEBUG
+        console.log(`Not handled: ${category}`);
+    }
     // T: Dispatch messages on the base of the category (END)
 }
 
@@ -164,6 +177,9 @@ function process_msg(msg)
 // T: On pointerdown
 function react_pointer_down(event)
 {
+    // T: Set to true that you are touching the screen
+    input_data.is_touching_screen = true;
+
     // T: DEBUG
     console.log(event);
 

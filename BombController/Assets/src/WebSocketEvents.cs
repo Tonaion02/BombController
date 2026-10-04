@@ -33,6 +33,12 @@ public class SliderMovedEvent : BaseEvent
     public int value;
 }
 
+[Serializable]
+public class AnalogStickMoveEvent : BaseEvent
+{
+    Vector2 vec;
+}
+
 // T: TODO Currently unused, we will se if they can be useful
 [Serializable]
 public class DeviceRotationEvent : BaseEvent
@@ -53,8 +59,9 @@ public class ToggleSwitchEvent : BaseEvent
 
 }
 
+// T: TODO Clear better what are these things... they are not events basically
 [Serializable]
-public class AnalogStickMoveEvent : BaseEvent
+public class RemoteVibrateEvent
 {
-    Vector2 vec;
+
 }

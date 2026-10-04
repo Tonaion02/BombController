@@ -277,7 +277,7 @@ public class WebSocketHandler : MonoBehaviour
 
     // T: This can be used to send a message to a certain subject with some payload
     // T: TODO Check what is the problem with the fact that I omitted 'await'
-    private void send_msg(string subject, string payload)
+    public void send_msg(string subject, string payload)
     {
         if (nats_connection == null)
         {

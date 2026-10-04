@@ -20,6 +20,8 @@ export let input_data =
 
     dpad_pointers: new Map(),
 
+    is_touching_screen: false,
+
     phone_orientation: null,
 
     // T: TODO Probably the difference between right and left landscape is useless
@@ -62,7 +64,7 @@ export function setup_input()
 // T: NOTE This function isn't able to really block the vibration 
 // of all the elements, a lot of this is decided by the system
 // and we can't change that settings.
-export function deactivate_button_vibration()
+export function deactivate_vibration()
 {
     window.addEventListener('contextmenu', (event) => {
         event.preventDefault();
