@@ -30,6 +30,9 @@ For now we are following a lazy-way to define the application.
     - [ ] Is it possible to establish a priority for messages?
     - [ ] Is it necessary to establish a limit of messages that are processed in each frame?
     - [x] Pass to UnityEvent, so that function that responds to events can be also established from Unity UI.
+    - [ ] Check for uniqueness of ids.
+    - [ ] Establish ids that has more sense.
+    - [ ] Generate a new event for each connection?
 
 - [ ] Understand how to create an ordering in how things happen(for example, if I need a OnEnable before another in Unity)
 - [ ] There are some errors with Permissions-Policy, probably introduced by nats.js.
@@ -49,6 +52,11 @@ For now we are following a lazy-way to define the application.
     - [ ] Implement UI radio buttons.
     - Implement multi-stage controllers:
         - [ ] Implement first versions of this mechanism
+    - Implement vibrations:
+        - [ ] Understand how we can make vibrate a device from browser
+        - [ ] Remove all unnecessary vibrations
+        - [ ] Implement a mechanism to generate vibration from local events
+        - [ ] Implement a mechanism to generate vibration from 
     - Detect for the orientation and movement of the device:
         - [x] Implement a basic client to track compass informations
         - [x] Investigate how angles are handled

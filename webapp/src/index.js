@@ -6,7 +6,7 @@ import { CONST } from "./const.js";
 import { 
     input_data, setup_input,
     debug_draw_vec2d_knob, move_knob, retrieve_coords_analog_stick,
-    buttons_pressed_dpad, clear_button_dpad_pressed
+    deactivate_vibration, buttons_pressed_dpad, clear_button_dpad_pressed
  } from "./input.js";
 import { CONN_DATA, request_client_id, send_msg } from "./msg.js";
 
@@ -482,6 +482,9 @@ function on_dom_content_loaded()
     success_connection_text = document.getElementsByClassName("success-text")[0];
     error_connection_text = document.getElementsByClassName("error-text")[0];
     lost_connection_text = document.getElementsByClassName("lost-conn-text")[0];
+
+    // T: Deactivate vibration for elements of dpad
+    deactivate_vibration();
 
     // T: Attach event listeners to track events generations (START)
     screen.orientation.addEventListener("change", on_rotation_change);
