@@ -65,6 +65,14 @@ public class CheckBoxEvent : BaseEvent
     public bool state;
 }
 
+// T: The id from BaseEvent is the id of the group of radio button, the id of the radio button
+// is stored like radio_button_id.
+[Serializable]
+public class RadioButtonEvent : BaseEvent
+{
+    public string radio_button_id;
+}
+
 
 
 

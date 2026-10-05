@@ -1,6 +1,8 @@
 export const CONST = Object.freeze({
     type_btn: 'type-btn',
     type_checkbox: 'type-checkbox',
+    type_radio_btn: 'type-radio-button',
+    type_radio_grp: 'type-radio-group',
     type_slider: 'type-slider',
     // T: TODO Fix the values(you need to use plain without dot for get by className)
     slider_label: '.type-slider-label',
@@ -17,6 +19,7 @@ export const CONST = Object.freeze({
     slider_move_category: "slider_move",
     button_press_category: "button_press",
     button_released_category: "button_released",
+    radio_button_change_state_category: "radio_button_change_state",
     checkbox_change_state_category: "checkbox_change_state",
     analog_stick_move_category: "analog_stick_move",
     raw_device_rotation_category: "raw_device_rotation",

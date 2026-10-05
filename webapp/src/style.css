@@ -350,6 +350,99 @@ label {
 
 
 
+/* T: This is the style that is used for radio buttons (START) */
+/* Layout container */
+.radio-group {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* Radio Option Wrapper */
+.radio-option {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  position: relative;
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 14px;
+  color: #333;
+
+  /* Disables blue tap overlay and text selection */
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* Hide native HTML radio input */
+.radio-option input[type="radio"] {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+  outline: none;
+}
+
+/* Outer custom circle */
+.radio-mark {
+  width: 20px;
+  height: 20px;
+  border: 2px solid #ccc;
+  border-radius: 50%;
+  box-sizing: border-box;
+  display: inline-block;
+  position: relative;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+  flex-shrink: 0;
+}
+
+/* Inner dot indicator */
+.radio-mark::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 10px;
+  height: 10px;
+  background-color: #2196f3;
+  border-radius: 50%;
+  transform: translate(-50%, -50%) scale(0);
+  transition: transform 0.2s ease-in-out;
+}
+
+/* Checked state */
+.radio-option input[type="radio"]:checked + .radio-mark {
+  border-color: #2196f3;
+}
+
+.radio-option input[type="radio"]:checked + .radio-mark::after {
+  transform: translate(-50%, -50%) scale(1);
+}
+
+/* Focus state for keyboard accessibility */
+.radio-option input[type="radio"]:focus-visible + .radio-mark {
+  outline: 2px solid #2196f3;
+  outline-offset: 2px;
+}
+
+/* Disabled state */
+.radio-option input[type="radio"]:disabled + .radio-mark {
+  border-color: #e0e0e0;
+  background-color: #f5f5f5;
+  cursor: not-allowed;
+}
+
+.radio-option input[type="radio"]:disabled ~ .radio-label {
+  color: #aaa;
+  cursor: not-allowed;
+}
+/* T: This is the style that is used for radio buttons (END) */
+
+
+
+
+
 /* T: This is the style for  overlay and status messages (START) */
 .overlay {
     position: fixed;

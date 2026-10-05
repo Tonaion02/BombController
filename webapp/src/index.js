@@ -160,8 +160,14 @@ function process_msg(msg)
         const checkbox = document.getElementById(event.id);
         checkbox.checked = value;
 
-        // T: DEBUG
-        console.log(`Checkbox val: ${value}`);
+        return;
+    }
+    else if (category == CONST.radio_button_change_state_category)
+    {
+        const radio_button_id = event.radio_button_id;
+
+        const radio_button = document.getElementById(radio_button_id);
+        radio_button.checked = true;
 
         return;
     }
@@ -308,6 +314,7 @@ function react_pointer_move(event)
     if (dpad && dpad.hasPointerCapture(event.pointerId))
     {
         buttons_pressed_dpad(dpad, event);
+
         return;
     }
 
@@ -384,6 +391,8 @@ function react_input(event)
         console.log(`Slider [${slider_id}] changed to: ${slider_val} forward: ${forward}`);
 
         send_msg(CONST.slider_move_category, { client_id: CONN_DATA.client_id, id: slider_id, forward: forward, value: slider_val});
+
+        return;
     }
 }
 
@@ -401,9 +410,26 @@ function react_change(event)
         const forward = JSON.parse(checkbox.dataset.forward);
 
         // T: DEBUG
-        console.log(`checkbox... ${checkbox_val}`);
+        console.log(`checkbox: ${checkbox_val}`);
 
         send_msg(CONST.checkbox_change_state_category, { client_id: CONN_DATA.client_id, id: checkbox_id, forward: forward, state: checkbox_val});
+
+        return;
+    }
+
+    const radio_button = event.target.closest("." + CONST.type_radio_btn);
+    if (radio_button)
+    {
+        const radio_button_id = radio_button.id;
+        const radio_group = event.target.closest("." + CONST.type_radio_grp);
+        const forward = JSON.parse(radio_group.dataset.forward);
+
+        // T: DEBUG
+        console.log(`radio button: ${radio_button_id}, ${forward}`);
+
+        send_msg(CONST.radio_button_change_state_category, { client_id: CONN_DATA.client_id, id: radio_group.id, forward: forward, radio_button_id: radio_button_id});
+
+        return;
     }
 }
 
