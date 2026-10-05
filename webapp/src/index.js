@@ -155,11 +155,7 @@ function process_msg(msg)
     }
     else if (category == CONST.remote_vibrate_category)
     {
-        const success = navigator.vibrate(200);
-        if (success)
-        {
-            
-        }
+        navigator.vibrate(event.vibrations);
     }
     else
     {

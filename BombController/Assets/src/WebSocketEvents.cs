@@ -1,9 +1,15 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 
 
 
+
+// T: WebSocketEvents
+// T: These objects represent messages that is sent from webapp client to Unity through WebSocket.
+// You can set a callback for each one of this events referring to the object WebSocketHandler and 
+// that can be set directly from Unity editor.
 
 // T: TODO Create a namespace when you discover how to they really work...
 [Serializable]
@@ -63,5 +69,5 @@ public class ToggleSwitchEvent : BaseEvent
 [Serializable]
 public class RemoteVibrateEvent
 {
-
+    public List<int> vibrations;
 }

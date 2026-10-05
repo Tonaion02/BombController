@@ -1,5 +1,7 @@
 using System;
 using UnityEngine;
+using System.Collections.Generic;
+using TMPro;
 
 
 
@@ -9,7 +11,6 @@ public class TestHandleEvent : MonoBehaviour
 {
     [SerializeField] private SoundManager sound_manager;
     [SerializeField] private float increment = 0.1f;
-    // private int current_direction = -1;
 
     private bool forward_dir = false;
     private bool back_dir = false;
@@ -135,6 +136,16 @@ public class TestHandleEvent : MonoBehaviour
     {
         // T: DEBUG
         RemoteVibrateEvent e = new RemoteVibrateEvent {};
+        e.vibrations = new List<int>();
+
+        // int[] vibrations = { 200, 30, 200, 30, 200 };
+        int[] vibrations = { 100, 10, 100, 10, 100 };
+
+        foreach (int vibration in vibrations)
+        {
+            e.vibrations.Add(vibration);
+        }
+
         WebSocketHandler.instance.send_msg("remote_vibrate", JsonUtility.ToJson(e));
     }
 }

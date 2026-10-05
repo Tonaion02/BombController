@@ -53,10 +53,11 @@ For now we are following a lazy-way to define the application.
     - Implement multi-stage controllers:
         - [ ] Implement first versions of this mechanism
     - Implement vibrations:
-        - [ ] Understand how we can make vibrate a device from browser
-        - [ ] Remove all unnecessary vibrations
+        - [x] Understand how we can make vibrate a device from browser
+        - [x] Remove all unnecessary vibrations
         - [ ] Implement a mechanism to generate vibration from local events
-        - [ ] Implement a mechanism to generate vibration from 
+        - [x] Implement a mechanism to generate vibration from Unity
+        - [ ] Investigate what custom api can do better than normal navigator API
     - Detect for the orientation and movement of the device:
         - [x] Implement a basic client to track compass informations
         - [x] Investigate how angles are handled
