@@ -52,6 +52,11 @@ public class TestHandleEvent : MonoBehaviour
         }
     }
 
+    public void on_checkobx_change(CheckBoxEvent checkbox_event)
+    {
+
+    }
+
     public void dir_cube(ButtonPressedEvent button_pressed_event)
     {
         if(button_pressed_event.id == "dpad_up")

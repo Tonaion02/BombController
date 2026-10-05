@@ -28,6 +28,7 @@ public class WebSocketHandler : MonoBehaviour
     [Header("Inspector Events")]    
     public UnityEvent<ButtonPressedEvent>       on_button_pressed;
     public UnityEvent<ButtonReleasedEvent>      on_button_released;
+    public UnityEvent<CheckBoxEvent>        on_checkbox_change_state;
     public UnityEvent<SliderMovedEvent>         on_slider_moved;
     public UnityEvent<AnalogStickMoveEvent>     on_analog_stick_moved;
     public UnityEvent<DeviceRotationEvent>      on_device_rotation;
@@ -220,6 +221,22 @@ public class WebSocketHandler : MonoBehaviour
 
                     // T: DEBUG
                     Debug.Log($"[NATS Receiver] Button released {button_released_event.id}");
+                break;
+
+                case "checkbox_change_state":
+                    // T: DEBUG
+                    Debug.Log("[NATS Receiver] Checkbox change state");
+
+                    CheckBoxEvent check_box_event = JsonUtility.FromJson<CheckBoxEvent>(msg.Data);
+                    on_checkbox_change_state?.Invoke(check_box_event);
+
+                    // T: TODO It's probably better to apply this logic to all the events...
+                    if (check_box_event.forward == true)
+                    {
+                        check_box_event.forward = false;
+                        // T: TODO set the forward field to false, and send that message, not this...
+                        send_msg(category, msg.Data);
+                    }
                 break;
 
                 case "slider_move":

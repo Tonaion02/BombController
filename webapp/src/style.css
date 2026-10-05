@@ -183,7 +183,7 @@ label {
   background: #3a3a42;
   color: #f0f0f0;
   border: none;
-  font-size: 18px;
+  font-size: 20px;
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -261,6 +261,90 @@ label {
   background-color: green;
 }
 /* T: This is the style that is used for the analog stick (END)*/
+
+
+
+
+
+/* T: This is the style that is used for toggle switch (START) */
+/* Update container to lay out text and switch inline */
+.checkbox-switch {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px; /* Space between text and slider */
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* Style for the text label */
+.checkbox-label {
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 18px;
+  color: #ffffff;
+}
+
+/* Track container needs fixed dimensions */
+.checkbox-slider-wrapper {
+  position: relative;
+  display: inline-block;
+  width: 50px;
+  height: 26px;
+}
+
+/* Hide default HTML checkbox and remove standard outline */
+.checkbox-switch input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+  outline: none;
+}
+
+/* Track background */
+.checkbox-slider {
+  position: absolute;
+  cursor: pointer;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: #ccc;
+  transition: background-color 0.2s ease-in-out;
+  border-radius: 26px;
+}
+
+/* Sliding knob */
+.checkbox-slider::before {
+  position: absolute;
+  content: "";
+  height: 20px;
+  width: 20px;
+  left: 3px;
+  bottom: 3px;
+  background-color: #ffffff;
+  transition: transform 0.2s ease-in-out;
+  border-radius: 50%;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+/* Checked state (ON) */
+.checkbox-switch input:checked + .checkbox-slider {
+  background-color: #2196f3;
+}
+
+/* Move knob when checked */
+.checkbox-switch input:checked + .checkbox-slider::before {
+  transform: translateX(24px);
+}
+
+/* Keyboard navigation accessibility focus */
+.checkbox-switch input:focus-visible + .checkbox-slider {
+  outline: 2px solid #2196f3;
+  outline-offset: 2px;
+}
+/* T: This is the style that is used for toggle switch (END) */
 
 
 

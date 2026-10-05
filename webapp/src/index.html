@@ -6,9 +6,8 @@
 
         <title>BombController</title>
 
-        <!-- <script src="https://cdn.jsdelivr.net/npm/eruda"></script> -->
         <script src="eruda.js"></script>
-        <script>eruda.init();</script>
+        <!-- <script>eruda.init();</script> -->
 
         <link rel="stylesheet" href="style.css">
         <link rel="stylesheet" href="debug_style.css">
@@ -60,6 +59,14 @@
                         <input type="range" id="slider1" class="type-slider" min="0" max="360" value="0" data-forward="true">
                     </div>
                 </div>
+
+                <label class="checkbox-switch">
+                    <span class="checkbox-label">Checkbox1</span>
+                    <span class="checkbox-slider-wrapper">
+                        <input class="type-checkbox" type="checkbox" id="checkbox1" checked data-forward="true">
+                        <span class="checkbox-slider"></span>
+                    </span>
+                </label>
 
                 <!-- <div class="control-container">
                     <label for="slider">Slider2: <span id="slider2_sliderDisplay" class="type-slider-label">0</span></label>

@@ -153,9 +153,23 @@ function process_msg(msg)
 
         return;
     }
+    else if (category == CONST.checkbox_change_state_category)
+    {
+        const value = event.state;
+
+        const checkbox = document.getElementById(event.id);
+        checkbox.checked = value;
+
+        // T: DEBUG
+        console.log(`Checkbox val: ${value}`);
+
+        return;
+    }
     else if (category == CONST.remote_vibrate_category)
     {
         navigator.vibrate(event.vibrations);
+
+        return;
     }
     else
     {
@@ -373,6 +387,26 @@ function react_input(event)
     }
 }
 
+// T: On change state of web elements
+function react_change(event)
+{
+    // T: DEBUG
+    console.log(event);
+
+    const checkbox = event.target.closest("." + CONST.type_checkbox);
+    if (checkbox)
+    {
+        const checkbox_id = checkbox.id;
+        const checkbox_val = checkbox.checked;
+        const forward = JSON.parse(checkbox.dataset.forward);
+
+        // T: DEBUG
+        console.log(`checkbox... ${checkbox_val}`);
+
+        send_msg(CONST.checkbox_change_state_category, { client_id: CONN_DATA.client_id, id: checkbox_id, forward: forward, state: checkbox_val});
+    }
+}
+
 // T: On device rotation
 // T: TODO I think that we need a system to regulates the number of messages that are sent to Unity
 // in an agnostic way in respect to the performance of the device.
@@ -490,6 +524,9 @@ function on_dom_content_loaded()
     // T: DEBUG
     // activate_debug_overlay();
 
+    // T: DEBUG
+    eruda.init();
+
     overlay = document.getElementsByClassName("overlay")[0];
     success_connection_text = document.getElementsByClassName("success-text")[0];
     error_connection_text = document.getElementsByClassName("error-text")[0];
@@ -506,6 +543,7 @@ function on_dom_content_loaded()
     document.addEventListener('pointerup', react_pointer_up);
     document.addEventListener('pointermove', react_pointer_move);
     document.addEventListener('input', react_input);
+    document.addEventListener('change', react_change);
 
     const is_there_device_rotation = document.getElementsByClassName(CONST.type_device_rotation);
     if(is_there_device_rotation.length > 0)
