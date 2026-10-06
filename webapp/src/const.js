@@ -10,6 +10,7 @@ export const CONST = Object.freeze({
     type_dpad_btn: 'dpad-btn',
     type_analog_stick: "type-analog-stick",
     type_device_rotation: "type-device-rotation",
+    type_device_acceleration: "type-device-acceleration",
 
     input_send_subject: "input.unity",
     input_receive_subject: "input.client.>",
@@ -24,6 +25,7 @@ export const CONST = Object.freeze({
     analog_stick_move_category: "analog_stick_move",
     raw_device_rotation_category: "raw_device_rotation",
     device_rotation_category: "device_rotation",
+    device_acceleration_category: "device_acceleration",
     remote_vibrate_category: "remote_vibrate",
 
     controller_root_div_id: "controller-root"

@@ -484,10 +484,28 @@ function react_deviceorientation(event)
     }
 }
 
-// T: TODO Implement it to detect motion
-function react_devicemotion()
+// T: On react devicemotion
+// T: TODO It's necessary to decide at what digit to trunkate the acceleration.
+function react_devicemotion(event)
 {
+    // T: DEBUG
+    // console.log("React devicemotion");
 
+    const acc = event.acceleration;
+
+    const total_acc = Math.hypot(acc.x, acc.y, acc.z);
+
+    // T: This constant represent the treshold for the
+    // total acceleration of the phone.
+    const treshold_acc = 0.4;
+
+    if (total_acc >= treshold_acc)
+    {
+        send_msg(CONST.device_acceleration_category, { client_id: CONN_DATA.client_id, acceleration: new Vector3(acc.x, acc.y, acc.z) });
+    }
+
+    // T: DEBUG
+    console.log(`Total acc: ${total_acc}`);
 }
 
 function apply_counter_rotation()
@@ -580,6 +598,12 @@ function on_dom_content_loaded()
     if(is_there_device_rotation.length > 0)
     {
         window.addEventListener('deviceorientation', react_deviceorientation);
+    }
+
+    const is_there_device_acceleration = document.getElementsByClassName(CONST.type_device_acceleration);
+    if (is_there_device_acceleration.length > 0)
+    {
+        window.addEventListener('devicemotion', react_devicemotion);
     }
     // T: Attach event listeners to track events generations (END)
 

@@ -45,20 +45,6 @@ public class AnalogStickMoveEvent : BaseEvent
     Vector2 vec;
 }
 
-// T: TODO Currently unused, we will se if they can be useful
-[Serializable]
-public class DeviceRotationEvent : BaseEvent
-{
-    public Quaternion rotation;
-}
-
-public class RawDeviceRotationEvent : BaseEvent
-{
-    public int alpha;
-    public int beta;
-    public int gamma;
-}
-
 [Serializable]
 public class CheckBoxEvent : BaseEvent
 {
@@ -73,11 +59,34 @@ public class RadioButtonEvent : BaseEvent
     public string radio_button_id;
 }
 
-[Serializable]
 // T: TODO A lot of unused parameters in BaseEvent, we need to define better this elements
+[Serializable]
 public class NewConnectionEvent : BaseEvent
 {
 
+}
+
+// T: The angles that are contained in this event are the angles that are retrieved.
+// directly from deviceorientation event in javascript: https://developer.mozilla.org/en-US/docs/Web/API/Window/deviceorientation_event.
+// T: These angles represent the current orientation of the device in the space, not how much rotate on each axis.
+// T: These angles are in euler system, they suffer of all the problems known problems of angles on Mobile Device/Browsers.
+// In the unitypackage is contained the necessary code to solve these kind of problems.
+// T: TODO Rename this event like DeviceOrientationEvent, I think that is more appropriate.
+[Serializable]
+public class RawDeviceRotationEvent : BaseEvent
+{
+    public int alpha;
+    public int beta;
+    public int gamma;
+}
+
+// T: The Vector3 acceleration contained in this event represent the acceleration of movement in 3D space.
+// T: The acceleration is directly taken from the event in javascript: https://developer.mozilla.org/en-US/docs/Web/API/DeviceMotionEvent,
+// we decided to take the acceleration without gravity, because it's the more useful to track.
+[Serializable]
+public class DeviceAccelerationEvent : BaseEvent
+{
+    public Vector3 acceleration;
 }
 
 

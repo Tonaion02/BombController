@@ -17,8 +17,13 @@ public class TestHandleEvent : MonoBehaviour
     private bool right_dir = false;
     private bool left_dir = false;
 
+    private Vector3 phone_pos;
+    // T: DEBUG
+    [SerializeField] private TextMeshProUGUI display_acc;
+
     public void OnEnable()
     {
+        phone_pos = new Vector3() { x = 0.0f, y = 0.0f, z = 0.0f };
     }
 
     public void OnDisable()
@@ -55,6 +60,19 @@ public class TestHandleEvent : MonoBehaviour
     public void on_checkobx_change(CheckBoxEvent checkbox_event)
     {
 
+    }
+
+    public void reset_phone_pos()
+    {
+        phone_pos = new Vector3() { x = 0.0f, y = 0.0f, z = 0.0f };
+    }
+
+    public void on_device_acceleration(DeviceAccelerationEvent device_acceleration_event)
+    {
+        phone_pos += device_acceleration_event.acceleration;
+
+        // T: DEBUG
+        display_acc.text = $"acc x: {(int)phone_pos.x} y: {(int)phone_pos.y} z: {(int)phone_pos.z}";
     }
 
     public void dir_cube(ButtonPressedEvent button_pressed_event)

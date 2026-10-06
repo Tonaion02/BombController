@@ -36,8 +36,8 @@ public class WebSocketHandler : MonoBehaviour
     public UnityEvent<RadioButtonEvent>         on_radio_button_change_state;
     public UnityEvent<SliderMovedEvent>         on_slider_moved;
     public UnityEvent<AnalogStickMoveEvent>     on_analog_stick_moved;
-    public UnityEvent<DeviceRotationEvent>      on_device_rotation;
     public UnityEvent<RawDeviceRotationEvent>   on_raw_device_rotation;
+    public UnityEvent<DeviceAccelerationEvent>        on_device_acceleration;
     [Header("Connection Events")]
     public UnityEvent<NewConnectionEvent>       on_new_connection;
 
@@ -47,7 +47,7 @@ public class WebSocketHandler : MonoBehaviour
     // T: OPT It is possible to optimize this queue, here we can use a queue for a SPSC(Single-Producer-Single-Consumer)
     private readonly ConcurrentQueue<NatsMsg<string>> messages_queue = new ConcurrentQueue<NatsMsg<string>>();
     
-    // T: This queue has the same purpose of the queue that is above, but it's used specifically for 
+    // T: This queue has the same purpose of the queue that is above, but it's used specifically for new connections.
     private readonly ConcurrentQueue<string> new_connections_queue = new ConcurrentQueue<string>();
     private HashSet<string> active_clients_id = new HashSet<string>();
 
@@ -126,17 +126,18 @@ public class WebSocketHandler : MonoBehaviour
     }
 
     // T: TODO We will adapt this to handle also disconnection messages
+    // T: TODO Write a fall-back logic so that is possible to continue listening even after an exception
     private async Task dispatch_connection_requests()
     {
-        while (true)
+        try
         {
-            try
+            await foreach (var msg in nats_connection.SubscribeAsync<string>(connection_request_subject))
             {
-                await foreach (var msg in nats_connection.SubscribeAsync<string>(connection_request_subject))
-                {
-                    // T: DEBUG
-                    Debug.Log("New connection request!");
+                // T: DEBUG
+                Debug.Log("New connection request!");
 
+                if (! string.IsNullOrEmpty(msg.ReplyTo))
+                {
                     while (true)
                     {
                         // string new_client_id = Guid.NewGuid().ToString();
@@ -146,7 +147,7 @@ public class WebSocketHandler : MonoBehaviour
                         // T: DEBUG
                         Debug.Log($"new_client_id: {new_client_id}");
 
-                        if (! string.IsNullOrEmpty(msg.ReplyTo) && ! active_clients_id.Contains(new_client_id))
+                        if (! active_clients_id.Contains(new_client_id))
                         {
                             await msg.ReplyAsync(new_client_id);
                             // T: TODO Check if is is possible to check if the client answered to that
@@ -159,15 +160,15 @@ public class WebSocketHandler : MonoBehaviour
                     }
                 }
             }
-            catch (Exception ex)
-            {
-                // T: ERROR
-                Debug.LogWarning($"[NATS Receiver] Subscription ended or connection lost: {ex.Message}");
-            }
         }
+        catch (Exception ex)
+        {
+            // T: ERROR
+            Debug.LogWarning($"[NATS Receiver] Subscription ended or connection lost: {ex.Message}");
+        }   
     }
 
-    // T: Make possible that even after exception it continue to work
+    // T: TODO Make possible that even after exception it continue to work
     private async Task dispatch_msgs()
     {
         try
@@ -248,8 +249,6 @@ public class WebSocketHandler : MonoBehaviour
             first_dot_index = discard_first_subject.IndexOf('.') + 1;
             string category = discard_first_subject.Substring(first_dot_index);
 
-            // BaseEvent base_event = JsonUtility.FromJson<BaseEvent>(msg.Data);
-
             switch (category)
             {
                 case "button_press":
@@ -327,20 +326,20 @@ public class WebSocketHandler : MonoBehaviour
                     on_analog_stick_moved?.Invoke(analog_stick_event);
                 break;
 
-                case "device_rotation":
-                    // T: DEBUG
-                    // Debug.Log($"[NATS Receiver] Device rotation");
-
-                    DeviceRotationEvent device_rotation_event = JsonUtility.FromJson<DeviceRotationEvent>(msg.Data);
-                    on_device_rotation?.Invoke(device_rotation_event);
-                break;
-
                 case "raw_device_rotation":
                     // T: DEBUG
                     Debug.Log($"[NATS Receiver] Raw Device Rotation");
 
                     RawDeviceRotationEvent raw_device_rotation_event = JsonUtility.FromJson<RawDeviceRotationEvent>(msg.Data);
                     on_raw_device_rotation?.Invoke(raw_device_rotation_event);
+                break;
+
+                case "device_acceleration":
+                    // T: DEBUG
+                    Debug.Log("[NATS Receiver] Device Acceleration");
+
+                    DeviceAccelerationEvent device_acceleration_event = JsonUtility.FromJson<DeviceAccelerationEvent>(msg.Data);
+                    on_device_acceleration?.Invoke(device_acceleration_event);
                 break;
 
                 default:

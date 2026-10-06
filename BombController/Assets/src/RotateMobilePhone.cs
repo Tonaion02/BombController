@@ -60,12 +60,6 @@ public class RotateMobilePhone : MonoBehaviour
 
     }
 
-    public void change_orientation_cube(DeviceRotationEvent device_rotation_event)
-    {
-        // T: DEBUG
-        Debug.Log($"CHANGE ORIENTATION {device_rotation_event.rotation.x}, {device_rotation_event.rotation.y}, {device_rotation_event.rotation.z}, {device_rotation_event.rotation.w}");
-    }
-
     public void change_orientation_cube_2(RawDeviceRotationEvent raw_device_rotation_event)
     {
         float degToRad = Mathf.Deg2Rad;
