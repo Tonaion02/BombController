@@ -7,7 +7,6 @@
         <title>BombController</title>
 
         <script src="eruda.js"></script>
-        <!-- <script>eruda.init();</script> -->
 
         <link rel="stylesheet" href="style.css">
         <link rel="stylesheet" href="debug_style.css">
@@ -42,16 +41,19 @@
 
         <!-- T: Virtual orientation lock container -->
         <div id="controller-root">
-            <!-- <div class="type-device-rotation hidden"></div> -->
-            <div class="type-device-acceleration hidden"></div>
+            <div class="type-device-rotation hidden"></div>
+            <!-- <div class="type-device-acceleration hidden"></div> -->
 
             <div class="scrollable-container">
                 <div class="control-container">
                     <button id="actionBtn1" class="type-btn style-btn">Action</button>
                 </div>
 
-                <div class="control-container">
+                <!-- <div class="control-container">
                     <button id="actionBtn2" class="type-btn style-btn">Action 2</button>
+                </div> -->
+                <div class="control-container">
+                    <button id="reset_rotation" class="type-btn style-btn">Recenter</button>
                 </div>
 
                 <div class="control-container">

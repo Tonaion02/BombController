@@ -23,7 +23,7 @@ class RotatingCube : MonoBehaviour
         axe = "";
     }
 
-    private void reset_rotation()
+    public void reset_rotation()
     {
         baseline_rotation = last_reg_quaternion;
     }
@@ -74,7 +74,7 @@ class RotatingCube : MonoBehaviour
         float angle_y = BombMath.get_angle_y(delta_rotation);
         float angle_z = BombMath.get_angle_z(delta_rotation);
 
-        display_angles.text = $"x: {(int)angle_x} \ny: {(int)angle_y} \nz: {(int)angle_z}";
+        // display_angles.text = $"x: {(int)angle_x} \ny: {(int)angle_y} \nz: {(int)angle_z}";
     }
 
     // T: Perfect example of how it's possible to exctract the angle of a single

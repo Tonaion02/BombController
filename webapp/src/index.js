@@ -495,8 +495,8 @@ function react_devicemotion(event)
 
     const total_acc = Math.hypot(acc.x, acc.y, acc.z);
 
-    // T: This constant represent the treshold for the
-    // total acceleration of the phone.
+    // T: This constant represent the treshold for the total acceleration of the phone.
+    // T: TODO Probably it's better to make possible to program the value of this constant.
     const treshold_acc = 0.4;
 
     if (total_acc >= treshold_acc)

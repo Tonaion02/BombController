@@ -74,6 +74,9 @@
         - [x] Implemented a method to rotate a single angle at time.
         - [ ] Decide where the logic of extraction of angles needs to be placed, on the client or on the server.
         - [ ] Start implementing the system for device motion.
+        - [ ] Try to implement a virtual pointer.(With or without device motion)
+        - [ ] Fix virtual pointer acceleration that is more tailored to this screen.
+        - [ ] Try to find a way to adapt the acceleration of the pointer directly to the size of the screen.
     - Implement sounds:
         - [ ] Implement reproduction of specific sound-track from the controller
         - [ ] Implement streaming of sounds from Unity to the web controller
