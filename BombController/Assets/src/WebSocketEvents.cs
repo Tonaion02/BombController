@@ -73,6 +73,13 @@ public class RadioButtonEvent : BaseEvent
     public string radio_button_id;
 }
 
+[Serializable]
+// T: TODO A lot of unused parameters in BaseEvent, we need to define better this elements
+public class NewConnectionEvent : BaseEvent
+{
+
+}
+
 
 
 

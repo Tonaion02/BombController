@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Concurrent;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using UnityEngine;
 using UnityEngine.Events;
@@ -22,6 +23,9 @@ public class WebSocketHandler : MonoBehaviour
     // T: This is used to receive the requests for connection of a new device
     [SerializeField] private string connection_request_subject = "connection";
 
+    // T: This constant specify the length of each ids
+    private const int clients_id_length = 8;
+
     private NatsConnection nats_connection;
     private bool is_connecting = false;
 
@@ -34,10 +38,22 @@ public class WebSocketHandler : MonoBehaviour
     public UnityEvent<AnalogStickMoveEvent>     on_analog_stick_moved;
     public UnityEvent<DeviceRotationEvent>      on_device_rotation;
     public UnityEvent<RawDeviceRotationEvent>   on_raw_device_rotation;
+    [Header("Connection Events")]
+    public UnityEvent<NewConnectionEvent>       on_new_connection;
 
-    // T: This is the queue that is used to store the messages that are received
+    // T: This is the queue that is used to store the messages that are received from WebSocket Server(currently NATS).
+    // T: The queue is fundemental because messages are received on different threads that come from a pool, whenever they
+    // arrive, the queue synchronize messages with the current frame.
     // T: OPT It is possible to optimize this queue, here we can use a queue for a SPSC(Single-Producer-Single-Consumer)
     private readonly ConcurrentQueue<NatsMsg<string>> messages_queue = new ConcurrentQueue<NatsMsg<string>>();
+    
+    // T: This queue has the same purpose of the queue that is above, but it's used specifically for 
+    private readonly ConcurrentQueue<string> new_connections_queue = new ConcurrentQueue<string>();
+    private HashSet<string> active_clients_id = new HashSet<string>();
+
+
+
+
 
     private void Awake()
     {
@@ -109,36 +125,54 @@ public class WebSocketHandler : MonoBehaviour
         }
     }
 
+    // T: TODO We will adapt this to handle also disconnection messages
     private async Task dispatch_connection_requests()
     {
-        try
+        while (true)
         {
-            await foreach (var msg in nats_connection.SubscribeAsync<string>(connection_request_subject))
+            try
             {
-                // T: DEBUG
-                Debug.Log("New connection request!");
-
-                // T: TODO Check if the new generated client is different from the ones that I've already generated
-                string new_client_id = Guid.NewGuid().ToString();
-
-                if (!string.IsNullOrEmpty(msg.ReplyTo))
+                await foreach (var msg in nats_connection.SubscribeAsync<string>(connection_request_subject))
                 {
-                    await msg.ReplyAsync(new_client_id);
+                    // T: DEBUG
+                    Debug.Log("New connection request!");
+
+                    while (true)
+                    {
+                        // string new_client_id = Guid.NewGuid().ToString();
+                        // T: OPT Substitute Guid with a custom IDs generator
+                        string new_client_id = Guid.NewGuid().ToString().Substring(0, clients_id_length);
+
+                        // T: DEBUG
+                        Debug.Log($"new_client_id: {new_client_id}");
+
+                        if (! string.IsNullOrEmpty(msg.ReplyTo) && ! active_clients_id.Contains(new_client_id))
+                        {
+                            await msg.ReplyAsync(new_client_id);
+                            // T: TODO Check if is is possible to check if the client answered to that
+                            new_connections_queue.Enqueue(new_client_id);
+
+                            active_clients_id.Add(new_client_id);
+
+                            break;
+                        }
+                    }
                 }
             }
-        }
-        catch (Exception ex)
-        {
-            // T: ERROR
-            Debug.LogWarning($"[NATS Receiver] Subscription ended or connection lost: {ex.Message}");
+            catch (Exception ex)
+            {
+                // T: ERROR
+                Debug.LogWarning($"[NATS Receiver] Subscription ended or connection lost: {ex.Message}");
+            }
         }
     }
 
+    // T: Make possible that even after exception it continue to work
     private async Task dispatch_msgs()
     {
         try
         {
-            // Safely handle message listening with exception handling
+            // T: Safely handle message listening with exception handling
             await foreach (var msg in nats_connection.SubscribeAsync<string>(listen_subject))
             {
                 // T: DEBUG
@@ -184,23 +218,36 @@ public class WebSocketHandler : MonoBehaviour
 
     private void Update()
     {
+        // T: TODO Probably we will use this queue also for disconnection notifications
+        while (new_connections_queue.TryDequeue(out string new_connection))
+        {
+            handle_new_connection(new_connection);
+        }
+
         while (messages_queue.TryDequeue(out NatsMsg<string> msg))
         {
             process_msg(msg);
         }
     }
 
+    private void handle_new_connection(string msg)
+    {
+        NewConnectionEvent new_connection_event = new NewConnectionEvent() { id = msg };
+        on_new_connection?.Invoke(new_connection_event);
+    }
+
     // T: Processing messages and generate events for Unity
+    // T: OPT Probably it's better to handle like a different hub each category. This will give us some performance boost.
     private void process_msg(NatsMsg<string> msg)
     {
         try
         {
+            // T: OPT Probably this is inefficient, I can evitate to do that using directly the subjects to dispatch
             int first_dot_index = msg.Subject.IndexOf('.') + 1;
             string discard_first_subject = msg.Subject.Substring(first_dot_index);
             first_dot_index = discard_first_subject.IndexOf('.') + 1;
             string category = discard_first_subject.Substring(first_dot_index);
 
-            // T: OPT Probably this is inefficient, I can evitate to do that using directly the subjects to dispatch
             // BaseEvent base_event = JsonUtility.FromJson<BaseEvent>(msg.Data);
 
             switch (category)

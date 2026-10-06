@@ -1,21 +1,25 @@
 # NOTES
 
-For now we are following a lazy-way to define the application.
-
 ## TO-DO
 
-- [x] Find a basic library for math(at least vectors...)
+- [x] Find a basic library for math js(at least vectors...)
 
 - [ ] Find an easy way to establish what are the available controllers for each game.
-
 - [x] Start implementing QRCode generation for connection
-- [ ] Support the possibility to generate multiple QRCode for different types of controllers.
+- [ ] Support the possibility to generate multiple QRCode for different types of controllers
+- [ ] Support in general the possibility to generate different QRCodes for each Scene
 
 - [ ] Understand how to handle multiple players.
 - [ ] Understand how to handle sending of messages from Unity(Async, Await, maronn e patr extern).
 
 - [ ] Try to export like unitypackage
 - [ ] Understand how placement of objects work in unitypackage, because I don't want that you need to place too many objects after the installation of unitypackage.
+
+- [ ] Unity:
+    - [ ] Support an event that is generated when a new connection si created.
+    - [ ] Support an event that is generated when a connection is closed
+    - [ ] Check for uniqueness of ids.
+    - [ ] Establish ids that has more sense.
 
 - [ ] WebSocket Server(NATS):
     - [x] Solve the problem of re-establish WebSocket Server when the scripts are re-compiled.
@@ -30,9 +34,10 @@ For now we are following a lazy-way to define the application.
     - [ ] Is it possible to establish a priority for messages?
     - [ ] Is it necessary to establish a limit of messages that are processed in each frame?
     - [x] Pass to UnityEvent, so that function that responds to events can be also established from Unity UI.
-    - [ ] Check for uniqueness of ids.
-    - [ ] Establish ids that has more sense.
-    - [ ] Generate a new event for each connection?
+
+- [ ] WebServer:
+    - [ ] Pass to a real WebServer
+    - [ ] Try to understand if a WebServer is ok to serve Media-Contents.
 
 - [ ] Understand how to create an ordering in how things happen(for example, if I need a OnEnable before another in Unity)
 - [ ] There are some errors with Permissions-Policy, probably introduced by nats.js.
@@ -49,7 +54,8 @@ For now we are following a lazy-way to define the application.
     - [x] Implement the slider
     - [x] Sync the slider about all the connected devices
     - [ ] Setup a VirtualMachine for IoS to make some testing on that browser.
-    - [ ] Implement UI radio buttons.
+    - [x] Implement UI radio buttons.
+    - [x] Implement UI checkbox/toggleswitch.
     - Implement multi-stage controllers:
         - [ ] Implement first versions of this mechanism
     - Implement vibrations:
@@ -68,6 +74,9 @@ For now we are following a lazy-way to define the application.
         - [x] Implemented a method to rotate a single angle at time.
         - [ ] Decide where the logic of extraction of angles needs to be placed, on the client or on the server.
         - [ ] Start implementing the system for device motion.
+    - Implement sounds:
+        - [ ] Implement reproduction of specific sound-track from the controller
+        - [ ] Implement streaming of sounds from Unity to the web controller
     - Client Connection:
         - [x] Establish an id for each connection, or at least for each device that is connected
         - [x] Clients needs to connect to all the right topics(for example all the topics of the object that need to keep track of the state)

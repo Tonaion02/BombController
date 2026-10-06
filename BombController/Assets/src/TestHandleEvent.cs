@@ -153,4 +153,10 @@ public class TestHandleEvent : MonoBehaviour
 
         WebSocketHandler.instance.send_msg("remote_vibrate", JsonUtility.ToJson(e));
     }
+
+    public void handle_new_connection(NewConnectionEvent new_connection_event)
+    {
+        // T: DEBUG
+        Debug.Log("New connection detected from TestHandle");
+    }
 }

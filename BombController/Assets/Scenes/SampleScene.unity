@@ -1347,6 +1347,12 @@ MonoBehaviour:
           m_StringArgument: 
           m_BoolArgument: 0
         m_CallState: 2
+  on_checkbox_change_state:
+    m_PersistentCalls:
+      m_Calls: []
+  on_radio_button_change_state:
+    m_PersistentCalls:
+      m_Calls: []
   on_slider_moved:
     m_PersistentCalls:
       m_Calls:
@@ -1398,6 +1404,21 @@ MonoBehaviour:
       - m_Target: {fileID: 1515845519}
         m_TargetAssemblyTypeName: RotatingCube, Assembly-CSharp
         m_MethodName: update_display_angles
+        m_Mode: 0
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
+  on_new_connection:
+    m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 1594501453}
+        m_TargetAssemblyTypeName: TestHandleEvent, Assembly-CSharp
+        m_MethodName: handle_new_connection
         m_Mode: 0
         m_Arguments:
           m_ObjectArgument: {fileID: 0}

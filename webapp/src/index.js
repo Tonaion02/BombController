@@ -116,6 +116,10 @@ async function monitor_connection_status()
     }
 }
 
+
+
+
+
 function process_msg(msg)
 {
     // T: Retrieve category of from the subject
@@ -217,6 +221,7 @@ function react_pointer_down(event)
     {
         dpad.setPointerCapture(event.pointerId);
         buttons_pressed_dpad(dpad, event);
+
         return;
     }
 
@@ -304,7 +309,7 @@ function react_pointer_up(event)
 }
 
 // T: On pointermove
-// T: OPT Is it possible to optimize away all the square-root
+// T: OPT Is it possible to optimize away all the square-roots?
 function react_pointer_move(event)
 {
     // T: DEBUG
