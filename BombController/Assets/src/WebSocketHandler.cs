@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using UnityEngine;
 using UnityEngine.Events;
+using UnityEngine.SceneManagement;
 using NATS.Client.Core;
 
 
@@ -29,18 +30,7 @@ public class WebSocketHandler : MonoBehaviour
     private NatsConnection nats_connection;
     private bool is_connecting = false;
 
-    [Header("Inspector Events")]    
-    public UnityEvent<ButtonPressedEvent>       on_button_pressed;
-    public UnityEvent<ButtonReleasedEvent>      on_button_released;
-    public UnityEvent<CheckBoxEvent>            on_checkbox_change_state;
-    public UnityEvent<RadioButtonEvent>         on_radio_button_change_state;
-    public UnityEvent<SliderMovedEvent>         on_slider_moved;
-    public UnityEvent<AnalogStickMoveEvent>     on_analog_stick_moved;
-    public UnityEvent<RawDeviceRotationEvent>   on_raw_device_rotation;
-    public UnityEvent<DeviceAccelerationEvent>  on_device_acceleration;
-    [Header("Connection Events")]
-    public UnityEvent<NewConnectionEvent>       on_new_connection;
-    public UnityEvent<CloseConnectionEvent>     on_close_connection;
+    private BombControllerListeners active_listeners;
 
     // T: This is the queue that is used to store the messages that are received from WebSocket Server(currently NATS).
     // T: The queue is fundemental because messages are received on different threads that come from a pool, whenever they
@@ -71,11 +61,17 @@ public class WebSocketHandler : MonoBehaviour
 
     private void OnEnable()
     {
+        SceneManager.sceneLoaded += on_scene_load;
+
+        on_scene_load(SceneManager.GetActiveScene(), LoadSceneMode.Single);
+
         _ = connect_and_listen();
     }
 
     private void OnDisable()
     {
+        SceneManager.sceneLoaded -= on_scene_load;
+
         _ = cleanup_connection();
     }
 
@@ -238,6 +234,26 @@ public class WebSocketHandler : MonoBehaviour
 
 
 
+    // T: This function is called when the scene is loaded
+    private void on_scene_load(Scene scene, LoadSceneMode scene_mode)
+    {
+        // T: DEBUG
+        Debug.Log($"On Scene load executed");
+
+        active_listeners = null;
+
+        BombControllerListeners[] controllers = UnityEngine.Object.FindObjectsByType<BombControllerListeners>(FindObjectsSortMode.None);
+
+        if (controllers.Length == 0)
+        {
+            // T: ERROR
+            Debug.LogWarning($"Not specified a BombController for this scene, you need to specify it.");
+            return;
+        }
+
+        active_listeners = controllers[0];
+    }
+
     private void Update()
     {
         while (close_connections_queue.TryDequeue(out string client_id))
@@ -260,13 +276,13 @@ public class WebSocketHandler : MonoBehaviour
     private void handle_close_connection(string client_id)
     {
         CloseConnectionEvent close_connection_event = new CloseConnectionEvent() { client_id = client_id };
-        on_close_connection?.Invoke(close_connection_event);
+        active_listeners.on_close_connection?.Invoke(close_connection_event);
     }
 
     private void handle_new_connection(string msg)
     {
         NewConnectionEvent new_connection_event = new NewConnectionEvent() { id = msg };
-        on_new_connection?.Invoke(new_connection_event);
+        active_listeners.on_new_connection?.Invoke(new_connection_event);
     }
 
     // T: Processing messages and generate events for Unity
@@ -288,7 +304,7 @@ public class WebSocketHandler : MonoBehaviour
                     Debug.Log("[NATS Receiver] Button pressed");
 
                     ButtonPressedEvent button_pressed_event = JsonUtility.FromJson<ButtonPressedEvent>(msg.Data);
-                    on_button_pressed?.Invoke(button_pressed_event);
+                    active_listeners.on_button_pressed?.Invoke(button_pressed_event);
                 break;
 
                 case "button_released":
@@ -296,7 +312,7 @@ public class WebSocketHandler : MonoBehaviour
                     Debug.Log("[NATS Receiver] Button released");
 
                     ButtonReleasedEvent button_released_event = JsonUtility.FromJson<ButtonReleasedEvent>(msg.Data);
-                    on_button_released?.Invoke(button_released_event);
+                    active_listeners.on_button_released?.Invoke(button_released_event);
 
                     // T: DEBUG
                     Debug.Log($"[NATS Receiver] Button released {button_released_event.id}");
@@ -307,7 +323,7 @@ public class WebSocketHandler : MonoBehaviour
                     Debug.Log("[NATS Receiver] Checkbox change state");
 
                     CheckBoxEvent check_box_event = JsonUtility.FromJson<CheckBoxEvent>(msg.Data);
-                    on_checkbox_change_state?.Invoke(check_box_event);
+                    active_listeners.on_checkbox_change_state?.Invoke(check_box_event);
 
                     // T: TODO It's probably better to apply this logic to all the events...
                     if (check_box_event.forward == true)
@@ -323,7 +339,7 @@ public class WebSocketHandler : MonoBehaviour
                     Debug.Log("[NATS Receiver] Radio Button change state");
 
                     RadioButtonEvent radio_button_event = JsonUtility.FromJson<RadioButtonEvent>(msg.Data);
-                    on_radio_button_change_state?.Invoke(radio_button_event);
+                    active_listeners.on_radio_button_change_state?.Invoke(radio_button_event);
 
                     // T: TODO It's probably better to apply this logic to all the events...
                     if (radio_button_event.forward == true)
@@ -339,7 +355,7 @@ public class WebSocketHandler : MonoBehaviour
                     Debug.Log("[NATS Receiver] Slider moved");
 
                     SliderMovedEvent slider_moved_event = JsonUtility.FromJson<SliderMovedEvent>(msg.Data);
-                    on_slider_moved?.Invoke(slider_moved_event);
+                    active_listeners.on_slider_moved?.Invoke(slider_moved_event);
 
                     // T: TODO It's probably better to apply this logic to all the events...
                     if (slider_moved_event.forward == true)
@@ -355,7 +371,7 @@ public class WebSocketHandler : MonoBehaviour
                     Debug.Log("[NATS Receiver] Analog stick moved");
 
                     AnalogStickMoveEvent analog_stick_event = JsonUtility.FromJson<AnalogStickMoveEvent>(msg.Data);
-                    on_analog_stick_moved?.Invoke(analog_stick_event);
+                    active_listeners.on_analog_stick_moved?.Invoke(analog_stick_event);
                 break;
 
                 case "raw_device_rotation":
@@ -363,7 +379,7 @@ public class WebSocketHandler : MonoBehaviour
                     Debug.Log($"[NATS Receiver] Raw Device Rotation");
 
                     RawDeviceRotationEvent raw_device_rotation_event = JsonUtility.FromJson<RawDeviceRotationEvent>(msg.Data);
-                    on_raw_device_rotation?.Invoke(raw_device_rotation_event);
+                    active_listeners.on_raw_device_rotation?.Invoke(raw_device_rotation_event);
                 break;
 
                 case "device_acceleration":
@@ -371,7 +387,7 @@ public class WebSocketHandler : MonoBehaviour
                     Debug.Log("[NATS Receiver] Device Acceleration");
 
                     DeviceAccelerationEvent device_acceleration_event = JsonUtility.FromJson<DeviceAccelerationEvent>(msg.Data);
-                    on_device_acceleration?.Invoke(device_acceleration_event);
+                    active_listeners.on_device_acceleration?.Invoke(device_acceleration_event);
                 break;
 
                 default:

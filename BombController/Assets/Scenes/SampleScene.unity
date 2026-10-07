@@ -1357,192 +1357,6 @@ MonoBehaviour:
   listen_subject: input.unity.>
   client_subject: input.client
   connection_request_subject: connection
-  on_button_pressed:
-    m_PersistentCalls:
-      m_Calls:
-      - m_Target: {fileID: 1594501453}
-        m_TargetAssemblyTypeName: TestHandleEvent, Assembly-CSharp
-        m_MethodName: change_color_cube
-        m_Mode: 0
-        m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 0
-          m_FloatArgument: 0
-          m_StringArgument: 
-          m_BoolArgument: 0
-        m_CallState: 2
-      - m_Target: {fileID: 1594501453}
-        m_TargetAssemblyTypeName: TestHandleEvent, Assembly-CSharp
-        m_MethodName: dir_cube
-        m_Mode: 0
-        m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 0
-          m_FloatArgument: 0
-          m_StringArgument: 
-          m_BoolArgument: 0
-        m_CallState: 2
-      - m_Target: {fileID: 1594501453}
-        m_TargetAssemblyTypeName: TestHandleEvent, Assembly-CSharp
-        m_MethodName: play_music
-        m_Mode: 0
-        m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 0
-          m_FloatArgument: 0
-          m_StringArgument: 
-          m_BoolArgument: 0
-        m_CallState: 2
-      - m_Target: {fileID: 1515845519}
-        m_TargetAssemblyTypeName: RotatingCube, Assembly-CSharp
-        m_MethodName: button_pressed
-        m_Mode: 0
-        m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 0
-          m_FloatArgument: 0
-          m_StringArgument: 
-          m_BoolArgument: 0
-        m_CallState: 2
-      - m_Target: {fileID: 1001151283}
-        m_TargetAssemblyTypeName: VirtualPointer, Assembly-CSharp
-        m_MethodName: reset_rotation
-        m_Mode: 0
-        m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 0
-          m_FloatArgument: 0
-          m_StringArgument: 
-          m_BoolArgument: 0
-        m_CallState: 2
-  on_button_released:
-    m_PersistentCalls:
-      m_Calls:
-      - m_Target: {fileID: 1594501453}
-        m_TargetAssemblyTypeName: TestHandleEvent, Assembly-CSharp
-        m_MethodName: undir_cube
-        m_Mode: 0
-        m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 0
-          m_FloatArgument: 0
-          m_StringArgument: 
-          m_BoolArgument: 0
-        m_CallState: 2
-  on_checkbox_change_state:
-    m_PersistentCalls:
-      m_Calls: []
-  on_radio_button_change_state:
-    m_PersistentCalls:
-      m_Calls: []
-  on_slider_moved:
-    m_PersistentCalls:
-      m_Calls:
-      - m_Target: {fileID: 1594501453}
-        m_TargetAssemblyTypeName: TestHandleEvent, Assembly-CSharp
-        m_MethodName: rotate_cube
-        m_Mode: 0
-        m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 0
-          m_FloatArgument: 0
-          m_StringArgument: 
-          m_BoolArgument: 0
-        m_CallState: 2
-  on_analog_stick_moved:
-    m_PersistentCalls:
-      m_Calls: []
-  on_raw_device_rotation:
-    m_PersistentCalls:
-      m_Calls:
-      - m_Target: {fileID: 653725749}
-        m_TargetAssemblyTypeName: RotateMobilePhone, Assembly-CSharp
-        m_MethodName: change_orientation_cube_2
-        m_Mode: 0
-        m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 0
-          m_FloatArgument: 0
-          m_StringArgument: 
-          m_BoolArgument: 0
-        m_CallState: 2
-      - m_Target: {fileID: 1515845519}
-        m_TargetAssemblyTypeName: RotatingCube, Assembly-CSharp
-        m_MethodName: on_device_rotation
-        m_Mode: 0
-        m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 0
-          m_FloatArgument: 0
-          m_StringArgument: 
-          m_BoolArgument: 0
-        m_CallState: 2
-      - m_Target: {fileID: 1515845519}
-        m_TargetAssemblyTypeName: RotatingCube, Assembly-CSharp
-        m_MethodName: update_display_angles
-        m_Mode: 0
-        m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 0
-          m_FloatArgument: 0
-          m_StringArgument: 
-          m_BoolArgument: 0
-        m_CallState: 2
-      - m_Target: {fileID: 1001151283}
-        m_TargetAssemblyTypeName: VirtualPointer, Assembly-CSharp
-        m_MethodName: device_rotation
-        m_Mode: 0
-        m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 0
-          m_FloatArgument: 0
-          m_StringArgument: 
-          m_BoolArgument: 0
-        m_CallState: 2
-  on_device_acceleration:
-    m_PersistentCalls:
-      m_Calls:
-      - m_Target: {fileID: 1594501453}
-        m_TargetAssemblyTypeName: TestHandleEvent, Assembly-CSharp
-        m_MethodName: on_device_acceleration
-        m_Mode: 0
-        m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 0
-          m_FloatArgument: 0
-          m_StringArgument: 
-          m_BoolArgument: 0
-        m_CallState: 2
-  on_new_connection:
-    m_PersistentCalls:
-      m_Calls:
-      - m_Target: {fileID: 1594501453}
-        m_TargetAssemblyTypeName: TestHandleEvent, Assembly-CSharp
-        m_MethodName: handle_new_connection
-        m_Mode: 0
-        m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 0
-          m_FloatArgument: 0
-          m_StringArgument: 
-          m_BoolArgument: 0
-        m_CallState: 2
-  on_close_connection:
-    m_PersistentCalls:
-      m_Calls: []
 --- !u!1 &960726972
 GameObject:
   m_ObjectHideFlags: 0
@@ -2055,6 +1869,140 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1400550153}
   m_CullTransparentMesh: 1
+--- !u!1 &1478693740
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1478693742}
+  - component: {fileID: 1478693741}
+  m_Layer: 0
+  m_Name: BombControllerListeners
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1478693741
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1478693740}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8d776a0131f2df84eb1d6b3f721fc32f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BombControllerListeners
+  on_button_pressed:
+    m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 1001151283}
+        m_TargetAssemblyTypeName: VirtualPointer, Assembly-CSharp
+        m_MethodName: reset_rotation
+        m_Mode: 0
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
+  on_button_released:
+    m_PersistentCalls:
+      m_Calls: []
+  on_checkbox_change_state:
+    m_PersistentCalls:
+      m_Calls: []
+  on_radio_button_change_state:
+    m_PersistentCalls:
+      m_Calls: []
+  on_slider_moved:
+    m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 1594501453}
+        m_TargetAssemblyTypeName: TestHandleEvent, Assembly-CSharp
+        m_MethodName: rotate_cube
+        m_Mode: 0
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
+  on_analog_stick_moved:
+    m_PersistentCalls:
+      m_Calls: []
+  on_raw_device_rotation:
+    m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 653725749}
+        m_TargetAssemblyTypeName: RotateMobilePhone, Assembly-CSharp
+        m_MethodName: change_orientation_cube_2
+        m_Mode: 0
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
+      - m_Target: {fileID: 1001151283}
+        m_TargetAssemblyTypeName: VirtualPointer, Assembly-CSharp
+        m_MethodName: device_rotation
+        m_Mode: 0
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
+  on_device_acceleration:
+    m_PersistentCalls:
+      m_Calls: []
+  on_new_connection:
+    m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 1594501453}
+        m_TargetAssemblyTypeName: TestHandleEvent, Assembly-CSharp
+        m_MethodName: handle_new_connection
+        m_Mode: 0
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
+  on_close_connection:
+    m_PersistentCalls:
+      m_Calls: []
+--- !u!4 &1478693742
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1478693740}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 872.2296, y: 9.7436, z: -15.70668}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1491952640
 GameObject:
   m_ObjectHideFlags: 0
@@ -2699,3 +2647,4 @@ SceneRoots:
   - {fileID: 1579432687}
   - {fileID: 1594501457}
   - {fileID: 1515845518}
+  - {fileID: 1478693742}

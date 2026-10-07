@@ -8,7 +8,7 @@ import {
     debug_draw_vec2d_knob, move_knob, retrieve_coords_analog_stick,
     deactivate_vibration, buttons_pressed_dpad, clear_button_dpad_pressed
  } from "./input.js";
-import { CONN_DATA, request_client_id, establish_unity_connection, send_msg } from "./msg.js";
+import { CONN_DATA, establish_unity_connection, send_msg } from "./msg.js";
 
 
 
