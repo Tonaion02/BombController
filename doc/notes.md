@@ -16,10 +16,10 @@
 - [ ] Understand how placement of objects work in unitypackage, because I don't want that you need to place too many objects after the installation of unitypackage.
 
 - [ ] Unity:
-    - [ ] Support an event that is generated when a new connection si created.
+    - [x] Support an event that is generated when a new connection si created.
     - [ ] Support an event that is generated when a connection is closed
-    - [ ] Check for uniqueness of ids.
-    - [ ] Establish ids that has more sense.
+    - [x] Check for uniqueness of ids.
+    - [x] Establish ids that has more sense.
 
 - [ ] WebSocket Server(NATS):
     - [x] Solve the problem of re-establish WebSocket Server when the scripts are re-compiled.
@@ -67,7 +67,7 @@
     - Detect for the orientation and movement of the device:
         - [x] Implement a basic client to track compass informations
         - [x] Investigate how angles are handled
-        - [ ] Study quaternions to understand how to handle data that come from Compass
+        - [x] Study quaternions to understand how to handle data that come from Compass
         - [x] Fix the bug of device orientation on IoS
         - [x] Create a 3D model that mimick the movement of the phone in Unity
         - [x] Implemented a fixed method to extract angle that coherent on each angle.
@@ -78,7 +78,7 @@
         - [ ] Fix virtual pointer acceleration that is more tailored to this screen.
         - [ ] Try to find a way to adapt the acceleration of the pointer directly to the size of the screen.
     - Implement sounds:
-        - [ ] Implement reproduction of specific sound-track from the controller
+        - [ ] Implement reproduction of specific sound from the controller
         - [ ] Implement streaming of sounds from Unity to the web controller
     - Client Connection:
         - [x] Establish an id for each connection, or at least for each device that is connected
@@ -101,7 +101,7 @@
 | Online converter of angles from various representation to quaternions | https://www.andre-gaschler.com/rotationconverter/ |  |
 | W3C about deviceorientation | https://www.w3.org/TR/orientation-event/ |  |
 |  | https://stackoverflow.com/questions/56769428/device-orientation-using-quaternion |  |
-|  |  |  |
+| SWS(Static Web Server) | https://static-web-server.net/v3/download-install | It's a web server based on Rust |
 |  |  |  |
 |  |  |  |
 |  |  |  |

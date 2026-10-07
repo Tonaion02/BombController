@@ -16,8 +16,8 @@ public class VirtualPointer : MonoBehaviour
     private Quaternion baseline_rotation;
     private Quaternion last_reg_quaternion;
     private Vector2 move;
-    private const float max_treshold = 30.0f;
-    private const float min_treshold = 5.0f;
+    private const float max_treshold = 40.0f;
+    private const float min_treshold = 3.0f;
 
     private void OnEnable()
     {
@@ -34,10 +34,15 @@ public class VirtualPointer : MonoBehaviour
     private void Update()
     {
         Vector2 vp_pos = virtual_pointer_image.rectTransform.anchoredPosition;
+
+        // T: Retrieve limits of the canvas (START)
+        // T: Hopefully limits of the canvas are the limits of the screen.
         RectTransform rect_transform = virtual_pointer_image.canvas.GetComponent<RectTransform>();
         float max_w = rect_transform.rect.width / 2f;
         float max_h = rect_transform.rect.height / 2f;
+        // T: Retrieve limits of the canvas (END)
 
+        // T: Update the Virtual Pointer Image coordinates (START)
         vp_pos.x += move.x;
         if (vp_pos.x < -max_w)
         {
@@ -59,6 +64,7 @@ public class VirtualPointer : MonoBehaviour
         }
 
         virtual_pointer_image.rectTransform.anchoredPosition = vp_pos;
+        // T: Update the Virtual Pointer Image coordinates (END)
     }
 
     public void reset_rotation(ButtonPressedEvent button_pressed_event)
@@ -66,6 +72,9 @@ public class VirtualPointer : MonoBehaviour
         if (button_pressed_event.id == "reset_rotation")
         {
             baseline_rotation = last_reg_quaternion;
+
+            // T: Reset Virtual Pointer on the canvas
+            virtual_pointer_image.rectTransform.anchoredPosition = new Vector2() { x = 0.0f, y = 0.0f };
         }
     }
 
@@ -76,15 +85,18 @@ public class VirtualPointer : MonoBehaviour
         // T: Update last_reg_quaternion
         last_reg_quaternion = rotation;
 
+        // T: This is necessary to measure the delta of the rotation between the baseline
+        // rotation(the rotation that is set like reference) and the current rotation.
         Quaternion delta_rotation = Quaternion.Inverse(baseline_rotation) * rotation;
 
-        // T: Retrieve angles of rotation
+        // T: Retrieve angles of rotation (START)
         float angle_x = BombMath.get_angle_x(delta_rotation);
-        // float angle_y = BombMath.get_angle_y(delta_rotation);
+        float angle_y = BombMath.get_angle_y(delta_rotation);
         float angle_z = BombMath.get_angle_z(delta_rotation);
+        // T: Retrieve angles of rotation (END)
 
-        // display_angles.text = $"x: {(int)angle_x} \ny: {(int)angle_y} \nz: {(int)angle_z}";
-        display_angles.text = $"x: {(int)angle_x} \nz: {(int)angle_z}";
+        // T: DEBUG
+        display_angles.text = $"x: {(int)angle_x} \ny: {(int)angle_y} \nz: {(int)angle_z}";
 
         if (angle_x >= min_treshold)
         {

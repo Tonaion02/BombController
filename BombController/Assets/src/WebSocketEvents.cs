@@ -66,6 +66,13 @@ public class NewConnectionEvent : BaseEvent
 
 }
 
+// T: This event is generated after a client disconnection from Unity
+[Serializable]
+public class CloseConnectionEvent
+{
+    public string client_id;
+}
+
 // T: The angles that are contained in this event are the angles that are retrieved.
 // directly from deviceorientation event in javascript: https://developer.mozilla.org/en-US/docs/Web/API/Window/deviceorientation_event.
 // T: These angles represent the current orientation of the device in the space, not how much rotate on each axis.

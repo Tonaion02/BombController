@@ -8,7 +8,7 @@ import {
     debug_draw_vec2d_knob, move_knob, retrieve_coords_analog_stick,
     deactivate_vibration, buttons_pressed_dpad, clear_button_dpad_pressed
  } from "./input.js";
-import { CONN_DATA, request_client_id, send_msg } from "./msg.js";
+import { CONN_DATA, request_client_id, establish_unity_connection, send_msg } from "./msg.js";
 
 
 
@@ -40,8 +40,10 @@ async function connect_to_unity(host_ip)
             reconnectTimeWait: 500,
         });
 
-        // T: Establish the id for this client with Unity
-        CONN_DATA.client_id = await request_client_id();
+        CONN_DATA.client_id = CONN_DATA.connection.info.client_id;
+
+        // T: Establish a Unity connection
+        await establish_unity_connection(CONN_DATA.client_id);
 
         // T: Receive messages and process them (START)
         const sub = CONN_DATA.connection.subscribe(CONST.input_receive_subject);
