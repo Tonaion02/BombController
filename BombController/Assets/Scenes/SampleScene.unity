@@ -1540,6 +1540,9 @@ MonoBehaviour:
           m_StringArgument: 
           m_BoolArgument: 0
         m_CallState: 2
+  on_close_connection:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!1 &960726972
 GameObject:
   m_ObjectHideFlags: 0
@@ -2676,6 +2679,7 @@ MonoBehaviour:
   server_executable_name: nats-server.exe
   directory_server_executable_name: WebSocketServer
   websocket_port: 8080
+  nats_shell: 1
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

@@ -21,6 +21,11 @@ public class ProcessWebSocketServer : MonoBehaviour
     [SerializeField] private int websocket_port = 8080;
     // T: TODO Now it's useless, decide if you want to implement it later or remove it directly
     // [SerializeField] private bool disable_tls = true;
+    [SerializeField] private bool nats_shell = false;
+
+    // T: TODO Make possible to customize these variables
+    private int ping_interval = 10;
+    private int ping_max = 2;
 
     private Process server_process;
 
@@ -98,51 +103,79 @@ public class ProcessWebSocketServer : MonoBehaviour
                 return;
             }
 
-            string config_content = "websocket {\n" +
+            string config_content = $"ping_interval: \"{ping_interval}s\"\n" +
+                            $"ping_max: {ping_max}\n\n" +
+                            "websocket {\n" +
                             $"  port: {websocket_port}\n" +
-                             "  no_tls: false\n" +
-                             "  tls {\n" +
+                            "  no_tls: false\n" +
+                            "  tls {\n" +
                             $"    cert_file: \"{cert_path}\"\n" +
                             $"    key_file: \"{key_path}\"\n" +
-                             "  }\n" +
-                             "}";
+                            "  }\n" +
+                            "}";
 
             File.WriteAllText(config_path, config_content);
 
-            ProcessStartInfo start_info = new ProcessStartInfo
+            ProcessStartInfo start_info;
+            if (! nats_shell)
             {
-                FileName = server_path,
-                Arguments = $"-c \"{config_path}\"",
-                CreateNoWindow = true,
-                UseShellExecute = false,
-                RedirectStandardOutput = true,
-                RedirectStandardError = true
-            };
+                start_info = new ProcessStartInfo
+                {
+                    FileName = server_path,
+                    Arguments = $"-c \"{config_path}\"",
+                    CreateNoWindow = true,
+                    UseShellExecute = false,
+                    RedirectStandardOutput = true,
+                    RedirectStandardError = true
+                };
+            }
+            else // T: Output in a shell
+            {
+                start_info = new ProcessStartInfo
+                {
+                    FileName = server_path,
+                    Arguments = $"-c \"{config_path}\" -V",
+                    CreateNoWindow = false,
+                    UseShellExecute = true,
+                    RedirectStandardOutput = false,
+                    RedirectStandardError = false
+                };
+            }
 
             server_process = new Process { StartInfo = start_info };
 
-            server_process.OutputDataReceived += (sender, e) =>
+            if (! nats_shell)
             {
-                if (!string.IsNullOrEmpty(e.Data))
-                    Debug.Log($"[NATS Log] {e.Data}");
-            };
-
-            server_process.ErrorDataReceived += (sender, e) =>
-            {
-                if (!string.IsNullOrEmpty(e.Data))
+                server_process.OutputDataReceived += (sender, e) =>
                 {
-                    if (e.Data.Contains("[ERR]") || e.Data.Contains("[FTL]"))
-                        Debug.LogError($"[NATS Error] {e.Data}");
-                    else if (e.Data.Contains("[WRN]"))
-                        Debug.LogWarning($"[NATS Warning] {e.Data}");
-                    else
+                    if (!string.IsNullOrEmpty(e.Data))
+                    {
+                        // T: DEBUG
                         Debug.Log($"[NATS Log] {e.Data}");
-                }
-            };
+                    }
+                };
+
+                server_process.ErrorDataReceived += (sender, e) =>
+                {
+                    if (!string.IsNullOrEmpty(e.Data))
+                    {
+                        if (e.Data.Contains("[ERR]") || e.Data.Contains("[FTL]"))
+                            Debug.LogError($"[NATS Error] {e.Data}");
+                        else if (e.Data.Contains("[WRN]"))
+                            Debug.LogWarning($"[NATS Warning] {e.Data}");
+                        else
+                            Debug.Log($"[NATS Log] {e.Data}");
+                    }
+                };
+            }
 
             server_process.Start();
-            server_process.BeginOutputReadLine();
-            server_process.BeginErrorReadLine();
+
+            if (! nats_shell)
+            {
+                server_process.BeginOutputReadLine();
+                server_process.BeginErrorReadLine();
+            }
 
             // T: DEBUG
             // T: TODO Substitute with the right address to open...
