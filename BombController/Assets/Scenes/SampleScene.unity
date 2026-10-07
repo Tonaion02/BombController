@@ -1309,6 +1309,81 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 893794490}
   m_CullTransparentMesh: 1
+--- !u!1 &923599941
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 923599942}
+  - component: {fileID: 923599944}
+  - component: {fileID: 923599943}
+  m_Layer: 5
+  m_Name: VirtualPointer2
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &923599942
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 923599941}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1001151282}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 10, y: 10}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &923599943
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 923599941}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
+  m_Material: {fileID: 0}
+  m_Color: {r: 0.0047169924, g: 1, b: 0.06720195, a: 1}
+  m_RaycastTarget: 1
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_Sprite: {fileID: 0}
+  m_Type: 0
+  m_PreserveAspect: 0
+  m_FillCenter: 1
+  m_FillMethod: 4
+  m_FillAmount: 1
+  m_FillClockwise: 1
+  m_FillOrigin: 0
+  m_UseSpriteMesh: 0
+  m_PixelsPerUnitMultiplier: 1
+--- !u!222 &923599944
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 923599941}
+  m_CullTransparentMesh: 1
 --- !u!1 &960003820
 GameObject:
   m_ObjectHideFlags: 0
@@ -1503,6 +1578,7 @@ GameObject:
   - component: {fileID: 1001151280}
   - component: {fileID: 1001151279}
   - component: {fileID: 1001151283}
+  - component: {fileID: 1001151284}
   m_Layer: 5
   m_Name: VirtualPointerCanvas
   m_TagString: Untagged
@@ -1586,6 +1662,7 @@ RectTransform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 230836000}
+  - {fileID: 923599942}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
@@ -1600,12 +1677,26 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1001151278}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 14957346d638cf249841a006afe07a78, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::VirtualPointer
   virtual_pointer_image: {fileID: 230836001}
+  display_angles: {fileID: 1491952642}
+--- !u!114 &1001151284
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1001151278}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e66a753006c97c24db6395e030778641, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::VirtualPointer2
+  virtual_pointer_image: {fileID: 923599943}
   display_angles: {fileID: 1491952642}
 --- !u!1 &1216977005
 GameObject:
@@ -1901,8 +1992,8 @@ MonoBehaviour:
   on_button_pressed:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 1001151283}
-        m_TargetAssemblyTypeName: VirtualPointer, Assembly-CSharp
+      - m_Target: {fileID: 1001151284}
+        m_TargetAssemblyTypeName: VirtualPointer2, Assembly-CSharp
         m_MethodName: reset_rotation
         m_Mode: 0
         m_Arguments:
@@ -1955,8 +2046,8 @@ MonoBehaviour:
           m_StringArgument: 
           m_BoolArgument: 0
         m_CallState: 2
-      - m_Target: {fileID: 1001151283}
-        m_TargetAssemblyTypeName: VirtualPointer, Assembly-CSharp
+      - m_Target: {fileID: 1001151284}
+        m_TargetAssemblyTypeName: VirtualPointer2, Assembly-CSharp
         m_MethodName: device_rotation
         m_Mode: 0
         m_Arguments:
@@ -2641,10 +2732,10 @@ SceneRoots:
   - {fileID: 135971234}
   - {fileID: 2138217046}
   - {fileID: 960003821}
+  - {fileID: 1478693742}
   - {fileID: 653725745}
   - {fileID: 137626561}
   - {fileID: 1216977007}
   - {fileID: 1579432687}
   - {fileID: 1594501457}
   - {fileID: 1515845518}
-  - {fileID: 1478693742}

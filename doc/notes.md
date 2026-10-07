@@ -15,13 +15,13 @@
 - [ ] Try to export like unitypackage
 - [ ] Understand how placement of objects work in unitypackage, because I don't want that you need to place too many objects after the installation of unitypackage.
 
-- [ ] Unity:
+- Unity:
     - [x] Support an event that is generated when a new connection si created.
-    - [ ] Support an event that is generated when a connection is closed
+    - [x] Support an event that is generated when a connection is closed
     - [x] Check for uniqueness of ids.
     - [x] Establish ids that has more sense.
 
-- [ ] WebSocket Server(NATS):
+- WebSocket Server(NATS):
     - [x] Solve the problem of re-establish WebSocket Server when the scripts are re-compiled.
     - [x] Check better the code that start the WebSocket Server and the code of WebSocketHandler.
     - [x] Investigate what is DontDestroyOnLoad... can't understand
@@ -35,7 +35,7 @@
     - [ ] Is it necessary to establish a limit of messages that are processed in each frame?
     - [x] Pass to UnityEvent, so that function that responds to events can be also established from Unity UI.
 
-- [ ] WebServer:
+- WebServer:
     - [ ] Pass to a real WebServer
     - [ ] Try to understand if a WebServer is ok to serve Media-Contents.
 
@@ -73,8 +73,8 @@
         - [x] Implemented a fixed method to extract angle that coherent on each angle.
         - [x] Implemented a method to rotate a single angle at time.
         - [ ] Decide where the logic of extraction of angles needs to be placed, on the client or on the server.
-        - [ ] Start implementing the system for device motion.
-        - [ ] Try to implement a virtual pointer.(With or without device motion)
+        - [x] Start implementing the system for device motion.
+        - [x] Try to implement a virtual pointer.(With or without device motion)
         - [ ] Fix virtual pointer acceleration that is more tailored to this screen.
         - [ ] Try to find a way to adapt the acceleration of the pointer directly to the size of the screen.
     - Implement sounds:
