@@ -41,7 +41,6 @@ public class WebSocketHandler : MonoBehaviour
     // T: This queue has the same purpose of the queue that is above, but it's used specifically for new connections.
     private readonly ConcurrentQueue<string> new_connections_queue = new ConcurrentQueue<string>();
     private readonly ConcurrentQueue<string> close_connections_queue = new ConcurrentQueue<string>();
-    private HashSet<string> active_clients_id = new HashSet<string>();
 
     // T: DEBUG (START)
     #if UNITY_EDITOR

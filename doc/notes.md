@@ -4,22 +4,18 @@
 
 - [x] Find a basic library for math js(at least vectors...)
 
-- [ ] Find an easy way to establish what are the available controllers for each game.
-- [x] Start implementing QRCode generation for connection
-- [ ] Support the possibility to generate multiple QRCode for different types of controllers
-- [ ] Support in general the possibility to generate different QRCodes for each Scene
-
-- [ ] Understand how to handle multiple players.
-- [ ] Understand how to handle sending of messages from Unity(Async, Await, maronn e patr extern).
-
-- [ ] Try to export like unitypackage
-- [ ] Understand how placement of objects work in unitypackage, because I don't want that you need to place too many objects after the installation of unitypackage.
-
 - Unity:
     - [x] Support an event that is generated when a new connection si created.
     - [x] Support an event that is generated when a connection is closed
     - [x] Check for uniqueness of ids.
     - [x] Establish ids that has more sense.
+    - [ ] Find an easy way to establish what are the available controllers for each game.
+    - [x] Start implementing QRCode generation for connection
+    - [ ] Understand how to handle multiple players.
+    - [ ] Understand how to handle sending of messages from Unity(Async, Await, maronn e patr extern).
+    - [ ] Try to export like unitypackage
+    - [x] Understand how placement of objects work in unitypackage, because I don't want that you need to place too many objects after the installation of unitypackage.
+    - [ ] Probably ProcessWebSocketServer and WebSocketHandler needs to become something that are created directly on the fly, and not obejcts that are instantiated with prefabs.
 
 - WebSocket Server(NATS):
     - [x] Solve the problem of re-establish WebSocket Server when the scripts are re-compiled.
@@ -38,9 +34,7 @@
 - WebServer:
     - [ ] Pass to a real WebServer
     - [ ] Try to understand if a WebServer is ok to serve Media-Contents.
-
-- [ ] Understand how to create an ordering in how things happen(for example, if I need a OnEnable before another in Unity)
-- [ ] There are some errors with Permissions-Policy, probably introduced by nats.js.
+    - [ ] There are some errors with Permissions-Policy, probably introduced by nats.js.
 
 - Webapp:
     - [x] Start implementing the analog stick
