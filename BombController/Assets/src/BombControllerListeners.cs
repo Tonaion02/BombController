@@ -17,6 +17,7 @@ public class BombControllerListeners : MonoBehaviour
     public UnityEvent<AnalogStickMoveEvent>     on_analog_stick_moved;
     public UnityEvent<RawDeviceRotationEvent>   on_raw_device_rotation;
     public UnityEvent<DeviceAccelerationEvent>  on_device_acceleration;
+
     [Header("Connection Events")]
     public UnityEvent<NewConnectionEvent>       on_new_connection;
     public UnityEvent<CloseConnectionEvent>     on_close_connection;

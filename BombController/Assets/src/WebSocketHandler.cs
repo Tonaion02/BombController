@@ -43,6 +43,12 @@ public class WebSocketHandler : MonoBehaviour
     private readonly ConcurrentQueue<string> close_connections_queue = new ConcurrentQueue<string>();
     private HashSet<string> active_clients_id = new HashSet<string>();
 
+    // T: DEBUG (START)
+    #if UNITY_EDITOR
+        private int count_raw_device_rotation_event = 0;
+    #endif
+    // T: DEBUG (END)
+
 
 
 
@@ -244,12 +250,14 @@ public class WebSocketHandler : MonoBehaviour
 
         BombControllerListeners[] controllers = UnityEngine.Object.FindObjectsByType<BombControllerListeners>(FindObjectsSortMode.None);
 
-        if (controllers.Length == 0)
-        {
-            // T: ERROR
-            Debug.LogWarning($"Not specified a BombController for this scene, you need to specify it.");
-            return;
-        }
+        #if UNITY_EDITOR
+            if (controllers.Length == 0)
+            {
+                // T: ERROR
+                Debug.LogWarning($"Not specified a BombController for this scene, you need to specify it.");
+                return;
+            }
+        #endif
 
         active_listeners = controllers[0];
     }
@@ -271,16 +279,39 @@ public class WebSocketHandler : MonoBehaviour
         {
             process_msg(msg);
         }
+
+        #if UNITY_EDITOR
+            // T: DEBUG
+            //Debug.Log($"count raw device rotation events: {count_raw_device_rotation_event}");
+
+            count_raw_device_rotation_event = 0;
+        #endif
     }
 
     private void handle_close_connection(string client_id)
     {
+        #if UNITY_EDITOR
+            if (active_listeners == null)
+            {
+                // T: DEBUG
+                Debug.LogWarning($"[WebSocketHandler] missing active listeners, you need to create this object in each scene in Unity");
+            }
+        #endif
+
         CloseConnectionEvent close_connection_event = new CloseConnectionEvent() { client_id = client_id };
         active_listeners.on_close_connection?.Invoke(close_connection_event);
     }
 
     private void handle_new_connection(string msg)
     {
+        #if UNITY_EDITOR
+            if (active_listeners == null)
+            {
+                // T: DEBUG
+                Debug.LogWarning($"[WebSocketHandler] missing active listeners, you need to create this object in each scene in Unity");
+            }
+        #endif
+
         NewConnectionEvent new_connection_event = new NewConnectionEvent() { id = msg };
         active_listeners.on_new_connection?.Invoke(new_connection_event);
     }
@@ -289,6 +320,16 @@ public class WebSocketHandler : MonoBehaviour
     // T: OPT Probably it's better to handle like a different hub each category. This will give us some performance boost.
     private void process_msg(NatsMsg<string> msg)
     {
+        // T: DEBUG (START)
+        #if UNITY_EDITOR
+            if (active_listeners == null)
+            {
+                // T: DEBUG
+                Debug.LogWarning($"[WebSocketHandler] missing active listeners, you need to create this object in each scene in Unity");
+            }
+        #endif
+        // T: DEBUG (END)
+
         try
         {
             // T: OPT Probably this is inefficient, I can evitate to do that using directly the subjects to dispatch
@@ -375,11 +416,21 @@ public class WebSocketHandler : MonoBehaviour
                 break;
 
                 case "raw_device_rotation":
-                    // T: DEBUG
-                    Debug.Log($"[NATS Receiver] Raw Device Rotation");
+                    // T: DEBUG (START)
+                    #if UNITY_EDITOR
+                        // T: DEBUG
+                        Debug.Log($"[NATS Receiver] Raw Device Rotation");
+                    #endif
+                    // T: DEBUG (END)
 
                     RawDeviceRotationEvent raw_device_rotation_event = JsonUtility.FromJson<RawDeviceRotationEvent>(msg.Data);
                     active_listeners.on_raw_device_rotation?.Invoke(raw_device_rotation_event);
+
+                    // T: DEBUG (START)
+                    #if UNITY_EDITOR
+                        count_raw_device_rotation_event += 1;
+                    #endif
+                    // T: DEBUG (END)
                 break;
 
                 case "device_acceleration":
@@ -407,12 +458,14 @@ public class WebSocketHandler : MonoBehaviour
     // T: TODO Check what is the problem with the fact that I omitted 'await'
     public void send_msg(string subject, string payload)
     {
-        if (nats_connection == null)
-        {
-            // T: DEBUG
-            Debug.LogWarning("[NATS Sender] Connection is not ready yet.");
-            return;
-        }
+        #if UNITY_EDITOR
+            if (nats_connection == null)
+            {
+                // T: DEBUG
+                Debug.LogWarning("[NATS Sender] Connection is not ready yet.");
+                return;
+            }
+        #endif
 
         try
         {
@@ -435,12 +488,14 @@ public class WebSocketHandler : MonoBehaviour
     // if the connection is ready and everything works.
     public void test_send_msg()
     {
-        if (nats_connection == null)
-        {
-            // T: DEBUG
-            Debug.LogWarning("[NATS Sender] Connection is not ready yet.");
-            return;
-        }
+        #if UNITY_EDITOR
+            if (nats_connection == null)
+            {
+                // T: DEBUG
+                Debug.LogWarning("[NATS Sender] Connection is not ready yet.");
+                return;
+            }
+        #endif
 
         try
         {

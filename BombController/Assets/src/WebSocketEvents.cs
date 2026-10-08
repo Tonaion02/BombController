@@ -82,9 +82,9 @@ public class CloseConnectionEvent
 [Serializable]
 public class RawDeviceRotationEvent : BaseEvent
 {
-    public int alpha;
-    public int beta;
-    public int gamma;
+    public float alpha;
+    public float beta;
+    public float gamma;
 }
 
 // T: The Vector3 acceleration contained in this event represent the acceleration of movement in 3D space.

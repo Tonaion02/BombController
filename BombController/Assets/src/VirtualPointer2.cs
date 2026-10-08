@@ -21,8 +21,8 @@ public class VirtualPointer2 : MonoBehaviour
     private float current_angle_x;
     private float current_angle_z;
 
-    private const float max_angle_x = 40.0f;
-    private const float max_angle_z = 50.0f;
+    private const float max_angle_x = 35.0f;
+    private const float max_angle_z = 35.0f;
     // private const float max_angle_z;
 
     private void OnEnable()
@@ -85,7 +85,8 @@ public class VirtualPointer2 : MonoBehaviour
         // T: Retrieve angles of rotation (END)
 
         // T: DEBUG
-        display_angles.text = $"x: {(int)angle_x} \ny: {(int)angle_y} \nz: {(int)angle_z}";
+        // display_angles.text = $"x: {(int)angle_x} \ny: {(int)angle_y} \nz: {(int)angle_z}";
+        display_angles.text = $"x: {angle_x} \ny: {angle_y} \nz: {angle_z}";
 
         if (angle_x >= max_angle_x)
         {

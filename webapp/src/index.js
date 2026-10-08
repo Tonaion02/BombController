@@ -456,25 +456,27 @@ function react_deviceorientation(event)
     // T: TODO Probably it's the case to return here an error?
     if(alpha_ == null || beta_ == null || gamma_ == null)
     {
+        console.error("Angles retrieved are null");
         return;
     }
 
-    const alpha_trunc = Math.trunc(alpha_);
-    const beta_trunc = Math.trunc(beta_);
-    const gamma_trunc = Math.trunc(gamma_);
+    // const alpha_trunc = Math.trunc(alpha_);
+    // const beta_trunc = Math.trunc(beta_);
+    // const gamma_trunc = Math.trunc(gamma_);
 
     // T: Detect when at least one of the angles changed (START)
-    let changed = false;
+    // let changed = false;
+    let changed = true;
 
     // T: If at least one of the angles change you update all the values
-    if(alpha_trunc != input_data.alpha || beta_trunc != input_data.beta || gamma_trunc != input_data.gamma)
-    {
-        input_data.alpha    = alpha_trunc;
-        input_data.beta     = beta_trunc;
-        input_data.gamma    = gamma_trunc;
+    // if(alpha_trunc != input_data.alpha || beta_trunc != input_data.beta || gamma_trunc != input_data.gamma)
+    // {
+    //     input_data.alpha    = alpha_trunc;
+    //     input_data.beta     = beta_trunc;
+    //     input_data.gamma    = gamma_trunc;
 
-        changed = true;
-    }
+    //     changed = true;
+    // }
     // T: Detect when at least one of the angles changed (END)
 
     // T: DEBUG
