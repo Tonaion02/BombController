@@ -69,10 +69,11 @@
         - [ ] Decide where the logic of extraction of angles needs to be placed, on the client or on the server.
         - [x] Start implementing the system for device motion.
         - [x] Try to implement a virtual pointer.(With or without device motion)
-        - [ ] Fix virtual pointer acceleration that is more tailored to this screen.
-        - [ ] Try to find a way to adapt the acceleration of the pointer directly to the size of the screen.
+        - [x] Map directly the rotation of the device to screen coords.
+        - [ ] Consider a tangent relation to map rotation device to screen coords.
+        - [ ] Implement a scene that make sense with virtual pointers.
     - Implement sounds:
-        - [ ] Implement reproduction of specific sound from the controller
+        - [ ] Implement reproduction of specific sounds from the controller
         - [ ] Implement streaming of sounds from Unity to the web controller
     - Client Connection:
         - [x] Establish an id for each connection, or at least for each device that is connected
@@ -82,7 +83,6 @@
         - [x] Give error when the connection is failed
         - [x] Handle re-connection
         - [x] Handle disconnection
-        - [ ] After re-connection the same client_id is used? In that case, is it correct?
     - Framework to create controllers:
         - [ ] Start at least to think this part of the client.
 

@@ -11,7 +11,12 @@ using TMPro;
 public class VirtualPointer2 : MonoBehaviour
 {
     [SerializeField] private Image virtual_pointer_image;
-    [SerializeField] private TextMeshProUGUI display_angles;
+    // [SerializeField] private DirectScreenPointer screen_point;
+
+    // T: DEBUG
+    #if UNITY_EDITOR
+        [SerializeField] private TextMeshProUGUI display_angles;
+    #endif
 
     private Quaternion baseline_rotation;
     private Quaternion last_reg_quaternion;
@@ -21,14 +26,16 @@ public class VirtualPointer2 : MonoBehaviour
     private float current_angle_x;
     private float current_angle_z;
 
-    private const float max_angle_x = 35.0f;
-    private const float max_angle_z = 35.0f;
-    // private const float max_angle_z;
+    private float max_angle_z = 35.0f; // T: This is the angle that is mapped for horizontal movements
+    private float max_angle_x;
 
     private void OnEnable()
     {
         last_reg_quaternion = Quaternion.Euler(0, 0, 0);
         baseline_rotation = Quaternion.Euler(0, 0, 0);
+
+        // T: determine max_angle_x from max_angle_x based on the ration 16:9
+        max_angle_x = max_angle_z * (16 / 9);
     }
 
     private void OnDisable()
@@ -38,8 +45,6 @@ public class VirtualPointer2 : MonoBehaviour
 
     private void Update()
     {
-        // Vector2 vp_pos = virtual_pointer_image.rectTransform.anchoredPosition;
-
         // T: Retrieve limits of the canvas (START)
         // T: Hopefully limits of the canvas are the limits of the screen.
         RectTransform rect_transform = virtual_pointer_image.canvas.GetComponent<RectTransform>();
@@ -54,6 +59,8 @@ public class VirtualPointer2 : MonoBehaviour
 
         virtual_pointer_image.rectTransform.anchoredPosition = vp_pos;
         // T: Update the Virtual Pointer Image coordinates (END)
+
+        
     }
 
     public void reset_rotation(ButtonPressedEvent button_pressed_event)
@@ -85,8 +92,9 @@ public class VirtualPointer2 : MonoBehaviour
         // T: Retrieve angles of rotation (END)
 
         // T: DEBUG
-        // display_angles.text = $"x: {(int)angle_x} \ny: {(int)angle_y} \nz: {(int)angle_z}";
-        display_angles.text = $"x: {angle_x} \ny: {angle_y} \nz: {angle_z}";
+        #if UNITY_EDITOR
+            display_angles.text = $"x: {angle_x} \ny: {angle_y} \nz: {angle_z}";
+        #endif
 
         if (angle_x >= max_angle_x)
         {

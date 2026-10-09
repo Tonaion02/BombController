@@ -519,7 +519,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 699.4, y: 263}
+  m_AnchoredPosition: {x: 567.9, y: 263}
   m_SizeDelta: {x: 160, y: 30}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &173673242
@@ -1616,7 +1616,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 344, y: 271}
+  m_AnchoredPosition: {x: 212.5, y: 271}
   m_SizeDelta: {x: 240, y: 45}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &960726974
@@ -1726,6 +1726,7 @@ GameObject:
   - component: {fileID: 1001151280}
   - component: {fileID: 1001151279}
   - component: {fileID: 1001151283}
+  - component: {fileID: 1001151285}
   - component: {fileID: 1001151284}
   m_Layer: 5
   m_Name: VirtualPointerCanvas
@@ -1841,10 +1842,26 @@ MonoBehaviour:
   m_GameObject: {fileID: 1001151278}
   m_Enabled: 1
   m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 13190bee86941834bb85b318bb403997, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DirectScreenPointer
+  screenPos: {x: 0, y: 0}
+  size: {x: 30, y: 30}
+  rectangleColor: {r: 1, g: 0, b: 0, a: 1}
+--- !u!114 &1001151285
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1001151278}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: e66a753006c97c24db6395e030778641, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::VirtualPointer2
   virtual_pointer_image: {fileID: 923599943}
+  screen_point: {fileID: 1001151284}
   display_angles: {fileID: 1491952642}
 --- !u!1 &1216977005
 GameObject:
@@ -2011,7 +2028,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 539.5, y: 263.40002}
+  m_AnchoredPosition: {x: 408, y: 263.40002}
   m_SizeDelta: {x: 160, y: 30}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1400550155
@@ -2140,7 +2157,7 @@ MonoBehaviour:
   on_button_pressed:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 1001151284}
+      - m_Target: {fileID: 1001151285}
         m_TargetAssemblyTypeName: VirtualPointer2, Assembly-CSharp
         m_MethodName: reset_rotation
         m_Mode: 0
@@ -2194,7 +2211,7 @@ MonoBehaviour:
           m_StringArgument: 
           m_BoolArgument: 0
         m_CallState: 2
-      - m_Target: {fileID: 1001151284}
+      - m_Target: {fileID: 1001151285}
         m_TargetAssemblyTypeName: VirtualPointer2, Assembly-CSharp
         m_MethodName: device_rotation
         m_Mode: 0
@@ -2276,7 +2293,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -670, y: 330}
+  m_AnchoredPosition: {x: -445, y: 224}
   m_SizeDelta: {x: 400, y: 50}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1491952642
@@ -2716,7 +2733,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -770, y: 392}
+  m_AnchoredPosition: {x: -545, y: 268}
   m_SizeDelta: {x: 200, y: 50}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1992535700

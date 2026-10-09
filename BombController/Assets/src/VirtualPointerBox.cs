@@ -1,0 +1,185 @@
+using System;
+using UnityEngine;
+using UnityEngine.UI;
+using TMPro;
+
+
+
+
+
+// T: This is a class that is used principally with the goal to create a 
+public class VirtualPointerBox : MonoBehaviour
+{
+    // T: DEBUG
+    #if UNITY_EDITOR
+        [SerializeField] private TextMeshProUGUI display_angles;
+    #endif
+
+    [SerializeField] private Camera main_camera;
+    [SerializeField] private float max_distance;
+    [SerializeField] private LayerMask layers = ~0;
+    [SerializeField] public GameObject coords_area;
+    private bool selection_btn;
+    public GameObject selected_object;
+
+    [SerializeField] private Image virtual_pointer_image;
+
+    private Quaternion baseline_rotation;
+    private Quaternion last_reg_quaternion;
+
+    // T: These are the values in each frame of the angles
+    // measured like delta from a baseline.
+    private float current_angle_x;
+    private float current_angle_z;
+
+    private float max_angle_z = 35.0f; // T: This is the angle that is mapped for horizontal movements
+    private float max_angle_x;
+
+    public Vector2 screen_coords;
+
+    private void OnEnable()
+    {
+        selection_btn = false;
+        selected_object = null;
+
+        last_reg_quaternion = Quaternion.Euler(0, 0, 0);
+        baseline_rotation = Quaternion.Euler(0, 0, 0);
+
+        // T: determine max_angle_x from max_angle_x based on the ration 16:9
+        max_angle_x = max_angle_z * (16 / 9);
+    }
+
+    private void OnDisable()
+    {
+
+    }   
+
+    private void Update()
+    {
+        // T: Retrieve limits of the canvas (START)
+        // T: Hopefully limits of the canvas are the limits of the screen.
+        RectTransform rect_transform = virtual_pointer_image.canvas.GetComponent<RectTransform>();
+        float max_w = rect_transform.rect.width / 2f;
+        float max_h = rect_transform.rect.height / 2f;
+        // T: Retrieve limits of the canvas (END)
+
+        // T: Update the Virtual Pointer Image coordinates (START)
+        Vector2 vp_pos = new Vector2(0.0f, 0.0f);
+        vp_pos.x = (current_angle_z * max_w) / max_angle_z;
+        vp_pos.y = (current_angle_x * max_h) / max_angle_x;
+        // T: Update the Virtual Pointer Image coordinates (END)
+
+        virtual_pointer_image.rectTransform.anchoredPosition = vp_pos;
+
+        // T: Bring in screen coordinates (START)
+        float z_1 = current_angle_z + max_angle_z;
+        float x_1 = current_angle_x + max_angle_x;
+
+        vp_pos.x = (z_1 * Screen.width) / (2 * max_angle_z);
+        vp_pos.y = (x_1 * Screen.height) / (2 * max_angle_x);
+
+        screen_coords = new Vector2(z_1, x_1);
+        // T: Bring in screen coordinates (END)
+
+        if (selected_object == null)
+        {
+            if (selection_btn)
+            {
+                Ray ray = main_camera.ScreenPointToRay(vp_pos);
+
+                if (Physics.Raycast(ray, out RaycastHit hit_info, max_distance, layers))
+                {
+                    // T: DEBUG
+                    // Debug.LogWarning("Hit!");
+
+                    selected_object = hit_info.collider.gameObject;
+
+                    coords_area.transform.position = selected_object.transform.position;
+                }
+                else
+                {
+                    selected_object = null;
+                }
+            }
+        }
+        else
+        {
+            Ray ray = main_camera.ScreenPointToRay(vp_pos);
+
+            if (Physics.Raycast(ray, out RaycastHit hit_info, max_distance, layers))
+            {
+                Vector3 hit_point = hit_info.point;
+                hit_point = new Vector3(hit_point.x, hit_point.y, selected_object.transform.position.z);
+
+                selected_object.transform.position = hit_point;
+                coords_area.transform.position = hit_point;
+            }
+        }
+
+        selection_btn = false;
+    }
+
+
+    // T: TODO Add here testing clicking
+    public void reset_rotation(ButtonPressedEvent button_pressed_event)
+    {
+        if (button_pressed_event.id == "reset_rotation")
+        {
+            baseline_rotation = last_reg_quaternion;
+
+            // T: Reset Virtual Pointer on the canvas
+            virtual_pointer_image.rectTransform.anchoredPosition = new Vector2() { x = 0.0f, y = 0.0f };
+        }
+    }
+
+    public void device_rotation(RawDeviceRotationEvent raw_device_rotation_event)
+    {
+        Quaternion rotation = BombMath.from_euler_to_quaternion(raw_device_rotation_event.alpha, raw_device_rotation_event.beta, raw_device_rotation_event.gamma);
+
+        // T: Update last_reg_quaternion
+        last_reg_quaternion = rotation;
+
+        // T: This is necessary to measure the delta of the rotation between the baseline
+        // rotation(the rotation that is set like reference) and the current rotation.
+        Quaternion delta_rotation = Quaternion.Inverse(baseline_rotation) * rotation;
+
+        // T: Retrieve angles of rotation (START)
+        float angle_x = BombMath.get_angle_x(delta_rotation);
+        float angle_y = BombMath.get_angle_y(delta_rotation);
+        float angle_z = BombMath.get_angle_z(delta_rotation);
+        // T: Retrieve angles of rotation (END)
+
+        // T: DEBUG
+        #if UNITY_EDITOR
+            display_angles.text = $"x: {angle_x} \ny: {angle_y} \nz: {angle_z}";
+        #endif
+
+        if (angle_x >= max_angle_x)
+        {
+            angle_x = max_angle_x;
+        }
+        else if (angle_x <= -max_angle_x)
+        {
+            angle_x = -max_angle_x;
+        }
+        current_angle_x = angle_x;
+
+        if (angle_z >= max_angle_z)
+        {
+            angle_z = max_angle_z;
+        }
+        else if (angle_z <= -max_angle_z)
+        {
+            angle_z = -max_angle_z;
+        }
+        current_angle_z = angle_z;
+    }
+
+    public void on_select_button(ButtonPressedEvent button_pressed_event)
+    {
+        if (button_pressed_event.id == "select")
+        {
+            selection_btn = true;
+        }
+    }
+}

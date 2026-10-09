@@ -27,8 +27,8 @@ mkcert -CAROOT
 cp -r ./certs ./BombController/Assets/StreamingAssets/WebSocketServer
 
 cd webapp
-
 # Start the webserver
+
 npm install
 npm start
 ```
