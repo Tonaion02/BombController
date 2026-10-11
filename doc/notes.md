@@ -35,6 +35,7 @@
     - [ ] Pass to a real WebServer
     - [ ] Try to understand if a WebServer is ok to serve Media-Contents.
     - [ ] There are some errors with Permissions-Policy, probably introduced by nats.js.
+    - [ ] Distribute through WebServer the certificate
 
 - Webapp:
     - [x] Start implementing the analog stick

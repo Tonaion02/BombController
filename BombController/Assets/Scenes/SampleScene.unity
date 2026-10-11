@@ -1861,7 +1861,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::VirtualPointer2
   virtual_pointer_image: {fileID: 923599943}
-  screen_point: {fileID: 1001151284}
   display_angles: {fileID: 1491952642}
 --- !u!1 &1216977005
 GameObject:
@@ -2169,9 +2168,33 @@ MonoBehaviour:
           m_StringArgument: 
           m_BoolArgument: 0
         m_CallState: 2
+      - m_Target: {fileID: 1594501453}
+        m_TargetAssemblyTypeName: TestHandleEvent, Assembly-CSharp
+        m_MethodName: dir_cube
+        m_Mode: 0
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
   on_button_released:
     m_PersistentCalls:
-      m_Calls: []
+      m_Calls:
+      - m_Target: {fileID: 1594501453}
+        m_TargetAssemblyTypeName: TestHandleEvent, Assembly-CSharp
+        m_MethodName: undir_cube
+        m_Mode: 0
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
   on_checkbox_change_state:
     m_PersistentCalls:
       m_Calls: []

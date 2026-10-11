@@ -8,6 +8,7 @@ using TMPro;
 
 
 // T: This is a class that is used principally with the goal to create a 
+// T: TODO Investigate the bug about moving of objects that are a little bit farthest from Camera
 public class VirtualPointerBox : MonoBehaviour
 {
     // T: DEBUG
@@ -17,7 +18,8 @@ public class VirtualPointerBox : MonoBehaviour
 
     [SerializeField] private Camera main_camera;
     [SerializeField] private float max_distance;
-    [SerializeField] private LayerMask layers = ~0;
+    [SerializeField] private LayerMask objects_layer = 1;
+    [SerializeField] private LayerMask coords_area_layer = 4;
     [SerializeField] public GameObject coords_area;
     private bool selection_btn;
     public GameObject selected_object;
@@ -81,38 +83,47 @@ public class VirtualPointerBox : MonoBehaviour
         screen_coords = new Vector2(z_1, x_1);
         // T: Bring in screen coordinates (END)
 
+        // T: If no object is selected search for an object to select
         if (selected_object == null)
         {
-            if (selection_btn)
+            Ray ray = main_camera.ScreenPointToRay(vp_pos);
+
+            if (Physics.Raycast(ray, out RaycastHit hit_info, max_distance, objects_layer))
             {
-                Ray ray = main_camera.ScreenPointToRay(vp_pos);
-
-                if (Physics.Raycast(ray, out RaycastHit hit_info, max_distance, layers))
+                if (selection_btn)
                 {
-                    // T: DEBUG
-                    // Debug.LogWarning("Hit!");
-
                     selected_object = hit_info.collider.gameObject;
 
+                    // T: The invisble area need to follow the selected_object to retrieve
+                    // the coordinates where to move the selected_object through raycast.
                     coords_area.transform.position = selected_object.transform.position;
                 }
                 else
                 {
-                    selected_object = null;
+
                 }
             }
         }
         else
         {
-            Ray ray = main_camera.ScreenPointToRay(vp_pos);
-
-            if (Physics.Raycast(ray, out RaycastHit hit_info, max_distance, layers))
+            // T: When you have an object selected, the selection button become
+            // the unselection button.
+            if (selection_btn)
             {
-                Vector3 hit_point = hit_info.point;
-                hit_point = new Vector3(hit_point.x, hit_point.y, selected_object.transform.position.z);
+                selected_object = null;
+            }
+            else
+            {
+                Ray ray = main_camera.ScreenPointToRay(vp_pos);
 
-                selected_object.transform.position = hit_point;
-                coords_area.transform.position = hit_point;
+                if (Physics.Raycast(ray, out RaycastHit hit_info, max_distance, coords_area_layer))
+                {
+                    Vector3 hit_point = hit_info.point;
+                    hit_point = new Vector3(hit_point.x, hit_point.y, selected_object.transform.position.z);
+
+                    selected_object.transform.position = hit_point;
+                    coords_area.transform.position = hit_point;
+                }
             }
         }
 

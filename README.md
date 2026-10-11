@@ -24,7 +24,13 @@ mkcert -cert-file ./certs/cert.pem -key-file ./certs/key.pem your_ip_address loc
 # Locate the rootCA.pem, provide it to every other client
 mkcert -CAROOT
 
+# Copy certificates also for WebSocket server
 cp -r ./certs ./BombController/Assets/StreamingAssets/WebSocketServer
+
+# Copy .pem to distribute to clients
+$caroot_cert_path = (Get-Content cert_location.txt -Raw).Trim()
+$caroot_cert_path_file = Join-Path -Path $caroot_cert_path -ChildPath "rootCA.pem"
+Copy-Item -Path $caroot_cert_path_file -Destination "./webapp/src" -Force
 
 cd webapp
 # Start the webserver

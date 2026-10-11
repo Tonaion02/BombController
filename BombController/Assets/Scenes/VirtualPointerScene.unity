@@ -1568,7 +1568,7 @@ GameObject:
   - component: {fileID: 1128845036}
   - component: {fileID: 1128845035}
   - component: {fileID: 1128845034}
-  m_Layer: 0
+  m_Layer: 2
   m_Name: CoordsArea
   m_TagString: Untagged
   m_Icon: {fileID: 0}
