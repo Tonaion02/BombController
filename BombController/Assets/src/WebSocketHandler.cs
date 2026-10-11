@@ -17,7 +17,6 @@ public class WebSocketHandler : MonoBehaviour
     public static WebSocketHandler instance;
 
     [Header("Connection Settings")]
-    // [SerializeField] private string nats_url = "nats://127.0.0.1:4222";
     [SerializeField] private string nats_url = "nats://sys_user@127.0.0.1:4222";
 
     [SerializeField] private string listen_subject = "input.unity.>";
@@ -169,7 +168,6 @@ public class WebSocketHandler : MonoBehaviour
     [Serializable]
     private class NatsSysDisconnectPayload
     {
-        // public string id;
         public ClientNatsSysDisconnectPayload client;
         public string reason;
     }
@@ -179,7 +177,7 @@ public class WebSocketHandler : MonoBehaviour
     private async Task dispatch_disconnection_requests()
     {
         // T: DEBUG
-        Debug.LogWarning("Listening for disconnection requests");
+        // Debug.Log("Listening for disconnection requests");
 
         try
         {
@@ -187,7 +185,7 @@ public class WebSocketHandler : MonoBehaviour
             await foreach (var msg in nats_connection.SubscribeAsync<string>("$SYS.ACCOUNT.*.DISCONNECT"))
             {
                 // T: DEBUG
-                Debug.LogWarning($"Arrived a disconnection message: {msg.Subject}, {msg.Data}");
+                // Debug.Log($"Arrived a disconnection message: {msg.Subject}, {msg.Data}");
 
                 NatsSysDisconnectPayload disconnection_payload = JsonUtility.FromJson<NatsSysDisconnectPayload>(msg.Data);
 

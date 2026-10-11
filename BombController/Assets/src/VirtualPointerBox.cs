@@ -30,7 +30,7 @@ public class VirtualPointerBox : MonoBehaviour
     #endif
 
     [SerializeField] public Canvas target_canvas;
-    public Dictionary<int, VirtualPointerBoxData> virtual_pointer_box_datas;
+    public Dictionary<string, VirtualPointerBoxData> virtual_pointer_box_datas;
 
     [SerializeField] private Camera main_camera;
     [SerializeField] private float max_distance;
@@ -55,7 +55,7 @@ public class VirtualPointerBox : MonoBehaviour
 
     private void OnEnable()
     {
-        virtual_pointer_box_datas = new Dictionary<int, VirtualPointerBoxData>();
+        virtual_pointer_box_datas = new Dictionary<string, VirtualPointerBoxData>();
 
         selection_btn = false;
         selected_object = null;
@@ -148,12 +148,15 @@ public class VirtualPointerBox : MonoBehaviour
 
     public void on_new_connection(NewConnectionEvent new_connection_event)
     {
+        // T: Create the Image for this new pointer (START)
         // string name_virtual_pointer = "VirtualPointerImage_" + new_connection_event.client_id.ToString();
         string name_virtual_pointer = "VirtualPointerImage_" + new_connection_event.client_id;
         GameObject new_image_obj = new GameObject(name_virtual_pointer);
 
+        // T: Set like parent the selected canvas
         new_image_obj.transform.SetParent(target_canvas.transform, false);
         Image image_cmp = new_image_obj.AddComponent<Image>();
+        // T: Create the Image for this new pointer (END)
 
         // T: Select a random color for the virtual pointer image
         image_cmp.color = Random.ColorHSV();
@@ -170,12 +173,24 @@ public class VirtualPointerBox : MonoBehaviour
         vp_box_data.current_angle_z = 0.0f;
         vp_box_data.selection_btn = false;
         vp_box_data.selected_object = null;
+
+        // T: Save in the common dictionary the VirtualPointer's data
+        virtual_pointer_box_datas[new_connection_event.client_id] = vp_box_data;
     }
 
     public void on_close_connection(CloseConnectionEvent close_connection_event)
     {
         // T: DEBUG
         Debug.LogWarning($"Closed connection: {close_connection_event.client_id}");
+
+        VirtualPointerBoxData vp_box_data = virtual_pointer_box_datas[close_connection_event.client_id];
+
+        Destroy(vp_box_data.virtual_pointer_image);
+
+        // T: Remove the lock from an object
+
+        // T: Remove from the dictionary the VirtualPointerBoxData associated with that id
+        virtual_pointer_box_datas.Remove(close_connection_event.client_id);
     }
 
     // T: TODO Add here testing clicking
