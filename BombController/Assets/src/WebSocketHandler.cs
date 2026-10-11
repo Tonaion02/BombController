@@ -17,7 +17,8 @@ public class WebSocketHandler : MonoBehaviour
     public static WebSocketHandler instance;
 
     [Header("Connection Settings")]
-    [SerializeField] private string nats_url = "nats://127.0.0.1:4222";
+    // [SerializeField] private string nats_url = "nats://127.0.0.1:4222";
+    [SerializeField] private string nats_url = "nats://sys_user@127.0.0.1:4222";
 
     [SerializeField] private string listen_subject = "input.unity.>";
     [SerializeField] private string client_subject = "input.client";
@@ -120,6 +121,7 @@ public class WebSocketHandler : MonoBehaviour
         {
             _ = dispatch_connection_requests();
             _ = dispatch_msgs();
+            _ = dispatch_disconnection_requests();
         }
         else
         {
@@ -159,9 +161,16 @@ public class WebSocketHandler : MonoBehaviour
     }
 
     [Serializable]
-    private class NatsSysDisconnectPayload
+    public class ClientNatsSysDisconnectPayload
     {
         public string id;
+    }
+
+    [Serializable]
+    private class NatsSysDisconnectPayload
+    {
+        // public string id;
+        public ClientNatsSysDisconnectPayload client;
         public string reason;
     }
 
@@ -169,16 +178,22 @@ public class WebSocketHandler : MonoBehaviour
     // NATS when a connection is closed.
     private async Task dispatch_disconnection_requests()
     {
+        // T: DEBUG
+        Debug.LogWarning("Listening for disconnection requests");
+
         try
         {
             // T: TODO Move in a variable the subject that we are listening.
             await foreach (var msg in nats_connection.SubscribeAsync<string>("$SYS.ACCOUNT.*.DISCONNECT"))
             {
+                // T: DEBUG
+                Debug.LogWarning($"Arrived a disconnection message: {msg.Subject}, {msg.Data}");
+
                 NatsSysDisconnectPayload disconnection_payload = JsonUtility.FromJson<NatsSysDisconnectPayload>(msg.Data);
 
-                if (disconnection_payload != null)
+                if (disconnection_payload != null && disconnection_payload.client != null)
                 {
-                    string client_id = disconnection_payload.id;
+                    string client_id = disconnection_payload.client.id;
                     close_connections_queue.Enqueue(client_id);
                 }
             }
@@ -311,7 +326,7 @@ public class WebSocketHandler : MonoBehaviour
             }
         #endif
 
-        NewConnectionEvent new_connection_event = new NewConnectionEvent() { id = msg };
+        NewConnectionEvent new_connection_event = new NewConnectionEvent() { client_id = msg };
         active_listeners.on_new_connection?.Invoke(new_connection_event);
     }
 

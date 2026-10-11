@@ -1,11 +1,24 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
+using Random = UnityEngine.Random;
 using UnityEngine.UI;
 using TMPro;
 
 
 
 
+
+public class VirtualPointerBoxData
+{
+    public Image virtual_pointer_image;
+    public Quaternion baseline_rotation;
+    public Quaternion last_reg_quaternion;
+    public float current_angle_x;
+    public float current_angle_z;
+    public bool selection_btn;
+    public GameObject selected_object;
+}
 
 // T: This is a class that is used principally with the goal to create a 
 // T: TODO Investigate the bug about moving of objects that are a little bit farthest from Camera
@@ -16,31 +29,34 @@ public class VirtualPointerBox : MonoBehaviour
         [SerializeField] private TextMeshProUGUI display_angles;
     #endif
 
+    [SerializeField] public Canvas target_canvas;
+    public Dictionary<int, VirtualPointerBoxData> virtual_pointer_box_datas;
+
     [SerializeField] private Camera main_camera;
     [SerializeField] private float max_distance;
     [SerializeField] private LayerMask objects_layer = 1;
     [SerializeField] private LayerMask coords_area_layer = 4;
     [SerializeField] public GameObject coords_area;
+    // T: This is the angle that is mapped for horizontal movements
+    private float max_angle_z = 35.0f;
+    private float max_angle_x;
+
     private bool selection_btn;
     public GameObject selected_object;
-
     [SerializeField] private Image virtual_pointer_image;
-
     private Quaternion baseline_rotation;
     private Quaternion last_reg_quaternion;
-
     // T: These are the values in each frame of the angles
     // measured like delta from a baseline.
     private float current_angle_x;
     private float current_angle_z;
 
-    private float max_angle_z = 35.0f; // T: This is the angle that is mapped for horizontal movements
-    private float max_angle_x;
-
     public Vector2 screen_coords;
 
     private void OnEnable()
     {
+        virtual_pointer_box_datas = new Dictionary<int, VirtualPointerBoxData>();
+
         selection_btn = false;
         selected_object = null;
 
@@ -130,6 +146,37 @@ public class VirtualPointerBox : MonoBehaviour
         selection_btn = false;
     }
 
+    public void on_new_connection(NewConnectionEvent new_connection_event)
+    {
+        // string name_virtual_pointer = "VirtualPointerImage_" + new_connection_event.client_id.ToString();
+        string name_virtual_pointer = "VirtualPointerImage_" + new_connection_event.client_id;
+        GameObject new_image_obj = new GameObject(name_virtual_pointer);
+
+        new_image_obj.transform.SetParent(target_canvas.transform, false);
+        Image image_cmp = new_image_obj.AddComponent<Image>();
+
+        // T: Select a random color for the virtual pointer image
+        image_cmp.color = Random.ColorHSV();
+
+        RectTransform rect_transform = image_cmp.rectTransform;
+        rect_transform.anchoredPosition = new Vector2(0.0f, 0.0f);
+        rect_transform.sizeDelta = new Vector2(5.0f, 5.0f);
+
+        VirtualPointerBoxData vp_box_data = new VirtualPointerBoxData();
+        vp_box_data.virtual_pointer_image = image_cmp;
+        vp_box_data.baseline_rotation = Quaternion.Euler(0, 0, 0);
+        vp_box_data.last_reg_quaternion = Quaternion.Euler(0, 0, 0);
+        vp_box_data.current_angle_x = 0.0f;
+        vp_box_data.current_angle_z = 0.0f;
+        vp_box_data.selection_btn = false;
+        vp_box_data.selected_object = null;
+    }
+
+    public void on_close_connection(CloseConnectionEvent close_connection_event)
+    {
+        // T: DEBUG
+        Debug.LogWarning($"Closed connection: {close_connection_event.client_id}");
+    }
 
     // T: TODO Add here testing clicking
     public void reset_rotation(ButtonPressedEvent button_pressed_event)

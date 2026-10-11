@@ -104,15 +104,31 @@ public class ProcessWebSocketServer : MonoBehaviour
             }
 
             string config_content = $"ping_interval: \"{ping_interval}s\"\n" +
-                            $"ping_max: {ping_max}\n\n" +
-                            "websocket {\n" +
-                            $"  port: {websocket_port}\n" +
-                            "  no_tls: false\n" +
-                            "  tls {\n" +
-                            $"    cert_file: \"{cert_path}\"\n" +
-                            $"    key_file: \"{key_path}\"\n" +
-                            "  }\n" +
-                            "}";
+                $"ping_max: {ping_max}\n\n" +
+                "system_account: SYS\n\n" +
+                "accounts {\n" +
+                "  SYS: {\n" +
+                "    users: [ { user: \"sys_user\" } ]\n" +
+                "    exports: [\n" +
+                "      { stream: \"$SYS.ACCOUNT.>\" }\n" +
+                "    ]\n" +
+                "  }\n" +
+                "  DEFAULT: {\n" +
+                "    users: [ { user: \"guest_user\" } ]\n" +
+                "    imports: [\n" +
+                "      { stream: { account: SYS, subject: \"$SYS.ACCOUNT.>\" } }\n" +
+                "    ]\n" +
+                "  }\n" +
+                "}\n\n" +
+                "no_auth_user: \"guest_user\"\n\n" +
+                "websocket {\n" +
+                $"  port: {websocket_port}\n" +
+                "  no_tls: false\n" +
+                "  tls {\n" +
+                $"    cert_file: \"{cert_path}\"\n" +
+                $"    key_file: \"{key_path}\"\n" +
+                "  }\n" +
+                "}";
 
             File.WriteAllText(config_path, config_content);
 
@@ -134,7 +150,7 @@ public class ProcessWebSocketServer : MonoBehaviour
                 start_info = new ProcessStartInfo
                 {
                     FileName = server_path,
-                    Arguments = $"-c \"{config_path}\" -V",
+                    Arguments = $"-c \"{config_path}\" -V -DV",
                     CreateNoWindow = false,
                     UseShellExecute = true,
                     RedirectStandardOutput = false,

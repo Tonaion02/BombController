@@ -1576,7 +1576,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 983bafdd709e4a04d841de2d0ca3ef54, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WebSocketHandler
-  nats_url: nats://127.0.0.1:4222
+  nats_url: nats://sys_user@127.0.0.1:4222
   listen_subject: input.unity.>
   client_subject: input.client
   connection_request_subject: connection

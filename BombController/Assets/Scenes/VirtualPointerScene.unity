@@ -778,7 +778,15 @@ PrefabInstance:
       value: 3
       objectReference: {fileID: 0}
     - target: {fileID: 4040855325544909240, guid: 1dc315ef53f89474087d0f46462a4fae, type: 3}
+      propertyPath: on_new_connection.m_PersistentCalls.m_Calls.Array.size
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 4040855325544909240, guid: 1dc315ef53f89474087d0f46462a4fae, type: 3}
       propertyPath: on_button_released.m_PersistentCalls.m_Calls.Array.size
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 4040855325544909240, guid: 1dc315ef53f89474087d0f46462a4fae, type: 3}
+      propertyPath: on_close_connection.m_PersistentCalls.m_Calls.Array.size
       value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 4040855325544909240, guid: 1dc315ef53f89474087d0f46462a4fae, type: 3}
@@ -802,9 +810,17 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 927926279}
     - target: {fileID: 4040855325544909240, guid: 1dc315ef53f89474087d0f46462a4fae, type: 3}
+      propertyPath: on_new_connection.m_PersistentCalls.m_Calls.Array.data[0].m_Target
+      value: 
+      objectReference: {fileID: 927926279}
+    - target: {fileID: 4040855325544909240, guid: 1dc315ef53f89474087d0f46462a4fae, type: 3}
       propertyPath: on_button_released.m_PersistentCalls.m_Calls.Array.data[0].m_Target
       value: 
       objectReference: {fileID: 1673153525}
+    - target: {fileID: 4040855325544909240, guid: 1dc315ef53f89474087d0f46462a4fae, type: 3}
+      propertyPath: on_close_connection.m_PersistentCalls.m_Calls.Array.data[0].m_Target
+      value: 
+      objectReference: {fileID: 927926279}
     - target: {fileID: 4040855325544909240, guid: 1dc315ef53f89474087d0f46462a4fae, type: 3}
       propertyPath: on_button_pressed.m_PersistentCalls.m_Calls.Array.data[0].m_CallState
       value: 2
@@ -815,6 +831,10 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4040855325544909240, guid: 1dc315ef53f89474087d0f46462a4fae, type: 3}
       propertyPath: on_button_pressed.m_PersistentCalls.m_Calls.Array.data[2].m_CallState
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 4040855325544909240, guid: 1dc315ef53f89474087d0f46462a4fae, type: 3}
+      propertyPath: on_new_connection.m_PersistentCalls.m_Calls.Array.data[0].m_CallState
       value: 2
       objectReference: {fileID: 0}
     - target: {fileID: 4040855325544909240, guid: 1dc315ef53f89474087d0f46462a4fae, type: 3}
@@ -834,8 +854,16 @@ PrefabInstance:
       value: 2
       objectReference: {fileID: 0}
     - target: {fileID: 4040855325544909240, guid: 1dc315ef53f89474087d0f46462a4fae, type: 3}
+      propertyPath: on_new_connection.m_PersistentCalls.m_Calls.Array.data[0].m_MethodName
+      value: on_new_connection
+      objectReference: {fileID: 0}
+    - target: {fileID: 4040855325544909240, guid: 1dc315ef53f89474087d0f46462a4fae, type: 3}
       propertyPath: on_button_released.m_PersistentCalls.m_Calls.Array.data[0].m_MethodName
       value: undir_cube
+      objectReference: {fileID: 0}
+    - target: {fileID: 4040855325544909240, guid: 1dc315ef53f89474087d0f46462a4fae, type: 3}
+      propertyPath: on_close_connection.m_PersistentCalls.m_Calls.Array.data[0].m_CallState
+      value: 2
       objectReference: {fileID: 0}
     - target: {fileID: 4040855325544909240, guid: 1dc315ef53f89474087d0f46462a4fae, type: 3}
       propertyPath: on_device_acceleration.m_PersistentCalls.m_Calls.Array.data[0].m_Target
@@ -845,6 +873,10 @@ PrefabInstance:
       propertyPath: on_raw_device_rotation.m_PersistentCalls.m_Calls.Array.data[0].m_Target
       value: 
       objectReference: {fileID: 927926279}
+    - target: {fileID: 4040855325544909240, guid: 1dc315ef53f89474087d0f46462a4fae, type: 3}
+      propertyPath: on_close_connection.m_PersistentCalls.m_Calls.Array.data[0].m_MethodName
+      value: on_close_connection
+      objectReference: {fileID: 0}
     - target: {fileID: 4040855325544909240, guid: 1dc315ef53f89474087d0f46462a4fae, type: 3}
       propertyPath: on_device_acceleration.m_PersistentCalls.m_Calls.Array.data[0].m_CallState
       value: 2
@@ -870,8 +902,16 @@ PrefabInstance:
       value: VirtualPointerBox, Assembly-CSharp
       objectReference: {fileID: 0}
     - target: {fileID: 4040855325544909240, guid: 1dc315ef53f89474087d0f46462a4fae, type: 3}
+      propertyPath: on_new_connection.m_PersistentCalls.m_Calls.Array.data[0].m_TargetAssemblyTypeName
+      value: VirtualPointerBox, Assembly-CSharp
+      objectReference: {fileID: 0}
+    - target: {fileID: 4040855325544909240, guid: 1dc315ef53f89474087d0f46462a4fae, type: 3}
       propertyPath: on_button_released.m_PersistentCalls.m_Calls.Array.data[0].m_TargetAssemblyTypeName
       value: TestHandleEvent, Assembly-CSharp
+      objectReference: {fileID: 0}
+    - target: {fileID: 4040855325544909240, guid: 1dc315ef53f89474087d0f46462a4fae, type: 3}
+      propertyPath: on_close_connection.m_PersistentCalls.m_Calls.Array.data[0].m_TargetAssemblyTypeName
+      value: VirtualPointerBox, Assembly-CSharp
       objectReference: {fileID: 0}
     - target: {fileID: 4040855325544909240, guid: 1dc315ef53f89474087d0f46462a4fae, type: 3}
       propertyPath: on_raw_device_rotation.m_PersistentCalls.m_Calls.Array.data[0].m_TargetAssemblyTypeName
@@ -890,7 +930,15 @@ PrefabInstance:
       value: UnityEngine.Object, UnityEngine
       objectReference: {fileID: 0}
     - target: {fileID: 4040855325544909240, guid: 1dc315ef53f89474087d0f46462a4fae, type: 3}
+      propertyPath: on_new_connection.m_PersistentCalls.m_Calls.Array.data[0].m_Arguments.m_ObjectArgumentAssemblyTypeName
+      value: UnityEngine.Object, UnityEngine
+      objectReference: {fileID: 0}
+    - target: {fileID: 4040855325544909240, guid: 1dc315ef53f89474087d0f46462a4fae, type: 3}
       propertyPath: on_button_released.m_PersistentCalls.m_Calls.Array.data[0].m_Arguments.m_ObjectArgumentAssemblyTypeName
+      value: UnityEngine.Object, UnityEngine
+      objectReference: {fileID: 0}
+    - target: {fileID: 4040855325544909240, guid: 1dc315ef53f89474087d0f46462a4fae, type: 3}
+      propertyPath: on_close_connection.m_PersistentCalls.m_Calls.Array.data[0].m_Arguments.m_ObjectArgumentAssemblyTypeName
       value: UnityEngine.Object, UnityEngine
       objectReference: {fileID: 0}
     - target: {fileID: 4040855325544909240, guid: 1dc315ef53f89474087d0f46462a4fae, type: 3}
@@ -1398,11 +1446,15 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::VirtualPointerBox
   display_angles: {fileID: 855265947}
+  target_canvas: {fileID: 915924729}
   main_camera: {fileID: 38444645}
   max_distance: 1000
-  layers:
+  objects_layer:
     serializedVersion: 2
-    m_Bits: 4294967295
+    m_Bits: 1
+  coords_area_layer:
+    serializedVersion: 2
+    m_Bits: 4
   coords_area: {fileID: 1128845033}
   selected_object: {fileID: 0}
   virtual_pointer_image: {fileID: 927926275}
