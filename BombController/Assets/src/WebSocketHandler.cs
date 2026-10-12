@@ -462,7 +462,7 @@ public class WebSocketHandler : MonoBehaviour
         catch (Exception ex)
         {
             // T: Error
-            Debug.LogError($"[NATS Receiver] Error processing message: {ex.Message}");
+            Debug.LogError($"[NATS Receiver] Error processing message: {ex.Message} \n Stack trace: {ex.StackTrace}");
         }
     }
 

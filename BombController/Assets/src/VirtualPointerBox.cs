@@ -74,76 +74,7 @@ public class VirtualPointerBox : MonoBehaviour
 
     private void Update()
     {
-        // T: Retrieve limits of the canvas (START)
-        // T: Hopefully limits of the canvas are the limits of the screen.
-        RectTransform rect_transform = virtual_pointer_image.canvas.GetComponent<RectTransform>();
-        float max_w = rect_transform.rect.width / 2f;
-        float max_h = rect_transform.rect.height / 2f;
-        // T: Retrieve limits of the canvas (END)
 
-        // T: Update the Virtual Pointer Image coordinates (START)
-        Vector2 vp_pos = new Vector2(0.0f, 0.0f);
-        vp_pos.x = (current_angle_z * max_w) / max_angle_z;
-        vp_pos.y = (current_angle_x * max_h) / max_angle_x;
-        // T: Update the Virtual Pointer Image coordinates (END)
-
-        virtual_pointer_image.rectTransform.anchoredPosition = vp_pos;
-
-        // T: Bring in screen coordinates (START)
-        float z_1 = current_angle_z + max_angle_z;
-        float x_1 = current_angle_x + max_angle_x;
-
-        vp_pos.x = (z_1 * Screen.width) / (2 * max_angle_z);
-        vp_pos.y = (x_1 * Screen.height) / (2 * max_angle_x);
-
-        screen_coords = new Vector2(z_1, x_1);
-        // T: Bring in screen coordinates (END)
-
-        // T: If no object is selected search for an object to select
-        if (selected_object == null)
-        {
-            Ray ray = main_camera.ScreenPointToRay(vp_pos);
-
-            if (Physics.Raycast(ray, out RaycastHit hit_info, max_distance, objects_layer))
-            {
-                if (selection_btn)
-                {
-                    selected_object = hit_info.collider.gameObject;
-
-                    // T: The invisble area need to follow the selected_object to retrieve
-                    // the coordinates where to move the selected_object through raycast.
-                    coords_area.transform.position = selected_object.transform.position;
-                }
-                else
-                {
-
-                }
-            }
-        }
-        else
-        {
-            // T: When you have an object selected, the selection button become
-            // the unselection button.
-            if (selection_btn)
-            {
-                selected_object = null;
-            }
-            else
-            {
-                Ray ray = main_camera.ScreenPointToRay(vp_pos);
-
-                if (Physics.Raycast(ray, out RaycastHit hit_info, max_distance, coords_area_layer))
-                {
-                    Vector3 hit_point = hit_info.point;
-                    hit_point = new Vector3(hit_point.x, hit_point.y, selected_object.transform.position.z);
-
-                    selected_object.transform.position = hit_point;
-                    coords_area.transform.position = hit_point;
-                }
-            }
-        }
-
-        selection_btn = false;
     }
 
     public void on_new_connection(NewConnectionEvent new_connection_event)
@@ -158,13 +89,6 @@ public class VirtualPointerBox : MonoBehaviour
         Image image_cmp = new_image_obj.AddComponent<Image>();
         // T: Create the Image for this new pointer (END)
 
-        // T: Select a random color for the virtual pointer image
-        image_cmp.color = Random.ColorHSV();
-
-        RectTransform rect_transform = image_cmp.rectTransform;
-        rect_transform.anchoredPosition = new Vector2(0.0f, 0.0f);
-        rect_transform.sizeDelta = new Vector2(5.0f, 5.0f);
-
         VirtualPointerBoxData vp_box_data = new VirtualPointerBoxData();
         vp_box_data.virtual_pointer_image = image_cmp;
         vp_box_data.baseline_rotation = Quaternion.Euler(0, 0, 0);
@@ -176,6 +100,13 @@ public class VirtualPointerBox : MonoBehaviour
 
         // T: Save in the common dictionary the VirtualPointer's data
         virtual_pointer_box_datas[new_connection_event.client_id] = vp_box_data;
+
+        // T: Select a random color for the virtual pointer image
+        image_cmp.color = Random.ColorHSV();
+
+        RectTransform rect_transform = image_cmp.rectTransform;
+        rect_transform.anchoredPosition = new Vector2(0.0f, 0.0f);
+        rect_transform.sizeDelta = new Vector2(5.0f, 5.0f);
     }
 
     public void on_close_connection(CloseConnectionEvent close_connection_event)
@@ -183,14 +114,22 @@ public class VirtualPointerBox : MonoBehaviour
         // T: DEBUG
         Debug.LogWarning($"Closed connection: {close_connection_event.client_id}");
 
-        VirtualPointerBoxData vp_box_data = virtual_pointer_box_datas[close_connection_event.client_id];
+        // VirtualPointerBoxData vp_box_data = virtual_pointer_box_datas[close_connection_event.client_id];
+        VirtualPointerBoxData vp_box_data = virtual_pointer_box_datas.GetValueOrDefault(close_connection_event.client_id, null);
 
-        Destroy(vp_box_data.virtual_pointer_image);
+        if (vp_box_data != null)
+        {
+            // T: DEBUG
+            Debug.Log("NINONINONINO!");
 
-        // T: Remove the lock from an object
+            // T: Delete the VirtualPointer Object
+            Destroy(vp_box_data.virtual_pointer_image.gameObject);
 
-        // T: Remove from the dictionary the VirtualPointerBoxData associated with that id
-        virtual_pointer_box_datas.Remove(close_connection_event.client_id);
+            // T: Remove the lock from an object
+
+            // T: Remove from the dictionary the VirtualPointerBoxData associated with that id
+            virtual_pointer_box_datas.Remove(close_connection_event.client_id);
+        }
     }
 
     // T: TODO Add here testing clicking
@@ -205,6 +144,10 @@ public class VirtualPointerBox : MonoBehaviour
         }
     }
 
+
+    // T: TODO Probably is better to use a single coords area that occupy the entirety of the camera,
+    // I think that I can find a way to perfectly position this coords area at the limit of the frustum
+    // of the camera.
     public void device_rotation(RawDeviceRotationEvent raw_device_rotation_event)
     {
         Quaternion rotation = BombMath.from_euler_to_quaternion(raw_device_rotation_event.alpha, raw_device_rotation_event.beta, raw_device_rotation_event.gamma);
@@ -246,13 +189,95 @@ public class VirtualPointerBox : MonoBehaviour
             angle_z = -max_angle_z;
         }
         current_angle_z = angle_z;
+
+
+
+
+
+        // T: Retrieve limits of the canvas (START)
+        // T: Hopefully limits of the canvas are the limits of the screen.
+        RectTransform rect_transform = target_canvas.GetComponent<RectTransform>();
+        float max_w = rect_transform.rect.width / 2f;
+        float max_h = rect_transform.rect.height / 2f;
+        // T: Retrieve limits of the canvas (END)
+
+        // T: Update the Virtual Pointer Image coordinates (START)
+        Vector2 vp_pos = new Vector2(0.0f, 0.0f);
+        vp_pos.x = (current_angle_z * max_w) / max_angle_z;
+        vp_pos.y = (current_angle_x * max_h) / max_angle_x;
+        // T: Update the Virtual Pointer Image coordinates (END)
+
+        // VirtualPointerBoxData vp_box_data = virtual_pointer_box_datas[raw_device_rotation_event.client_id];
+        VirtualPointerBoxData vp_box_data = virtual_pointer_box_datas.GetValueOrDefault(raw_device_rotation_event.client_id, null);
+
+        if (vp_box_data != null)
+        {
+            vp_box_data.virtual_pointer_image.rectTransform.anchoredPosition = vp_pos;
+
+            // T: Bring in screen coordinates (START)
+            float z_1 = current_angle_z + max_angle_z;
+            float x_1 = current_angle_x + max_angle_x;
+
+            vp_pos.x = (z_1 * Screen.width) / (2 * max_angle_z);
+            vp_pos.y = (x_1 * Screen.height) / (2 * max_angle_x);
+
+            // screen_coords = new Vector2(z_1, x_1);
+            // T: Bring in screen coordinates (END)
+
+            // T: If no object is selected search for an object to select
+            if (vp_box_data.selected_object == null)
+            {
+                Ray ray = main_camera.ScreenPointToRay(vp_pos);
+
+                if (Physics.Raycast(ray, out RaycastHit hit_info, max_distance, objects_layer))
+                {
+                    if (vp_box_data.selection_btn)
+                    {
+                        vp_box_data.selected_object = hit_info.collider.gameObject;
+
+                        // T: The invisble area need to follow the selected_object to retrieve
+                        // the coordinates where to move the selected_object through raycast.
+                        coords_area.transform.position = selected_object.transform.position;
+                    }
+                    else
+                    {
+
+                    }
+                }
+            }
+            else
+            {
+                // T: When you have an object selected, the selection button become
+                // the unselection button.
+                if (vp_box_data.selection_btn)
+                {
+                    vp_box_data.selected_object = null;
+                }
+                else
+                {
+                    Ray ray = main_camera.ScreenPointToRay(vp_pos);
+
+                    if (Physics.Raycast(ray, out RaycastHit hit_info, max_distance, coords_area_layer))
+                    {
+                        Vector3 hit_point = hit_info.point;
+                        hit_point = new Vector3(hit_point.x, hit_point.y, vp_box_data.selected_object.transform.position.z);
+
+                        vp_box_data.selected_object.transform.position = hit_point;
+                        coords_area.transform.position = hit_point;
+                    }
+                }
+            }
+
+            vp_box_data.selection_btn = false;
+        }
     }
 
     public void on_select_button(ButtonPressedEvent button_pressed_event)
     {
         if (button_pressed_event.id == "select")
         {
-            selection_btn = true;
+            VirtualPointerBoxData vp_box_data = virtual_pointer_box_datas[button_pressed_event.client_id];
+            vp_box_data.selection_btn = true;
         }
     }
 }

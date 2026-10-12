@@ -39,4 +39,4 @@ npm install
 npm start
 ```
 
-Open the Unity project BombController and start the game. The rest of the infrastructure is automatically started by scripts in Unity.
+Open the Unity project BombController and start the game. All the other things of setup are done by Unity.
