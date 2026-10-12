@@ -14,7 +14,13 @@ import { CONN_DATA, establish_unity_connection, send_msg } from "./msg.js";
 
 
 
+// T: TODO Move this directly in on_dom_content_load
 const target_ip = window.location.hostname;
+const server_host = `wss://${target_ip}:8080`;
+// T: TODO Move this in CONN_DATA
+let sub = null;
+
+
 
 
 
@@ -27,9 +33,10 @@ let lost_connection_text = null;
 
 
 
-async function connect_to_unity(host_ip)
+async function connect_to_nats()
 {
-    const server_host = `wss://${host_ip}:8080`;
+    // T: DEBUG
+    console.log("OOOOOOOOOO");
 
     try
     {
@@ -47,9 +54,43 @@ async function connect_to_unity(host_ip)
         // T: Establish a Unity connection
         await establish_unity_connection(CONN_DATA.client_id);
 
-        // T: Receive messages and process them (START)
-        const sub = CONN_DATA.connection.subscribe(CONST.input_receive_subject);
+        sub = CONN_DATA.connection.subscribe(CONST.input_receive_subject);
+    }
+    catch(ex)
+    {
+        console.error("AAAAAAAAAAAAAAAAAAAAAAA");
+        //await infinite_retry_connect();
 
+        await connect_to_nats();
+    }
+}
+
+async function connect_to_nats2()
+{
+    // T: Connect to the WebSocket Server of Unity
+    CONN_DATA.connection = await connect({
+        servers: [server_host],
+        maxReconnectAttempts: -1,       // T: Keep attempting reconnection indefinitely
+        reconnectTimeWait: 500,
+        pingInterval: 3000,             // T: Probe the server every 3 seconds
+        maxPingOut: 2,                  // T: Fail after 2 consecutive PONGs
+    });
+
+    CONN_DATA.client_id = CONN_DATA.connection.info.client_id;
+
+    // T: Establish a Unity connection
+    await establish_unity_connection(CONN_DATA.client_id);
+
+    sub = CONN_DATA.connection.subscribe(CONST.input_receive_subject);
+}
+
+async function connect_to_unity()
+{
+    try
+    {
+        await connect_to_nats();
+
+        // T: Receive messages and process them (START)
         // T: TODO Move this out in a another fuction
         (async () => {
             for await (const msg of sub)
@@ -104,6 +145,7 @@ async function monitor_connection_status()
             // T: DEBUG
             console.log(`[Web App] Reconnected to NATS server`);
 
+            // T: TODO Duplicated code (START)
             // T: Here we will try to establish-connection with controller another time (START)
             // T: TODO Here there is a little bit of duplicated code
             CONN_DATA.client_id = CONN_DATA.connection.info.client_id;
@@ -112,8 +154,9 @@ async function monitor_connection_status()
             await establish_unity_connection(CONN_DATA.client_id);
 
             // T: Receive messages and process them (START)
-            const sub = CONN_DATA.connection.subscribe(CONST.input_receive_subject);            
+            sub = CONN_DATA.connection.subscribe(CONST.input_receive_subject);            
             // T: Here we will try to establish-connection with controller another time (END)
+            // T: TODO Duplicated code (END)
 
             // T: DEBUG
             console.log(`[Web App] Reconnected to Unity with client_id: ${CONN_DATA.client_id}`);
@@ -124,10 +167,34 @@ async function monitor_connection_status()
             lost_connection_text.classList.add('hidden');
         break;
 
+        // T: TODO In this cases it's necessary to re-create the connection from the ground-up
         case Events.Error:
         case "error":
             // T: ERROR
             console.error(`[Web App] NATS Error: ${status.data}`);
+
+            // // T: TODO Duplicated code (START)
+            // // T: Connect to the WebSocket Server of Unity
+            // CONN_DATA.connection = await connect({
+            //     servers: [server_host],
+            //     maxReconnectAttempts: -1,       // T: Keep attempting reconnection indefinitely
+            //     reconnectTimeWait: 500,
+            //     pingInterval: 3000,             // T: Probe the server every 3 seconds
+            //     maxPingOut: 2,                  // T: Fail after 2 consecutive PONGs
+            // });
+
+            // CONN_DATA.client_id = CONN_DATA.connection.info.client_id;
+
+            // // T: Establish a Unity connection
+            // await establish_unity_connection(CONN_DATA.client_id);
+
+            // // T: Receive messages and process them (START)
+            // sub = CONN_DATA.connection.subscribe(CONST.input_receive_subject);
+            // // T: TODO Duplicated code (END)
+
+            connect_to_nats();
+
+            // T: TODO It's probably necessary to reset the controller's status
 
             overlay.classList.remove('hidden');
             error_connection_text.classList.remove('hidden');
@@ -154,6 +221,7 @@ function process_msg(msg)
     // T: Discard when the message is empty
     if(msg.data == "")
     {
+        console.warn("Empty message received in process_msg");
         return;
     }
 
@@ -461,7 +529,7 @@ function react_change(event)
 // T: On device rotation
 // T: TODO I think that we need a system to regulates the number of messages that are sent to Unity
 // in an agnostic way in respect to the performance of the device.
-// T: TODO Adjust the way angles are represented using Quaternions
+// T: TODO It's necessary to decide the digit precision of rotation of angles.
 function react_deviceorientation(event)
 {
     // T: DEBUG
@@ -471,43 +539,22 @@ function react_deviceorientation(event)
     const beta_  = event.beta;  // T: X-axis rotation (-180° to 180°) - Pitch (Front/Back)
     const gamma_ = event.gamma; // T: Y-axis rotation (-90° to 90°) - Roll (Left/Right)
 
-    // T: TODO Probably it's the case to return here an error?
     if(alpha_ == null || beta_ == null || gamma_ == null)
     {
         console.error("Angles retrieved are null");
         return;
     }
 
-    // const alpha_trunc = Math.trunc(alpha_);
-    // const beta_trunc = Math.trunc(beta_);
-    // const gamma_trunc = Math.trunc(gamma_);
-
-    // T: Detect when at least one of the angles changed (START)
-    // let changed = false;
-    let changed = true;
-
-    // T: If at least one of the angles change you update all the values
-    // if(alpha_trunc != input_data.alpha || beta_trunc != input_data.beta || gamma_trunc != input_data.gamma)
-    // {
-    //     input_data.alpha    = alpha_trunc;
-    //     input_data.beta     = beta_trunc;
-    //     input_data.gamma    = gamma_trunc;
-
-    //     changed = true;
-    // }
-    // T: Detect when at least one of the angles changed (END)
-
     // T: DEBUG
     debug_orientation(alpha_, beta_, gamma_);
 
-    if (changed)
-    {
-        send_msg(CONST.raw_device_rotation_category, { client_id: CONN_DATA.client_id, alpha: alpha_, beta: beta_, gamma: gamma_ });
-    }
+    send_msg(CONST.raw_device_rotation_category, { client_id: CONN_DATA.client_id, alpha: alpha_, beta: beta_, gamma: gamma_ });
 }
 
 // T: On react devicemotion
-// T: TODO It's necessary to decide at what digit to trunkate the acceleration.
+// T: TODO Is it necessary to put a treshold for minimum 
+// acceleration that needs to be registered.
+// T: TODO It's necessary to decide the digit precision of rotation of acceleration.
 function react_devicemotion(event)
 {
     // T: DEBUG
@@ -630,7 +677,7 @@ function on_dom_content_loaded()
     // T: Attach event listeners to track events generations (END)
 
     // T: Connect to the 'server'
-    connect_to_unity(target_ip);
+    connect_to_unity();
 }
 
 document.addEventListener('DOMContentLoaded', on_dom_content_loaded);

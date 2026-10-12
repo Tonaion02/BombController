@@ -46,6 +46,7 @@ public class WebSocketHandler : MonoBehaviour
     // T: DEBUG (START)
     #if UNITY_EDITOR
         private int count_raw_device_rotation_event = 0;
+        private int count_device_motion_event = 0;
     #endif
     // T: DEBUG (END)
 
@@ -293,9 +294,11 @@ public class WebSocketHandler : MonoBehaviour
 
         #if UNITY_EDITOR
             // T: DEBUG
-            //Debug.Log($"count raw device rotation events: {count_raw_device_rotation_event}");
+            // Debug.Log($"count raw device rotation events: {count_raw_device_rotation_event}");
+            // Debug.Log($"count device motion events: {count_device_motion_event}");
 
             count_raw_device_rotation_event = 0;
+            count_device_motion_event = 0;
         #endif
     }
 
@@ -447,6 +450,12 @@ public class WebSocketHandler : MonoBehaviour
                 case "device_acceleration":
                     // T: DEBUG
                     Debug.Log("[NATS Receiver] Device Acceleration");
+
+                    // T: DEBUG (START)
+                    #if UNITY_EDITOR
+                        count_device_motion_event += 1;
+                    #endif
+                    // T: DEBUG (END)
 
                     DeviceAccelerationEvent device_acceleration_event = JsonUtility.FromJson<DeviceAccelerationEvent>(msg.Data);
                     active_listeners.on_device_acceleration?.Invoke(device_acceleration_event);

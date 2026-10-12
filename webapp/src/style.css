@@ -160,18 +160,18 @@ label {
 /* T: This is the dpad style (START)*/
 .dpad {
   display: grid;
-  grid-template-columns: repeat(3, 50px);
-  grid-template-rows: repeat(3, 50px);
+  grid-template-columns: repeat(3, 35px);
+  grid-template-rows: repeat(3, 35px);
   grid-template-areas:
     ".     up    ."
     "left center right"
     ".    down   .";
   width: max-content;
   background: #1e1e24;
-  padding: 10px;
+  padding: 8px;
   border-radius: 50%;
   box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
-  /* Prevent default touch behaviors on mobile */
+  /* T: Prevent default touch behaviors on mobile */
   user-select: none;
   -webkit-user-select: none;
 
@@ -367,7 +367,7 @@ label {
   position: relative;
   font-family: system-ui, -apple-system, sans-serif;
   font-size: 14px;
-  color: #333;
+  color: #ffffff;
 
   /* Disables blue tap overlay and text selection */
   -webkit-tap-highlight-color: transparent;

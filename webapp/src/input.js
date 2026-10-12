@@ -1,6 +1,6 @@
 import { CONST } from "./const.js";
 import { Vector2 } from './vector2.js';
-import { CONN_DATA, request_client_id, send_msg } from "./msg.js";
+import { CONN_DATA, send_msg } from "./msg.js";
 
 
 
