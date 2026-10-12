@@ -562,19 +562,21 @@ function react_devicemotion(event)
 
     const acc = event.acceleration;
 
-    const total_acc = Math.hypot(acc.x, acc.y, acc.z);
+    // const total_acc = Math.hypot(acc.x, acc.y, acc.z);
 
-    // T: This constant represent the treshold for the total acceleration of the phone.
-    // T: TODO Probably it's better to make possible to program the value of this constant.
-    const treshold_acc = 0.4;
+    // // T: This constant represent the treshold for the total acceleration of the phone.
+    // // T: TODO Probably it's better to make possible to program the value of this constant.
+    // const treshold_acc = 0.4;
 
-    if (total_acc >= treshold_acc)
-    {
-        send_msg(CONST.device_acceleration_category, { client_id: CONN_DATA.client_id, acceleration: new Vector3(acc.x, acc.y, acc.z) });
-    }
+    // if (total_acc >= treshold_acc)
+    // {
+    //     send_msg(CONST.device_acceleration_category, { client_id: CONN_DATA.client_id, acceleration: new Vector3(acc.x, acc.y, acc.z) });
+    // }
 
-    // T: DEBUG
-    console.log(`Total acc: ${total_acc}`);
+    // // T: DEBUG
+    // console.log(`Total acc: ${total_acc}`);
+
+    send_msg(CONST.device_acceleration_category, { client_id: CONN_DATA.client_id, acceleration: new Vector3(acc.x, acc.y, acc.z) });
 }
 
 function apply_counter_rotation()

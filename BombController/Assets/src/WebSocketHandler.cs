@@ -25,9 +25,6 @@ public class WebSocketHandler : MonoBehaviour
     [SerializeField] private string connection_request_subject = "connection";
     [SerializeField] private string disconnection_subject = "$SYS.ACCOUNT.*.DISCONNECT";
 
-    // T: This constant specify the length of each ids
-    private const int clients_id_length = 8;
-
     private NatsConnection nats_connection;
     private bool is_connecting = false;
 
@@ -295,7 +292,7 @@ public class WebSocketHandler : MonoBehaviour
         #if UNITY_EDITOR
             // T: DEBUG
             // Debug.Log($"count raw device rotation events: {count_raw_device_rotation_event}");
-            // Debug.Log($"count device motion events: {count_device_motion_event}");
+            Debug.Log($"count device motion events: {count_device_motion_event}");
 
             count_raw_device_rotation_event = 0;
             count_device_motion_event = 0;

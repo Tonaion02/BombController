@@ -24,9 +24,9 @@
     - [x] Investigate what is DontDestroyOnLoad... can't understand
     - [x] Test if the new way of doing it works...
     - [x] Introduce a better way to build the project, so for example an automatic way to download all the DLLs.
-    - [ ] Find a way to print in a sort of dynamic console the state of the WebSocket Server.
+    - [x] Find a way to print in a sort of dynamic console the state of the WebSocket Server.
     - [x] Check what is the TLS.
-    - [ ] Handle connections, especially the ones that are inactive...
+    - [x] Handle connections, especially the ones that are inactive...
     - [ ] Substitute the ConcurrentQueue with a CustomQueue that exploit the pattern Single Producer - Single consumer.
     - [ ] Is it possible to establish a priority for messages?
     - [ ] Is it necessary to establish a limit of messages that are processed in each frame?
@@ -90,6 +90,10 @@
         - [ ] Add a debug interface to understand absence of connection (something similar to ping interface for games)
     - Framework to create controllers:
         - [ ] Start at least to think this part of the client.
+
+- Details:
+    - [ ] Restructure all the code that is necessary to handle connection to NATS/Unity.
+    - [ ] Insert the necessary code in ProcessWebSocketServer to exclude unnecesary work when you aren't in unity editor.
 
 ## LINKS AND REFERENCES
 
