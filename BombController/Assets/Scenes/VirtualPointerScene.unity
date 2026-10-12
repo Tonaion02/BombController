@@ -206,7 +206,7 @@ Transform:
   m_GameObject: {fileID: 38444643}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -957.9, y: 1, z: -10}
+  m_LocalPosition: {x: -957.9, y: 1, z: 8}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -1448,7 +1448,7 @@ MonoBehaviour:
   display_angles: {fileID: 855265947}
   target_canvas: {fileID: 915924729}
   main_camera: {fileID: 38444645}
-  max_distance: 1000
+  max_distance: 10000
   objects_layer:
     serializedVersion: 2
     m_Bits: 1
@@ -1456,8 +1456,6 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 4
   coords_area: {fileID: 1128845033}
-  selected_object: {fileID: 0}
-  virtual_pointer_image: {fileID: 927926275}
   screen_coords: {x: 0, y: 0}
 --- !u!1 &940597656
 GameObject:
@@ -1714,8 +1712,8 @@ Transform:
   m_GameObject: {fileID: 1128845033}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -983, y: 378, z: 747}
-  m_LocalScale: {x: 1000, y: 600, z: 1}
+  m_LocalPosition: {x: -1079, y: 189, z: 747}
+  m_LocalScale: {x: 2500, y: 1500, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}

@@ -14,10 +14,12 @@ public class VirtualPointerBoxData
     public Image virtual_pointer_image;
     public Quaternion baseline_rotation;
     public Quaternion last_reg_quaternion;
-    public float current_angle_x;
-    public float current_angle_z;
     public bool selection_btn;
     public GameObject selected_object;
+    // T: These are the values in each frame of the angles
+    // measured like delta from a baseline.
+    public float current_angle_x;
+    public float current_angle_z;
 }
 
 // T: This is a class that is used principally with the goal to create a 
@@ -41,36 +43,31 @@ public class VirtualPointerBox : MonoBehaviour
     private float max_angle_z = 35.0f;
     private float max_angle_x;
 
-    private bool selection_btn;
-    public GameObject selected_object;
-    [SerializeField] private Image virtual_pointer_image;
-    private Quaternion baseline_rotation;
-    private Quaternion last_reg_quaternion;
-    // T: These are the values in each frame of the angles
-    // measured like delta from a baseline.
-    private float current_angle_x;
-    private float current_angle_z;
-
     public Vector2 screen_coords;
 
+    // T: TODO Drop all the images that are used like VirtualPointers
     private void OnEnable()
     {
         virtual_pointer_box_datas = new Dictionary<string, VirtualPointerBoxData>();
 
-        selection_btn = false;
-        selected_object = null;
+        // selection_btn = false;
+        // selected_object = null;
 
-        last_reg_quaternion = Quaternion.Euler(0, 0, 0);
-        baseline_rotation = Quaternion.Euler(0, 0, 0);
+        // last_reg_quaternion = Quaternion.Euler(0, 0, 0);
+        // baseline_rotation = Quaternion.Euler(0, 0, 0);
 
         // T: determine max_angle_x from max_angle_x based on the ration 16:9
         max_angle_x = max_angle_z * (16 / 9);
+
+        // T: Set the position of the CoordsArea, based on the position of the camera
+        // coords_area.transform.position = main_camera.transform.position;
+        coords_area.transform.position = new Vector3(main_camera.transform.position.x, main_camera.transform.position.y, main_camera.transform.position.z + 1000);
     }
 
     private void OnDisable()
     {
 
-    }   
+    }
 
     private void Update()
     {
@@ -119,9 +116,6 @@ public class VirtualPointerBox : MonoBehaviour
 
         if (vp_box_data != null)
         {
-            // T: DEBUG
-            Debug.Log("NINONINONINO!");
-
             // T: Delete the VirtualPointer Object
             Destroy(vp_box_data.virtual_pointer_image.gameObject);
 
@@ -130,6 +124,11 @@ public class VirtualPointerBox : MonoBehaviour
             // T: Remove from the dictionary the VirtualPointerBoxData associated with that id
             virtual_pointer_box_datas.Remove(close_connection_event.client_id);
         }
+        else
+        {
+            // T: DEBUG
+            Debug.LogWarning($"vp_box_data = null | on_close_connection");
+        }
     }
 
     // T: TODO Add here testing clicking
@@ -137,10 +136,22 @@ public class VirtualPointerBox : MonoBehaviour
     {
         if (button_pressed_event.id == "reset_rotation")
         {
-            baseline_rotation = last_reg_quaternion;
+            VirtualPointerBoxData vp_box_data = virtual_pointer_box_datas.GetValueOrDefault(button_pressed_event.client_id, null);
 
-            // T: Reset Virtual Pointer on the canvas
-            virtual_pointer_image.rectTransform.anchoredPosition = new Vector2() { x = 0.0f, y = 0.0f };
+            if (vp_box_data != null)
+            {
+                // baseline_rotation = last_reg_quaternion;
+                vp_box_data.baseline_rotation = vp_box_data.last_reg_quaternion;
+
+                // T: Reset Virtual Pointer on the canvas
+                // virtual_pointer_image.rectTransform.anchoredPosition = new Vector2() { x = 0.0f, y = 0.0f };
+                vp_box_data.virtual_pointer_image.rectTransform.anchoredPosition = new Vector2(0.0f, 0.0f);
+            }
+            else
+            {
+                // T: DEBUG
+                Debug.LogWarning("vp_box_data = null | reset_rotation");
+            }
         }
     }
 
@@ -150,73 +161,114 @@ public class VirtualPointerBox : MonoBehaviour
     // of the camera.
     public void device_rotation(RawDeviceRotationEvent raw_device_rotation_event)
     {
-        Quaternion rotation = BombMath.from_euler_to_quaternion(raw_device_rotation_event.alpha, raw_device_rotation_event.beta, raw_device_rotation_event.gamma);
+        // Quaternion rotation = BombMath.from_euler_to_quaternion(raw_device_rotation_event.alpha, raw_device_rotation_event.beta, raw_device_rotation_event.gamma);
 
-        // T: Update last_reg_quaternion
-        last_reg_quaternion = rotation;
+        // // T: Update last_reg_quaternion
+        // last_reg_quaternion = rotation;
 
-        // T: This is necessary to measure the delta of the rotation between the baseline
-        // rotation(the rotation that is set like reference) and the current rotation.
-        Quaternion delta_rotation = Quaternion.Inverse(baseline_rotation) * rotation;
+        // // T: This is necessary to measure the delta of the rotation between the baseline
+        // // rotation(the rotation that is set like reference) and the current rotation.
+        // Quaternion delta_rotation = Quaternion.Inverse(baseline_rotation) * rotation;
 
-        // T: Retrieve angles of rotation (START)
-        float angle_x = BombMath.get_angle_x(delta_rotation);
-        float angle_y = BombMath.get_angle_y(delta_rotation);
-        float angle_z = BombMath.get_angle_z(delta_rotation);
-        // T: Retrieve angles of rotation (END)
+        // // T: Retrieve angles of rotation (START)
+        // float angle_x = BombMath.get_angle_x(delta_rotation);
+        // float angle_y = BombMath.get_angle_y(delta_rotation);
+        // float angle_z = BombMath.get_angle_z(delta_rotation);
+        // // T: Retrieve angles of rotation (END)
 
-        // T: DEBUG
-        #if UNITY_EDITOR
-            display_angles.text = $"x: {angle_x} \ny: {angle_y} \nz: {angle_z}";
-        #endif
+        // // T: DEBUG
+        // #if UNITY_EDITOR
+        //     display_angles.text = $"x: {angle_x} \ny: {angle_y} \nz: {angle_z}";
+        // #endif
 
-        if (angle_x >= max_angle_x)
-        {
-            angle_x = max_angle_x;
-        }
-        else if (angle_x <= -max_angle_x)
-        {
-            angle_x = -max_angle_x;
-        }
-        current_angle_x = angle_x;
+        // if (angle_x >= max_angle_x)
+        // {
+        //     angle_x = max_angle_x;
+        // }
+        // else if (angle_x <= -max_angle_x)
+        // {
+        //     angle_x = -max_angle_x;
+        // }
+        // current_angle_x = angle_x;
 
-        if (angle_z >= max_angle_z)
-        {
-            angle_z = max_angle_z;
-        }
-        else if (angle_z <= -max_angle_z)
-        {
-            angle_z = -max_angle_z;
-        }
-        current_angle_z = angle_z;
+        // if (angle_z >= max_angle_z)
+        // {
+        //     angle_z = max_angle_z;
+        // }
+        // else if (angle_z <= -max_angle_z)
+        // {
+        //     angle_z = -max_angle_z;
+        // }
+        // current_angle_z = angle_z;
 
-
-
-
-
-        // T: Retrieve limits of the canvas (START)
-        // T: Hopefully limits of the canvas are the limits of the screen.
-        RectTransform rect_transform = target_canvas.GetComponent<RectTransform>();
-        float max_w = rect_transform.rect.width / 2f;
-        float max_h = rect_transform.rect.height / 2f;
-        // T: Retrieve limits of the canvas (END)
-
-        // T: Update the Virtual Pointer Image coordinates (START)
-        Vector2 vp_pos = new Vector2(0.0f, 0.0f);
-        vp_pos.x = (current_angle_z * max_w) / max_angle_z;
-        vp_pos.y = (current_angle_x * max_h) / max_angle_x;
-        // T: Update the Virtual Pointer Image coordinates (END)
 
         // VirtualPointerBoxData vp_box_data = virtual_pointer_box_datas[raw_device_rotation_event.client_id];
         VirtualPointerBoxData vp_box_data = virtual_pointer_box_datas.GetValueOrDefault(raw_device_rotation_event.client_id, null);
 
         if (vp_box_data != null)
         {
+            Quaternion rotation = BombMath.from_euler_to_quaternion(raw_device_rotation_event.alpha, raw_device_rotation_event.beta, raw_device_rotation_event.gamma);
+
+            // T: Update last_reg_quaternion
+            vp_box_data.last_reg_quaternion = rotation;
+
+            // T: This is necessary to measure the delta of the rotation between the baseline
+            // rotation(the rotation that is set like reference) and the current rotation.
+            Quaternion delta_rotation = Quaternion.Inverse(vp_box_data.baseline_rotation) * rotation;
+
+            // T: Retrieve angles of rotation (START)
+            float angle_x = BombMath.get_angle_x(delta_rotation);
+            float angle_y = BombMath.get_angle_y(delta_rotation);
+            float angle_z = BombMath.get_angle_z(delta_rotation);
+            // T: Retrieve angles of rotation (END)
+
+            // T: DEBUG
+            #if UNITY_EDITOR
+                display_angles.text = $"x: {angle_x} \ny: {angle_y} \nz: {angle_z}";
+            #endif
+
+            if (angle_x >= max_angle_x)
+            {
+                angle_x = max_angle_x;
+            }
+            else if (angle_x <= -max_angle_x)
+            {
+                angle_x = -max_angle_x;
+            }
+            vp_box_data.current_angle_x = angle_x;
+
+            if (angle_z >= max_angle_z)
+            {
+                angle_z = max_angle_z;
+            }
+            else if (angle_z <= -max_angle_z)
+            {
+                angle_z = -max_angle_z;
+            }
+            vp_box_data.current_angle_z = angle_z;
+
+
+
+
+
+            // T: Retrieve limits of the canvas (START)
+            // T: Hopefully limits of the canvas are the limits of the screen.
+            RectTransform rect_transform = target_canvas.GetComponent<RectTransform>();
+            float max_w = rect_transform.rect.width / 2f;
+            float max_h = rect_transform.rect.height / 2f;
+            // T: Retrieve limits of the canvas (END)
+
+            // T: Update the Virtual Pointer Image coordinates (START)
+            Vector2 vp_pos = new Vector2(0.0f, 0.0f);
+            vp_pos.x = (vp_box_data.current_angle_z * max_w) / max_angle_z;
+            vp_pos.y = (vp_box_data.current_angle_x * max_h) / max_angle_x;
+            // T: Update the Virtual Pointer Image coordinates (END)
+
             vp_box_data.virtual_pointer_image.rectTransform.anchoredPosition = vp_pos;
 
             // T: Bring in screen coordinates (START)
-            float z_1 = current_angle_z + max_angle_z;
-            float x_1 = current_angle_x + max_angle_x;
+            float z_1 = vp_box_data.current_angle_z + max_angle_z;
+            float x_1 = vp_box_data.current_angle_x + max_angle_x;
 
             vp_pos.x = (z_1 * Screen.width) / (2 * max_angle_z);
             vp_pos.y = (x_1 * Screen.height) / (2 * max_angle_x);
@@ -237,7 +289,7 @@ public class VirtualPointerBox : MonoBehaviour
 
                         // T: The invisble area need to follow the selected_object to retrieve
                         // the coordinates where to move the selected_object through raycast.
-                        coords_area.transform.position = selected_object.transform.position;
+                        coords_area.transform.position = vp_box_data.selected_object.transform.position;
                     }
                     else
                     {

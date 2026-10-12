@@ -1727,7 +1727,6 @@ GameObject:
   - component: {fileID: 1001151279}
   - component: {fileID: 1001151283}
   - component: {fileID: 1001151285}
-  - component: {fileID: 1001151284}
   m_Layer: 5
   m_Name: VirtualPointerCanvas
   m_TagString: Untagged
@@ -1833,21 +1832,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::VirtualPointer
   virtual_pointer_image: {fileID: 230836001}
   display_angles: {fileID: 1491952642}
---- !u!114 &1001151284
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1001151278}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 13190bee86941834bb85b318bb403997, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::DirectScreenPointer
-  screenPos: {x: 0, y: 0}
-  size: {x: 30, y: 30}
-  rectangleColor: {r: 1, g: 0, b: 0, a: 1}
 --- !u!114 &1001151285
 MonoBehaviour:
   m_ObjectHideFlags: 0
