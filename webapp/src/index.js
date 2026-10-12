@@ -38,6 +38,8 @@ async function connect_to_unity(host_ip)
             servers: [server_host],
             maxReconnectAttempts: -1,       // T: Keep attempting reconnection indefinitely
             reconnectTimeWait: 500,
+            pingInterval: 3000,             // T: Probe the server every 3 seconds
+            maxPingOut: 2,                  // T: Fail after 2 consecutive PONGs
         });
 
         CONN_DATA.client_id = CONN_DATA.connection.info.client_id;
@@ -101,6 +103,22 @@ async function monitor_connection_status()
         case "reconnect":
             // T: DEBUG
             console.log(`[Web App] Reconnected to NATS server`);
+
+            // T: Here we will try to establish-connection with controller another time (START)
+            // T: TODO Here there is a little bit of duplicated code
+            CONN_DATA.client_id = CONN_DATA.connection.info.client_id;
+
+            // T: Establish a Unity connection
+            await establish_unity_connection(CONN_DATA.client_id);
+
+            // T: Receive messages and process them (START)
+            const sub = CONN_DATA.connection.subscribe(CONST.input_receive_subject);            
+            // T: Here we will try to establish-connection with controller another time (END)
+
+            // T: DEBUG
+            console.log(`[Web App] Reconnected to Unity with client_id: ${CONN_DATA.client_id}`);
+
+            // T: TODO It's probably necessary to reset the controller's status
 
             overlay.classList.add('hidden');
             lost_connection_text.classList.add('hidden');

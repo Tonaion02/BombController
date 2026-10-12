@@ -11,11 +11,12 @@
     - [x] Establish ids that has more sense.
     - [ ] Find an easy way to establish what are the available controllers for each game.
     - [x] Start implementing QRCode generation for connection
-    - [ ] Understand how to handle multiple players.
+    - [x] Understand how to handle multiple players.
     - [ ] Understand how to handle sending of messages from Unity(Async, Await, maronn e patr extern).
     - [ ] Try to export like unitypackage
     - [x] Understand how placement of objects work in unitypackage, because I don't want that you need to place too many objects after the installation of unitypackage.
     - [ ] Probably ProcessWebSocketServer and WebSocketHandler needs to become something that are created directly on the fly, and not obejcts that are instantiated with prefabs.
+    - [ ] Give to the end-user an Object that is editable from Unity Editor and that is used to setup everything of ProcessWebSocketServer and WebSocketHandler.
 
 - WebSocket Server(NATS):
     - [x] Solve the problem of re-establish WebSocket Server when the scripts are re-compiled.
@@ -35,7 +36,7 @@
     - [ ] Pass to a real WebServer
     - [ ] Try to understand if a WebServer is ok to serve Media-Contents.
     - [ ] There are some errors with Permissions-Policy, probably introduced by nats.js.
-    - [ ] Distribute through WebServer the certificate
+    - [x] Distribute through WebServer the certificate
 
 - Webapp:
     - [x] Start implementing the analog stick
@@ -84,6 +85,9 @@
         - [x] Give error when the connection is failed
         - [x] Handle re-connection
         - [x] Handle disconnection
+        - [ ] Use ping to monitor the connection status with NATS/Unity
+        - [ ] Add re-connection logic
+        - [ ] Add a debug interface to understand absence of connection (something similar to ping interface for games)
     - Framework to create controllers:
         - [ ] Start at least to think this part of the client.
 

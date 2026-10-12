@@ -4,6 +4,8 @@
 
 This project is a Unity package that can be used to have a ready-made WebApp that give the possibility to use smartphones like controllers.
 
+The documentation of this UnityPackage is contained here: [doc.md](./doc/doc.md)
+
 ## Development Configuration
 
 ```bash

@@ -23,6 +23,7 @@ public class WebSocketHandler : MonoBehaviour
     [SerializeField] private string client_subject = "input.client";
     // T: This is used to receive the requests for connection of a new device
     [SerializeField] private string connection_request_subject = "connection";
+    [SerializeField] private string disconnection_subject = "$SYS.ACCOUNT.*.DISCONNECT";
 
     // T: This constant specify the length of each ids
     private const int clients_id_length = 8;
@@ -181,8 +182,7 @@ public class WebSocketHandler : MonoBehaviour
 
         try
         {
-            // T: TODO Move in a variable the subject that we are listening.
-            await foreach (var msg in nats_connection.SubscribeAsync<string>("$SYS.ACCOUNT.*.DISCONNECT"))
+            await foreach (var msg in nats_connection.SubscribeAsync<string>(disconnection_subject))
             {
                 // T: DEBUG
                 // Debug.Log($"Arrived a disconnection message: {msg.Subject}, {msg.Data}");
@@ -281,7 +281,6 @@ public class WebSocketHandler : MonoBehaviour
             handle_close_connection(client_id);
         }
  
-        // T: TODO Probably we will use this queue also for disconnection notifications
         while (new_connections_queue.TryDequeue(out string new_connection))
         {
             handle_new_connection(new_connection);
@@ -488,34 +487,6 @@ public class WebSocketHandler : MonoBehaviour
 
             // T: Publish string payload asynchronously to the specified subject
             nats_connection.PublishAsync(subject, payload);
-        }
-        catch (Exception ex)
-        {
-            // T: ERROR log if publishing fails
-            Debug.LogError($"[NATS Sender] Failed to publish message: {ex.Message}");
-        }
-    }
-
-    // T: TODO In the future this method will be removed, it's only for testing purpose to test
-    // if the connection is ready and everything works.
-    public void test_send_msg()
-    {
-        #if UNITY_EDITOR
-            if (nats_connection == null)
-            {
-                // T: DEBUG
-                Debug.LogWarning("[NATS Sender] Connection is not ready yet.");
-                return;
-            }
-        #endif
-
-        try
-        {
-            // T: DEBUG
-            Debug.Log($"[NATS Sender] Published a test message");
-
-            // T: Publish string payload asynchronously to the specified subject
-            nats_connection.PublishAsync("input.test_send_msg", "");
         }
         catch (Exception ex)
         {
