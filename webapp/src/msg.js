@@ -1,3 +1,4 @@
+import { connect, Events } from "./nats.js";
 import { CONST } from "./const.js";
 
 
@@ -7,9 +8,142 @@ import { CONST } from "./const.js";
 export const CONN_DATA = {
     connection: null,
     sub: null,
-    string_codec: null,
     client_id: null,
+
+    string_codec: null,
+
+    server_host: null,
 };
+
+async function infinite_connect_try()
+{
+    try
+    {
+        // T: Connect to the WebSocket Server of Unity
+        CONN_DATA.connection = await connect({
+            servers: [CONN_DATA.server_host],
+            maxReconnectAttempts: -1,       // T: Keep attempting reconnection indefinitely
+            reconnectTimeWait: 500,
+            pingInterval: 3000,             // T: Probe the server every 3 seconds
+            maxPingOut: 2,                  // T: Fail after 2 consecutive PONGs
+        });
+
+        CONN_DATA.client_id = CONN_DATA.connection.info.client_id;
+
+        // T: Establish a Unity connection
+        await establish_unity_connection(CONN_DATA.client_id);
+
+        CONN_DATA.sub = CONN_DATA.connection.subscribe(CONST.input_receive_subject);
+    }
+    catch(ex)
+    {
+        console.error("[Web App] Error during connection to NATS: ", ex);
+
+        await infinite_connect_try();
+    }
+}
+
+export async function connect_to_unity(host_ip)
+{
+    try
+    {
+        CONN_DATA.server_host = `wss://${host_ip}:8080`;
+
+        await infinite_connect_try();
+
+        // T: Receive messages and process them (START)
+        // T: TODO Move this out in a another fuction
+        (async () => {
+            for await (const msg of CONN_DATA.sub)
+            {
+                process_msg(msg);
+            }
+        })();
+        // T: Receive messages and process them (END)
+
+        // T: This is an async function that is used to monitor the status
+        // of the connection, and to adapt the behaviour of the application
+        // on the base of it.
+        monitor_connection_status();
+
+        // T: DEBUG
+        console.log(`Connected to Unity via NATS! client_id: ${CONN_DATA.client_id}`);
+
+        // T: Remove the overlay when you are connected
+        // overlay.classList.add('hidden');
+    }
+    catch (err)
+    {
+        // overlay.classList.remove('hidden');
+        // error_connection_text.classList.remove('hidden');
+
+        // T: TODO probably it's necessary to fall-back to a logic of re-connection?
+
+        // T: ERROR
+        console.error("Connection to Unity failed:", err);
+    }
+}
+
+// T: This function is used to monitor the status of the connection.
+// The function try the reconnection in the case in which the connection is interrupted.
+async function monitor_connection_status()
+{
+    for await (const status of CONN_DATA.connection.status())
+    {
+        switch (status.type)
+        {
+        case Events.Disconnect:
+        case "disconnect":
+            // T: DEBUG
+            console.warn("[Web App] Lost connection to NATS server.");
+
+            // overlay.classList.remove('hidden');
+            // lost_connection_text.classList.remove('hidden');
+        break;
+
+        case Events.Reconnect:
+        case "reconnect":
+            // T: DEBUG
+            console.log(`[Web App] Reconnected to NATS server`);
+
+            // T: TODO Duplicated code (START)
+            // T: Here we will try to establish-connection with controller another time (START)
+            // T: TODO Here there is a little bit of duplicated code
+            CONN_DATA.client_id = CONN_DATA.connection.info.client_id;
+
+            // T: Establish a Unity connection
+            await establish_unity_connection(CONN_DATA.client_id);
+
+            // T: Receive messages and process them (START)
+            CONN_DATA.sub = CONN_DATA.connection.subscribe(CONST.input_receive_subject);            
+            // T: Here we will try to establish-connection with controller another time (END)
+            // T: TODO Duplicated code (END)
+
+            // T: DEBUG
+            console.log(`[Web App] Reconnected to Unity with client_id: ${CONN_DATA.client_id}`);
+
+            // T: TODO It's probably necessary to reset the controller's status
+
+            // overlay.classList.add('hidden');
+            // lost_connection_text.classList.add('hidden');
+        break;
+
+        // T: TODO In this cases it's necessary to re-create the connection from the ground-up
+        case Events.Error:
+        case "error":
+            // T: ERROR
+            console.error(`[Web App] NATS Error: ${status.data}`);
+
+            connect_to_nats();
+
+            // T: TODO It's probably necessary to reset the controller's status
+
+            // overlay.classList.remove('hidden');
+            // error_connection_text.classList.remove('hidden');
+        break;
+        }
+    }
+}
 
 // T: This is the function that is used to establish a connection with Unity.
 // T: TODO This can be probably used to exchange some basic informations between client and Unity.

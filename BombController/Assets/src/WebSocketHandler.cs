@@ -292,7 +292,7 @@ public class WebSocketHandler : MonoBehaviour
         #if UNITY_EDITOR
             // T: DEBUG
             // Debug.Log($"count raw device rotation events: {count_raw_device_rotation_event}");
-            Debug.Log($"count device motion events: {count_device_motion_event}");
+            // Debug.Log($"count device motion events: {count_device_motion_event}");
 
             count_raw_device_rotation_event = 0;
             count_device_motion_event = 0;
