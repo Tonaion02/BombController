@@ -84,7 +84,7 @@ public class ProcessWebSocketServer : MonoBehaviour
         string config_path = Path.Combine(server_dir, "nats_websockets.conf");
 
         // T: Build paths that are necessary to find certificates (START)
-        string certs_dir = Path.Combine(server_dir, "certs");
+        string certs_dir = Path.Combine(Application.streamingAssetsPath, "certs");
         string cert_path = Path.Combine(certs_dir, "cert.pem").Replace("\\", "/");
         string key_path = Path.Combine(certs_dir, "key.pem").Replace("\\", "/");
         // T: Build paths that are necessary to find certificates (END)

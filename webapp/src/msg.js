@@ -6,6 +6,7 @@ import { CONST } from "./const.js";
 
 export const CONN_DATA = {
     connection: null,
+    sub: null,
     string_codec: null,
     client_id: null,
 };

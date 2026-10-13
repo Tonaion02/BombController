@@ -27,7 +27,7 @@ mkcert -cert-file ./certs/cert.pem -key-file ./certs/key.pem your_ip_address loc
 mkcert -CAROOT
 
 # Copy certificates also for WebSocket server
-cp -r ./certs ./BombController/Assets/StreamingAssets/WebSocketServer
+cp -r ./certs ./BombController/Assets/StreamingAssets
 
 # Copy .pem to distribute to clients
 $caroot_cert_path = (Get-Content cert_location.txt -Raw).Trim()

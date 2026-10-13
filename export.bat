@@ -1,0 +1,1 @@
+unity.exe -batchmode -quit -projectPath "./BombController" -executeMethod PackageExporter.export_package -logFile -

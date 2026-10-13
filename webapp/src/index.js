@@ -17,8 +17,6 @@ import { CONN_DATA, establish_unity_connection, send_msg } from "./msg.js";
 // T: TODO Move this directly in on_dom_content_load
 const target_ip = window.location.hostname;
 const server_host = `wss://${target_ip}:8080`;
-// T: TODO Move this in CONN_DATA
-let sub = null;
 
 
 
@@ -35,9 +33,6 @@ let lost_connection_text = null;
 
 async function connect_to_nats()
 {
-    // T: DEBUG
-    console.log("OOOOOOOOOO");
-
     try
     {
         // T: Connect to the WebSocket Server of Unity
@@ -54,34 +49,14 @@ async function connect_to_nats()
         // T: Establish a Unity connection
         await establish_unity_connection(CONN_DATA.client_id);
 
-        sub = CONN_DATA.connection.subscribe(CONST.input_receive_subject);
+        CONN_DATA.sub = CONN_DATA.connection.subscribe(CONST.input_receive_subject);
     }
     catch(ex)
     {
-        console.error("AAAAAAAAAAAAAAAAAAAAAAA");
-        //await infinite_retry_connect();
+        console.error("[Web App] Error during connection to NATS: ", ex);
 
         await connect_to_nats();
     }
-}
-
-async function connect_to_nats2()
-{
-    // T: Connect to the WebSocket Server of Unity
-    CONN_DATA.connection = await connect({
-        servers: [server_host],
-        maxReconnectAttempts: -1,       // T: Keep attempting reconnection indefinitely
-        reconnectTimeWait: 500,
-        pingInterval: 3000,             // T: Probe the server every 3 seconds
-        maxPingOut: 2,                  // T: Fail after 2 consecutive PONGs
-    });
-
-    CONN_DATA.client_id = CONN_DATA.connection.info.client_id;
-
-    // T: Establish a Unity connection
-    await establish_unity_connection(CONN_DATA.client_id);
-
-    sub = CONN_DATA.connection.subscribe(CONST.input_receive_subject);
 }
 
 async function connect_to_unity()
@@ -93,7 +68,7 @@ async function connect_to_unity()
         // T: Receive messages and process them (START)
         // T: TODO Move this out in a another fuction
         (async () => {
-            for await (const msg of sub)
+            for await (const msg of CONN_DATA.sub)
             {
                 process_msg(msg);
             }
@@ -154,7 +129,7 @@ async function monitor_connection_status()
             await establish_unity_connection(CONN_DATA.client_id);
 
             // T: Receive messages and process them (START)
-            sub = CONN_DATA.connection.subscribe(CONST.input_receive_subject);            
+            CONN_DATA.sub = CONN_DATA.connection.subscribe(CONST.input_receive_subject);            
             // T: Here we will try to establish-connection with controller another time (END)
             // T: TODO Duplicated code (END)
 
@@ -172,25 +147,6 @@ async function monitor_connection_status()
         case "error":
             // T: ERROR
             console.error(`[Web App] NATS Error: ${status.data}`);
-
-            // // T: TODO Duplicated code (START)
-            // // T: Connect to the WebSocket Server of Unity
-            // CONN_DATA.connection = await connect({
-            //     servers: [server_host],
-            //     maxReconnectAttempts: -1,       // T: Keep attempting reconnection indefinitely
-            //     reconnectTimeWait: 500,
-            //     pingInterval: 3000,             // T: Probe the server every 3 seconds
-            //     maxPingOut: 2,                  // T: Fail after 2 consecutive PONGs
-            // });
-
-            // CONN_DATA.client_id = CONN_DATA.connection.info.client_id;
-
-            // // T: Establish a Unity connection
-            // await establish_unity_connection(CONN_DATA.client_id);
-
-            // // T: Receive messages and process them (START)
-            // sub = CONN_DATA.connection.subscribe(CONST.input_receive_subject);
-            // // T: TODO Duplicated code (END)
 
             connect_to_nats();
 
@@ -561,20 +517,6 @@ function react_devicemotion(event)
     // console.log("React devicemotion");
 
     const acc = event.acceleration;
-
-    // const total_acc = Math.hypot(acc.x, acc.y, acc.z);
-
-    // // T: This constant represent the treshold for the total acceleration of the phone.
-    // // T: TODO Probably it's better to make possible to program the value of this constant.
-    // const treshold_acc = 0.4;
-
-    // if (total_acc >= treshold_acc)
-    // {
-    //     send_msg(CONST.device_acceleration_category, { client_id: CONN_DATA.client_id, acceleration: new Vector3(acc.x, acc.y, acc.z) });
-    // }
-
-    // // T: DEBUG
-    // console.log(`Total acc: ${total_acc}`);
 
     send_msg(CONST.device_acceleration_category, { client_id: CONN_DATA.client_id, acceleration: new Vector3(acc.x, acc.y, acc.z) });
 }
