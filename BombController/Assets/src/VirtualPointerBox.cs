@@ -254,6 +254,7 @@ public class VirtualPointerBox : MonoBehaviour
             // T: Retrieve limits of the canvas (START)
             // T: Hopefully limits of the canvas are the limits of the screen.
             RectTransform rect_transform = target_canvas.GetComponent<RectTransform>();
+            
             float max_w = rect_transform.rect.width / 2f;
             float max_h = rect_transform.rect.height / 2f;
             // T: Retrieve limits of the canvas (END)

@@ -164,3 +164,14 @@ It's necessary that all devices are connected to the same network and that where
 Through **deviceorientation** event in Javascript is possible to retrieve angles of rotation of the device.
 
 We can retrieve 3 angles, *alpha*, *beta* and *gamma*.
+
+## Bubb notes
+
+v += + a*dt // delta time degli ultimi 2 frame
+dp += + v*dt
+
+phoneQuat = euler_to_quaternion(device_orientation)
+source = camera.pos + dp
+Vector3 direction = Vector3.Forward * camera.rotation * recenterQuat * phoneQuat 
+Physics.Raycast(source, direction, out hit) // sul coordsarea
+virtualPoint = hit

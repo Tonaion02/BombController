@@ -15,34 +15,6 @@ export const CONN_DATA = {
     server_host: null,
 };
 
-async function infinite_connect_try()
-{
-    try
-    {
-        // T: Connect to the WebSocket Server of Unity
-        CONN_DATA.connection = await connect({
-            servers: [CONN_DATA.server_host],
-            maxReconnectAttempts: -1,       // T: Keep attempting reconnection indefinitely
-            reconnectTimeWait: 500,
-            pingInterval: 3000,             // T: Probe the server every 3 seconds
-            maxPingOut: 2,                  // T: Fail after 2 consecutive PONGs
-        });
-
-        CONN_DATA.client_id = CONN_DATA.connection.info.client_id;
-
-        // T: Establish a Unity connection
-        await establish_unity_connection(CONN_DATA.client_id);
-
-        CONN_DATA.sub = CONN_DATA.connection.subscribe(CONST.input_receive_subject);
-    }
-    catch(ex)
-    {
-        console.error("[Web App] Error during connection to NATS: ", ex);
-
-        await infinite_connect_try();
-    }
-}
-
 export async function connect_to_unity(host_ip)
 {
     try
@@ -68,19 +40,42 @@ export async function connect_to_unity(host_ip)
 
         // T: DEBUG
         console.log(`Connected to Unity via NATS! client_id: ${CONN_DATA.client_id}`);
-
-        // T: Remove the overlay when you are connected
-        // overlay.classList.add('hidden');
     }
     catch (err)
     {
-        // overlay.classList.remove('hidden');
-        // error_connection_text.classList.remove('hidden');
-
         // T: TODO probably it's necessary to fall-back to a logic of re-connection?
 
         // T: ERROR
         console.error("Connection to Unity failed:", err);
+    }
+}
+
+async function infinite_connect_try()
+{
+    try
+    {
+        // T: Connect to the WebSocket Server of Unity
+        CONN_DATA.connection = await connect({
+            servers: [CONN_DATA.server_host],
+            maxReconnectAttempts: -1,       // T: Keep attempting reconnection indefinitely
+            reconnectTimeWait: 500,
+            pingInterval: 3000,             // T: Probe the server every 3 seconds
+            maxPingOut: 2,                  // T: Fail after 2 consecutive PONGs
+        });
+
+        CONN_DATA.client_id = CONN_DATA.connection.info.client_id;
+
+        // T: Establish a Unity connection
+        await establish_unity_connection(CONN_DATA.client_id);
+
+        CONN_DATA.sub = CONN_DATA.connection.subscribe(CONST.input_receive_subject);
+    }
+    catch(ex)
+    {
+        // T: ERROR
+        console.error("[Web App] Error during connection to NATS: ", ex);
+
+        await infinite_connect_try();
     }
 }
 
@@ -96,9 +91,6 @@ async function monitor_connection_status()
         case "disconnect":
             // T: DEBUG
             console.warn("[Web App] Lost connection to NATS server.");
-
-            // overlay.classList.remove('hidden');
-            // lost_connection_text.classList.remove('hidden');
         break;
 
         case Events.Reconnect:
@@ -123,23 +115,16 @@ async function monitor_connection_status()
             console.log(`[Web App] Reconnected to Unity with client_id: ${CONN_DATA.client_id}`);
 
             // T: TODO It's probably necessary to reset the controller's status
-
-            // overlay.classList.add('hidden');
-            // lost_connection_text.classList.add('hidden');
         break;
 
-        // T: TODO In this cases it's necessary to re-create the connection from the ground-up
         case Events.Error:
         case "error":
             // T: ERROR
             console.error(`[Web App] NATS Error: ${status.data}`);
 
-            connect_to_nats();
+            infinite_connect_try();
 
             // T: TODO It's probably necessary to reset the controller's status
-
-            // overlay.classList.remove('hidden');
-            // error_connection_text.classList.remove('hidden');
         break;
         }
     }
@@ -163,8 +148,6 @@ export async function establish_unity_connection(client_id)
         // T: Error
         console.error("No answer for establishing connection with Unity", err);
     }
-
-    // throw new Error("Failed to establish a new connection with Unity");
 }
 
 export function send_msg(action, value)
