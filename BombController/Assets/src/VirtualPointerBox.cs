@@ -50,17 +50,10 @@ public class VirtualPointerBox : MonoBehaviour
     {
         virtual_pointer_box_datas = new Dictionary<string, VirtualPointerBoxData>();
 
-        // selection_btn = false;
-        // selected_object = null;
-
-        // last_reg_quaternion = Quaternion.Euler(0, 0, 0);
-        // baseline_rotation = Quaternion.Euler(0, 0, 0);
-
         // T: determine max_angle_x from max_angle_x based on the ration 16:9
         max_angle_x = max_angle_z * (16 / 9);
 
         // T: Set the position of the CoordsArea, based on the position of the camera
-        // coords_area.transform.position = main_camera.transform.position;
         coords_area.transform.position = new Vector3(main_camera.transform.position.x, main_camera.transform.position.y, main_camera.transform.position.z + 1000);
     }
 
@@ -161,48 +154,6 @@ public class VirtualPointerBox : MonoBehaviour
     // of the camera.
     public void device_rotation(RawDeviceRotationEvent raw_device_rotation_event)
     {
-        // Quaternion rotation = BombMath.from_euler_to_quaternion(raw_device_rotation_event.alpha, raw_device_rotation_event.beta, raw_device_rotation_event.gamma);
-
-        // // T: Update last_reg_quaternion
-        // last_reg_quaternion = rotation;
-
-        // // T: This is necessary to measure the delta of the rotation between the baseline
-        // // rotation(the rotation that is set like reference) and the current rotation.
-        // Quaternion delta_rotation = Quaternion.Inverse(baseline_rotation) * rotation;
-
-        // // T: Retrieve angles of rotation (START)
-        // float angle_x = BombMath.get_angle_x(delta_rotation);
-        // float angle_y = BombMath.get_angle_y(delta_rotation);
-        // float angle_z = BombMath.get_angle_z(delta_rotation);
-        // // T: Retrieve angles of rotation (END)
-
-        // // T: DEBUG
-        // #if UNITY_EDITOR
-        //     display_angles.text = $"x: {angle_x} \ny: {angle_y} \nz: {angle_z}";
-        // #endif
-
-        // if (angle_x >= max_angle_x)
-        // {
-        //     angle_x = max_angle_x;
-        // }
-        // else if (angle_x <= -max_angle_x)
-        // {
-        //     angle_x = -max_angle_x;
-        // }
-        // current_angle_x = angle_x;
-
-        // if (angle_z >= max_angle_z)
-        // {
-        //     angle_z = max_angle_z;
-        // }
-        // else if (angle_z <= -max_angle_z)
-        // {
-        //     angle_z = -max_angle_z;
-        // }
-        // current_angle_z = angle_z;
-
-
-        // VirtualPointerBoxData vp_box_data = virtual_pointer_box_datas[raw_device_rotation_event.client_id];
         VirtualPointerBoxData vp_box_data = virtual_pointer_box_datas.GetValueOrDefault(raw_device_rotation_event.client_id, null);
 
         if (vp_box_data != null)
@@ -273,8 +224,6 @@ public class VirtualPointerBox : MonoBehaviour
 
             vp_pos.x = (z_1 * Screen.width) / (2 * max_angle_z);
             vp_pos.y = (x_1 * Screen.height) / (2 * max_angle_x);
-
-            // screen_coords = new Vector2(z_1, x_1);
             // T: Bring in screen coordinates (END)
 
             // T: If no object is selected search for an object to select

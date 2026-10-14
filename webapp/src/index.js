@@ -9,7 +9,7 @@ import {
     deactivate_vibration, buttons_pressed_dpad, clear_button_dpad_pressed
  } from "./input.js";
 import { CONN_DATA, connect_to_unity, send_msg } from "./msg.js";
-import { SOUND_DATA } from "./sound.js";
+import { init_sound_manager, play_sound, SOUND_DATA } from "./sound.js";
 
 
 
@@ -79,6 +79,12 @@ function process_msg(msg)
         radio_button.checked = true;
 
         return;
+    }
+    else if (category == CONST.play_sound_category)
+    {
+        const sound_track_id = event.sound_id;
+
+        play_sound(sound_track_id);
     }
     else if (category == CONST.remote_vibrate_category)
     {
@@ -421,14 +427,28 @@ function on_rotation_change(event)
     apply_counter_rotation();
 }
 
-function on_download_sound()
+async function load_sound(id, url)
 {
-    
+    try
+    {
+        const response = await fetch(url);
+        const array_buff = await response.arrayBuffer();
+        const decoded_buff = await SOUND_DATA.audio_ctx.decodeAudioData(array_buff);
+
+        SOUND_DATA.sounds.set(id, decoded_buff);
+    }
+    catch (err)
+    {
+        // T: ERROR
+        console.error(`[Audio] Failed to load sound ${id}, ${url}`, err);
+    }
 }
 
-function fetch_sounds(host_ip)
+async function fetch_sounds(host_ip)
 {
     const base_url = `https://${host_ip}:8081/sounds/`;
+
+    const tasks = [];
 
     for (const sound_index in SOUND_DATA.sounds_to_download)
     {
@@ -439,8 +459,14 @@ function fetch_sounds(host_ip)
 
         const url = base_url + sound_name;
 
-        const response = fetch(url);
+        const response = load_sound(sound_name, url);
+        tasks.push(response);
     }
+
+    await Promise.all(tasks);
+
+    // T: DEBUG
+    console.log("[Audio] All audio files are loaded");
 }
 
 // T: TODO Retrieve all the elements that represents working analog sticks
@@ -463,7 +489,10 @@ function on_dom_content_loaded()
 
     // T: Setup string_codec
     CONN_DATA.string_codec = StringCodec();
+    // T: Setup the callback for messages that are received
+    CONN_DATA.process_msg = process_msg;
 
+    init_sound_manager();
     // T: Fetch sounds
     fetch_sounds(target_ip);
 

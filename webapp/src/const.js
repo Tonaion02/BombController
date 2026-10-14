@@ -26,6 +26,7 @@ export const CONST = Object.freeze({
     raw_device_rotation_category: "raw_device_rotation",
     device_rotation_category: "device_rotation",
     device_acceleration_category: "device_acceleration",
+    play_sound_category: "remote_play_sound",
     remote_vibrate_category: "remote_vibrate",
 
     controller_root_div_id: "controller-root"

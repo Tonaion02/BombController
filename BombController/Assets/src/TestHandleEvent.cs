@@ -153,6 +153,14 @@ public class TestHandleEvent : MonoBehaviour
         }
     }
 
+    public void remote_play_sound()
+    {
+        RemoteSoundEvent e = new RemoteSoundEvent();
+        e.sound_id = "sound_1.mp3";
+
+        WebSocketHandler.instance.send_msg("remote_play_sound", JsonUtility.ToJson(e));
+    }
+
     // T: TODO It's necessary to create better wrapper methods for all the events
     // that are generated directly from Unity.
     public void remote_vibrate()

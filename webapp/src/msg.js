@@ -10,9 +10,10 @@ export const CONN_DATA = {
     sub: null,
     client_id: null,
 
-    string_codec: null,
-
     server_host: null,
+
+    string_codec: null,
+    process_msg: null,
 };
 
 export async function connect_to_unity(host_ip)
@@ -28,7 +29,7 @@ export async function connect_to_unity(host_ip)
         (async () => {
             for await (const msg of CONN_DATA.sub)
             {
-                process_msg(msg);
+                CONN_DATA.process_msg(msg);
             }
         })();
         // T: Receive messages and process them (END)
