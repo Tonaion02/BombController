@@ -13,7 +13,6 @@
     - [x] Start implementing QRCode generation for connection
     - [x] Understand how to handle multiple players.
     - [ ] Understand how to handle sending of messages from Unity(Async, Await, maronn e patr extern).
-    - [ ] Try to export like unitypackage
     - [x] Understand how placement of objects work in unitypackage, because I don't want that you need to place too many objects after the installation of unitypackage.
     - [ ] Probably ProcessWebSocketServer and WebSocketHandler needs to become something that are created directly on the fly, and not obejcts that are instantiated with prefabs.
     - [ ] Give to the end-user an Object that is editable from Unity Editor and that is used to setup everything of ProcessWebSocketServer and WebSocketHandler.
@@ -73,9 +72,13 @@
         - [x] Try to implement a virtual pointer.(With or without device motion)
         - [x] Map directly the rotation of the device to screen coords.
         - [ ] Consider a tangent relation to map rotation device to screen coords.
-        - [ ] Implement a scene that make sense with virtual pointers.
+        - [x] Implement a scene that make sense with virtual pointers.
+        - [ ] Introduce a locking system to really handle multiple players together.
+        - [ ] Try to use the device motion to move a virtual pointer on the screen.
+        - [ ] Try to implement the final raycast system from the smartphone to the Unity game.
     - Implement sounds:
-        - [ ] Implement reproduction of specific sounds from the controller
+        - [x] Implement reproduction of specific sounds from the controller
+        - [ ] Undestand betters how sounds are handled on browsers(Audio graphs etc.).
         - [ ] Implement streaming of sounds from Unity to the web controller
     - Client Connection:
         - [x] Establish an id for each connection, or at least for each device that is connected
@@ -91,6 +94,10 @@
     - Framework to create controllers:
         - [ ] Start at least to think this part of the client.
 
+- Exporting:
+    - [x] Try to export like unitypackage
+    - [ ] During exporting, give the possibility to minify javascript and other files that are retrieved from the webapp.
+
 - Details:
     - [ ] Restructure all the code that is necessary to handle connection to NATS/Unity.
     - [ ] Insert the necessary code in ProcessWebSocketServer to exclude unnecesary work when you aren't in unity editor.
@@ -105,6 +112,8 @@
 | W3C about deviceorientation | https://www.w3.org/TR/orientation-event/ |  |
 |  | https://stackoverflow.com/questions/56769428/device-orientation-using-quaternion |  |
 | SWS(Static Web Server) | https://static-web-server.net/v3/download-install | It's a web server based on Rust |
+| On position calculated with acceleration | https://gist.github.com/micahstubbs/0d7ac58c57c9cd663de5ae136e8bc405 |  |
+|  |  |  |
 |  |  |  |
 |  |  |  |
 |  |  |  |
@@ -143,7 +152,8 @@
 | AirConsole |  | Very similar to what we want to develop. It's a Unity SDK + Javascript API that give the possibility to develop something like that. |
 | HappyFunTime | https://github.com/greggman/happyfuntimes? | Really similar to AirConsole, currently deprecated for various problem. |
 | Open Stage Control | https://framagit.org/jean-emmanuel/open-stage-control | Thereotically it's really good, pratically it seems that is really clunky. |
-|  |  |  |
+| RojX | https://rojx.io/blog | This give the possibility to create the controller that you want, with a real good editor. The inputs are then directly mapped to a xbox-controller. From what I've understood this will have a price and it's not open-source. |
+| Netflix gamepad? | https://help.netflix.com/en/node/602905750076006 |  |
 
 ## Configuration
 

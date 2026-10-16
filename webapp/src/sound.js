@@ -29,3 +29,45 @@ export function play_sound(id)
     source.connect(SOUND_DATA.audio_ctx.destination);
     source.start(0);
 }
+
+async function load_sound(id, url)
+{
+    try
+    {
+        const response = await fetch(url);
+        const array_buff = await response.arrayBuffer();
+        const decoded_buff = await SOUND_DATA.audio_ctx.decodeAudioData(array_buff);
+
+        SOUND_DATA.sounds.set(id, decoded_buff);
+    }
+    catch (err)
+    {
+        // T: ERROR
+        console.error(`[Audio] Failed to load sound ${id}, ${url}`, err);
+    }
+}
+
+export async function fetch_sounds(host_ip)
+{
+    const base_url = `https://${host_ip}:8081/sounds/`;
+
+    const tasks = [];
+
+    for (const sound_index in SOUND_DATA.sounds_to_download)
+    {
+        const sound_name = SOUND_DATA.sounds_to_download[sound_index];
+
+        // T: DEBUG
+        console.log(sound_name);
+
+        const url = base_url + sound_name;
+
+        const response = load_sound(sound_name, url);
+        tasks.push(response);
+    }
+
+    await Promise.all(tasks);
+
+    // T: DEBUG
+    console.log("[Audio] All audio files are loaded");
+}
