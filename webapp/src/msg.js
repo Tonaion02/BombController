@@ -81,7 +81,7 @@ async function infinite_connect_try()
 
         CONN_DATA.sub = CONN_DATA.connection.subscribe(CONST.input_receive_subject);
         // T: Subscribe to the private hub
-        CONN_DATA.priv_sub = CONN_DATA.connection.subscribe(CONST.input_priv_receive_subject + CONN_DATA.client_id);
+        CONN_DATA.priv_sub = CONN_DATA.connection.subscribe(CONST.input_priv_receive_subject + CONN_DATA.client_id + ".>");
     }
     catch(ex)
     {

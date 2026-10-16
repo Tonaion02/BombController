@@ -29,6 +29,7 @@ export const CONST = Object.freeze({
     device_acceleration_category: "device_acceleration",
     play_sound_category: "remote_play_sound",
     remote_vibrate_category: "remote_vibrate",
+    change_controller_category: "change_controller",
 
     controller_root_div_id: "controller-root"
 });

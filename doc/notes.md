@@ -16,6 +16,7 @@
     - [x] Understand how placement of objects work in unitypackage, because I don't want that you need to place too many objects after the installation of unitypackage.
     - [ ] Probably ProcessWebSocketServer and WebSocketHandler needs to become something that are created directly on the fly, and not obejcts that are instantiated with prefabs.
     - [ ] Give to the end-user an Object that is editable from Unity Editor and that is used to setup everything of ProcessWebSocketServer and WebSocketHandler.
+    - [x] Implement in Unity the possibility to send a private message to a client.
 
 - WebSocket Server(NATS):
     - [x] Solve the problem of re-establish WebSocket Server when the scripts are re-compiled.
@@ -54,6 +55,9 @@
     - [x] Implement UI checkbox/toggleswitch.
     - Implement multi-stage controllers:
         - [ ] Implement first versions of this mechanism
+        - [x] Build dynamically the controller from a .html file.
+        - [ ] Change controller from an event in Unity.
+        - [ ] Probably it's necessary to block everything during the period where the 
     - Implement vibrations:
         - [x] Understand how we can make vibrate a device from browser
         - [x] Remove all unnecessary vibrations
@@ -89,8 +93,8 @@
         - [x] Give error when the connection is failed
         - [x] Handle re-connection
         - [x] Handle disconnection
-        - [ ] Use ping to monitor the connection status with NATS/Unity
-        - [ ] Add re-connection logic
+        - [x] Use ping to monitor the connection status with NATS/Unity
+        - [x] Add re-connection logic
         - [ ] Add a debug interface to understand absence of connection (something similar to ping interface for games)
     - Framework to create controllers:
         - [ ] Start at least to think this part of the client.
@@ -98,10 +102,6 @@
 - Exporting:
     - [x] Try to export like unitypackage
     - [ ] During exporting, give the possibility to minify javascript and other files that are retrieved from the webapp.
-
-- Details:
-    - [ ] Restructure all the code that is necessary to handle connection to NATS/Unity.
-    - [ ] Insert the necessary code in ProcessWebSocketServer to exclude unnecesary work when you aren't in unity editor.
 
 ## LINKS AND REFERENCES
 

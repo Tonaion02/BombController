@@ -503,7 +503,7 @@ public class WebSocketHandler : MonoBehaviour
     }
 
     // T: This can be used to send a message to a single client
-    public void send_priv_msg(string client_id, string payload)
+    public void send_priv_msg(string client_id, string subject, string payload)
     {
         #if UNITY_EDITOR
             if (nats_connection == null)
@@ -514,14 +514,14 @@ public class WebSocketHandler : MonoBehaviour
             }
         #endif
 
-        string subject = priv_client_subject + client_id;
+        string final_subject = priv_client_subject + client_id + "." + subject;
 
         try
         {
             // T: DEBUG
-            Debug.Log($"[NATS Sender] Published the private msg {subject} : {payload}");
+            Debug.Log($"[NATS Sender] Published the private msg {final_subject} : {payload}");
 
-            nats_connection.PublishAsync(subject, payload);
+            nats_connection.PublishAsync(final_subject, payload);
         }
         catch (Exception ex)
         {

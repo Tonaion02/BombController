@@ -117,3 +117,9 @@ public class RemoteSoundEvent
 {
     public string sound_id;
 }
+
+[Serializable]
+public class ChangeControllerEvent
+{
+    public string controller_name;
+}

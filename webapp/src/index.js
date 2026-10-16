@@ -26,10 +26,44 @@ let lost_connection_text = null;
 
 function process_priv_msg(msg)
 {
+    // T: Retrieve category of from the subject
+    let first_dot_index = msg.subject.indexOf(".") + 1;
+    const discard_category = msg.subject.substring(first_dot_index);
+    first_dot_index = discard_category.indexOf(".") + 1;
+    const category = discard_category.substring(first_dot_index);
+
     // T: DEBUG
-    console.log(`Received on priv. :${msg}`);
+    console.log(`Received privately: ${category}`);
 
+    // T: Discard when the message is empty
+    if(msg.data == "")
+    {
+        console.warn("Empty message received in process_msg");
+        return;
+    }
 
+    const text_payload = CONN_DATA.string_codec.decode(msg.data);
+    const event = JSON.parse(text_payload);
+
+    // T: DEBUG
+    console.log(event);
+
+    // T: Dispatch messages on the base of the category (START)
+    if (category == CONST.change_controller_category)
+    {
+        const controller_name = event.controller_name;
+
+        // T: DEBUG
+        console.log(`change_controller ${controller_name}`);
+
+        change_controller(controller_name);
+
+        return;
+    }
+    // T: Dispatch messages on the base of the category (END)
+
+    // T: DEBUG
+    console.log(event);
 }
 
 // T: TODO Probably it's necessary to use a private message for reproduction
@@ -437,6 +471,23 @@ function on_rotation_change(event)
     apply_counter_rotation();
 }
 
+
+
+
+
+// T: This part setup the controller (START)
+async function change_controller(controller_name)
+{
+    // T: Make some cleanup
+    document.removeEventListener('deviceorientation', react_deviceorientation);
+    document.removeEventListener('devicemotion', react_devicemotion);
+
+    // T: Retrieve the ip of host of the webapp
+    const target_ip = window.location.hostname;
+
+    await setup_controller(controller_name, target_ip);
+}
+
 // T: TODO This function is used to setup the controller based on a .html
 // file, probably it's necessary to clear all the previous sounds and
 // retrieve new sounds.
@@ -555,6 +606,7 @@ async function on_dom_content_loaded()
     // T: Connect to the 'server'
     connect_to_unity(target_ip);
 }
+// T: This part setup the controller (END)
 
 document.addEventListener('DOMContentLoaded', on_dom_content_loaded);
 
