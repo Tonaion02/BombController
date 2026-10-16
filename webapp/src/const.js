@@ -14,6 +14,7 @@ export const CONST = Object.freeze({
 
     input_send_subject: "input.unity",
     input_receive_subject: "input.client.>",
+    input_priv_receive_subject: "input.priv",
     connection_subject: "connection",
 
     // T: TODO Check if is it possible to substitute that with something that is better suited to categories

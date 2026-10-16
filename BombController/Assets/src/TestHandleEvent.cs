@@ -12,6 +12,8 @@ public class TestHandleEvent : MonoBehaviour
     [SerializeField] private SoundManager sound_manager;
     [SerializeField] private float increment = 0.1f;
 
+    [SerializeField] public string priv_client_id;
+
     private bool forward_dir = false;
     private bool back_dir = false;
     private bool right_dir = false;
@@ -184,5 +186,10 @@ public class TestHandleEvent : MonoBehaviour
     {
         // T: DEBUG
         Debug.Log("New connection detected from TestHandle");
+    }
+
+    public void test_priv_msg()
+    {
+        WebSocketHandler.instance.send_priv_msg(priv_client_id, "");
     }
 }

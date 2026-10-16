@@ -8,12 +8,14 @@ import { CONST } from "./const.js";
 export const CONN_DATA = {
     connection: null,
     sub: null,
+    priv_sub: null,          // T: This is the private hub where a client will subscribe
     client_id: null,
 
     server_host: null,
 
     string_codec: null,
     process_msg: null,
+    process_priv_msg: null,
 };
 
 export async function connect_to_unity(host_ip)
@@ -30,6 +32,14 @@ export async function connect_to_unity(host_ip)
             for await (const msg of CONN_DATA.sub)
             {
                 CONN_DATA.process_msg(msg);
+            }
+        })();
+
+        // T: TODO Move this out in a another fuction
+        (async () => {
+            for await (const priv_msg of CONN_DATA.priv_sub)
+            {
+                CONN_DATA.process_priv_msg(priv_msg);
             }
         })();
         // T: Receive messages and process them (END)
@@ -70,6 +80,8 @@ async function infinite_connect_try()
         await establish_unity_connection(CONN_DATA.client_id);
 
         CONN_DATA.sub = CONN_DATA.connection.subscribe(CONST.input_receive_subject);
+        // T: Subscribe to the private hub
+        CONN_DATA.priv_sub = CONN_DATA.connection.subscribe(CONST.input_priv_receive_subject + CONN_DATA.client_id);
     }
     catch(ex)
     {
@@ -108,7 +120,11 @@ async function monitor_connection_status()
             await establish_unity_connection(CONN_DATA.client_id);
 
             // T: Receive messages and process them (START)
-            CONN_DATA.sub = CONN_DATA.connection.subscribe(CONST.input_receive_subject);            
+            CONN_DATA.sub = CONN_DATA.connection.subscribe(CONST.input_receive_subject);
+            // T: Subscribe to the private hub
+            CONN_DATA.priv_sub = CONN_DATA.connection.subscribe(CONST.input_priv_receive_subject + CONN_DATA.client_id);
+
+
             // T: Here we will try to establish-connection with controller another time (END)
             // T: TODO Duplicated code (END)
 

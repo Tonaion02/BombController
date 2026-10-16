@@ -21,6 +21,7 @@ public class WebSocketHandler : MonoBehaviour
 
     [SerializeField] private string listen_subject = "input.unity.>";
     [SerializeField] private string client_subject = "input.client";
+    [SerializeField] private string priv_client_subject = "input.priv";
     // T: This is used to receive the requests for connection of a new device
     [SerializeField] private string connection_request_subject = "connection";
     [SerializeField] private string disconnection_subject = "$SYS.ACCOUNT.*.DISCONNECT";
@@ -498,6 +499,34 @@ public class WebSocketHandler : MonoBehaviour
         {
             // T: ERROR log if publishing fails
             Debug.LogError($"[NATS Sender] Failed to publish message: {ex.Message}");
+        }
+    }
+
+    // T: This can be used to send a message to a single client
+    public void send_priv_msg(string client_id, string payload)
+    {
+        #if UNITY_EDITOR
+            if (nats_connection == null)
+            {
+                // T: DEBUG
+                Debug.LogWarning("[NATS Sender] Connection is not ready yet.");
+                return;
+            }
+        #endif
+
+        string subject = priv_client_subject + client_id;
+
+        try
+        {
+            // T: DEBUG
+            Debug.Log($"[NATS Sender] Published the private msg {subject} : {payload}");
+
+            nats_connection.PublishAsync(subject, payload);
+        }
+        catch (Exception ex)
+        {
+            // T: ERROR log if publishing fails
+            Debug.LogError($"[NATS Sender] Failed to publish private message: {ex.Message}");
         }
     }
 }

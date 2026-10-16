@@ -30,6 +30,7 @@
     - [ ] Is it possible to establish a priority for messages?
     - [ ] Is it necessary to establish a limit of messages that are processed in each frame?
     - [x] Pass to UnityEvent, so that function that responds to events can be also established from Unity UI.
+    - [ ] Understands how hubs are handled(especially how inactive hubs are handled...).
 
 - WebServer:
     - [ ] Pass to a real WebServer

@@ -24,6 +24,12 @@ let lost_connection_text = null;
 
 
 
+function process_priv_msg(msg)
+{
+    // T: DEBUG
+    console.log(`Received on priv. :${msg}`);
+}
+
 function process_msg(msg)
 {
     // T: Retrieve category of from the subject
@@ -449,6 +455,7 @@ function on_dom_content_loaded()
     CONN_DATA.string_codec = StringCodec();
     // T: Setup the callback for messages that are received
     CONN_DATA.process_msg = process_msg;
+    CONN_DATA.process_priv_msg = process_priv_msg;
 
     // T: Sound part
     init_sound_manager();
