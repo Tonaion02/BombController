@@ -28,8 +28,12 @@ function process_priv_msg(msg)
 {
     // T: DEBUG
     console.log(`Received on priv. :${msg}`);
+
+
 }
 
+// T: TODO Probably it's necessary to use a private message for reproduction
+// of sounds and vibrations. Probably it can be useful to make multiple of them.
 function process_msg(msg)
 {
     // T: Retrieve category of from the subject
@@ -433,29 +437,32 @@ function on_rotation_change(event)
     apply_counter_rotation();
 }
 
-// T: TODO Retrieve all the elements that represents working analog sticks
-function on_dom_content_loaded()
+// T: TODO This function is used to setup the controller based on a .html
+// file, probably it's necessary to clear all the previous sounds and
+// retrieve new sounds.
+async function setup_controller(controller_name, target_ip)
 {
-    if (! window.isSecureContext)
+    let config_file = null;
+    if (controller_name != null)
     {
-        // T: Fatal Error
-        console.Error("The context isn't secure, missing certificates");
-        return;
+        // T: Retrieve the .html file that represent the controller
+        config_file = await fetch(controller_name);
+        // config_file = await config_file.json();
+        config_file = await config_file.text();
+
+        const root_controller_div = document.getElementById(CONST.controller_root_div_id);
+        // root_controller_div.innerHTML = config_file.elements;
+        root_controller_div.innerHTML = config_file;
+
+        // T: DEBUG
+        console.log(config_file);
     }
-    else
+    else // T: TODO Handle this situation in a normal way
     {
         // T: DEBUG
-        console.log("The context is secure");
+        console.log("Not specified the controller(2)");
+        return;
     }
-
-    // T: Retrieve the ip of host of the webapp
-    const target_ip = window.location.hostname;
-
-    // T: Setup string_codec
-    CONN_DATA.string_codec = StringCodec();
-    // T: Setup the callback for messages that are received
-    CONN_DATA.process_msg = process_msg;
-    CONN_DATA.process_priv_msg = process_priv_msg;
 
     // T: Sound part
     init_sound_manager();
@@ -465,17 +472,6 @@ function on_dom_content_loaded()
     apply_counter_rotation();
 
     setup_input();
-
-    // T: DEBUG
-    // activate_debug_overlay();
-
-    // T: DEBUG
-    eruda.init();
-
-    overlay = document.getElementsByClassName("overlay")[0];
-    success_connection_text = document.getElementsByClassName("success-text")[0];
-    error_connection_text = document.getElementsByClassName("error-text")[0];
-    lost_connection_text = document.getElementsByClassName("lost-conn-text")[0];
 
     // T: Deactivate vibration for elements of dpad
     deactivate_vibration();
@@ -502,6 +498,59 @@ function on_dom_content_loaded()
         window.addEventListener('devicemotion', react_devicemotion);
     }
     // T: Attach event listeners to track events generations (END)
+}
+
+// T: TODO Retrieve all the elements that represents working analog sticks
+async function on_dom_content_loaded()
+{
+    if (! window.isSecureContext)
+    {
+        // T: Fatal Error
+        console.Error("The context isn't secure, missing certificates");
+        return;
+    }
+    else
+    {
+        // T: DEBUG
+        console.log("The context is secure");
+    }
+
+    // T: Retrieve the ip of host of the webapp
+    const target_ip = window.location.hostname;
+
+    // T: Setup string_codec
+    CONN_DATA.string_codec = StringCodec();
+    // T: Setup the callback for messages that are received
+    CONN_DATA.process_msg = process_msg;
+    CONN_DATA.process_priv_msg = process_priv_msg;
+
+    // T: DEBUG
+    eruda.init();
+
+    // T: DEBUG
+    // activate_debug_overlay();
+
+    overlay = document.getElementsByClassName("overlay")[0];
+    success_connection_text = document.getElementsByClassName("success-text")[0];
+    error_connection_text = document.getElementsByClassName("error-text")[0];
+    lost_connection_text = document.getElementsByClassName("lost-conn-text")[0];
+
+    // T: Retrieve from query parameters what is the first controller (START)
+    const url_parameter = new URLSearchParams(window.location.search);
+
+    let config_file_name = null;
+    if (url_parameter.has('controller'))
+    {
+        config_file_name = url_parameter.get('controller');
+        await setup_controller(config_file_name, target_ip);
+    }
+    else
+    {
+        // T: DEBUG
+        console.log("Not specified the controller(1)");
+        return;
+    }
+    // T: Retrieve from query parameters what is the first controller (END)    
 
     // T: Connect to the 'server'
     connect_to_unity(target_ip);
