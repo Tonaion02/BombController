@@ -13,6 +13,7 @@ public class TestHandleEvent : MonoBehaviour
     [SerializeField] private float increment = 0.1f;
 
     [SerializeField] public string priv_client_id;
+    [SerializeField] public string controller_name = "config2.html";
 
     private bool forward_dir = false;
     private bool back_dir = false;
@@ -191,7 +192,8 @@ public class TestHandleEvent : MonoBehaviour
     public void test_priv_msg()
     {
         ChangeControllerEvent change_controller_event = new ChangeControllerEvent();
-        change_controller_event.controller_name = "config2.html";
+        // change_controller_event.controller_name = "config2.html";
+        change_controller_event.controller_name = controller_name;
 
         WebSocketHandler.instance.send_priv_msg(priv_client_id, "change_controller", JsonUtility.ToJson(change_controller_event));
     }

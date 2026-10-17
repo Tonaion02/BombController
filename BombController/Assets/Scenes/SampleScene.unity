@@ -2464,7 +2464,7 @@ Transform:
   m_GameObject: {fileID: 1216977005}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 3.22, y: 0, z: -5.1873}
+  m_LocalPosition: {x: 4340, y: 190, z: -387}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -3131,7 +3131,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::TestHandleEvent
   sound_manager: {fileID: 1579432688}
   increment: 0.1
-  priv_client_id: 
+  priv_client_id: 7
+  controller_name: config2.html
   display_acc: {fileID: 1992535700}
 --- !u!65 &1594501454
 BoxCollider:
