@@ -1,0 +1,76 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &3474642634598703128
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 7119048658206038032}
+  - component: {fileID: 4040855325544909240}
+  m_Layer: 0
+  m_Name: BombControllerListeners
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &7119048658206038032
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3474642634598703128}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 872.2296, y: 9.7436, z: -15.70668}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &4040855325544909240
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3474642634598703128}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8d776a0131f2df84eb1d6b3f721fc32f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BombControllerListeners
+  on_button_pressed:
+    m_PersistentCalls:
+      m_Calls: []
+  on_button_released:
+    m_PersistentCalls:
+      m_Calls: []
+  on_checkbox_change_state:
+    m_PersistentCalls:
+      m_Calls: []
+  on_radio_button_change_state:
+    m_PersistentCalls:
+      m_Calls: []
+  on_slider_moved:
+    m_PersistentCalls:
+      m_Calls: []
+  on_analog_stick_moved:
+    m_PersistentCalls:
+      m_Calls: []
+  on_raw_device_rotation:
+    m_PersistentCalls:
+      m_Calls: []
+  on_device_acceleration:
+    m_PersistentCalls:
+      m_Calls: []
+  on_new_connection:
+    m_PersistentCalls:
+      m_Calls: []
+  on_close_connection:
+    m_PersistentCalls:
+      m_Calls: []

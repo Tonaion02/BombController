@@ -1,0 +1,55 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <ServerOutputDir>$(MSBuildProjectDirectory)\Assets\StreamingAssets\WebSocketServer</ServerOutputDir>
+    <!-- Prevent .NET from compiling Unity C# scripts found in subfolders -->
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="NATS.Client.Core" Version="2.5.0" />
+    <PackageReference Include="QRCoder" Version="1.8.0"/>
+  </ItemGroup>
+
+  <Target Name="OrganizePlugins" AfterTargets="Publish">
+    <PropertyGroup>
+      <PluginsDir>$(MSBuildProjectDirectory)\Assets\Plugins</PluginsDir>
+    </PropertyGroup>
+
+    <ItemGroup>
+      <QRCoderFiles Include="$(PublishDir)QRCoder*.dll" />
+      <NatsFiles Include="$(PublishDir)NATS*.dll; $(PublishDir)System.IO.Pipelines.dll; $(PublishDir)System.Threading.Channels.dll" />
+    </ItemGroup>
+
+    <!-- Create destination directories -->
+    <MakeDir Directories="$(PluginsDir)\QRCoder; $(PluginsDir)\NATS" />
+
+    <!-- Move QRCoder DLLs -->
+    <Move SourceFiles="@(QRCoderFiles)" DestinationFolder="$(PluginsDir)\QRCoder" />
+
+    <!-- Move NATS and its core network dependencies -->
+    <Move SourceFiles="@(NatsFiles)" DestinationFolder="$(PluginsDir)\NATS" />
+
+    <!-- Clean remaining DLLs in base directory if needed -->
+    <Message Text="[Publish] Organized dependencies into Assets/Plugins" Importance="high" />
+  </Target>
+
+  <Target Name="FetchNatsServer" BeforeTargets="Build" Condition="!Exists('$(ServerOutputDir)\nats-server.exe')">
+    <PropertyGroup>
+      <NatsVersion>v2.10.12</NatsVersion>
+      <ServerZip>nats-server-$(NatsVersion)-windows-amd64.zip</ServerZip>
+      <ServerUrl>https://github.com/nats-io/nats-server/releases/download/$(NatsVersion)/$(ServerZip)</ServerUrl>
+    </PropertyGroup>
+
+    <Message Text="[NATS Setup] Downloading nats-server.exe into StreamingAssets/WebSocketServer..." Importance="high" />
+    <MakeDir Directories="$(ServerOutputDir)" Condition="!Exists('$(ServerOutputDir)')" />
+    <DownloadFile SourceUrl="$(ServerUrl)" DestinationFolder="$(MSBuildProjectDirectory)" />
+    <Unzip SourceFiles="$(MSBuildProjectDirectory)\$(ServerZip)" DestinationFolder="$(MSBuildProjectDirectory)\temp_nats" />
+    <Move SourceFiles="$(MSBuildProjectDirectory)\temp_nats\nats-server-$(NatsVersion)-windows-amd64\nats-server.exe" 
+          DestinationFolder="$(ServerOutputDir)" />
+    <RemoveDir Directories="$(MSBuildProjectDirectory)\temp_nats" />
+    <Delete Files="$(MSBuildProjectDirectory)\$(ServerZip)" />
+  </Target>
+
+</Project>
