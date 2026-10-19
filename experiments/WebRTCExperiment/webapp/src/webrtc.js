@@ -236,7 +236,49 @@ function send_msg(action, value)
 
 function process_msg(msg)
 {
+    // T: Retrieve category of from the subject
+    let first_dot_index = msg.subject.indexOf(".") + 1;
+    const discard_category = msg.subject.substring(first_dot_index);
+    first_dot_index = discard_category.indexOf(".") + 1;
+    const category = discard_category.substring(first_dot_index);
 
+    // T: DEBUG
+    console.log(`Received: ${category}`);
+
+    // T: Discard when the message is empty
+    if(msg.data == "")
+    {
+        console.warn("Empty message received in process_msg");
+        return;
+    }
+
+    // T: Decode the payload from uint8 to json
+    const text_payload = CONN_DATA.string_codec.decode(msg.data);
+    // T: Parse event from json
+    const event = JSON.parse(text_payload);
+
+    // T: DEBUG
+    console.log(event);
+
+    if (category == "webrtc_answer")
+    {
+        // T: DEBUG
+        // console.log("webrtc_answer");
+
+        recv_answer(event);
+    }
+    else if (category == "webrtc_candidate")
+    {
+        // T: DEBUG
+        // console.log("webrtc_candidate");
+
+        recv_candidate(event);
+    }
+    else
+    {
+        // T: DEBUG
+        console.log(`Not handled category: ${category}`);
+    }
 }
 
 function process_priv_msg(msg)
@@ -264,7 +306,7 @@ async function webrtc_connect_to_unity(client_ip, target_ip)
     WEB_RTC_CONN.connection = new RTCPeerConnection({ iceServers: [] });
 
     WEB_RTC_CONN.connection.onicecandidate = webrtc_on_ice_candidate;
-    WEB_RTC_CONN.connection.ondatachannel = webrtc_on_data_channel;
+    // WEB_RTC_CONN.connection.ondatachannel = webrtc_on_data_channel;
 
     // T: TODO Give a better name to the channel?
     WEB_RTC_CONN.data_channel = WEB_RTC_CONN.connection.createDataChannel("data");
@@ -283,6 +325,7 @@ async function webrtc_connect_to_unity(client_ip, target_ip)
     const webrtc_offer_conn = {
         sdp: offer.sdp
     };
+
     send_msg("webrtc_offer", webrtc_offer_conn);
 }
 
@@ -298,6 +341,7 @@ function webrtc_on_message_data_channel(event)
     console.log("[WebApp] WebRTC Message");
 }
 
+// T: TODO Check if we need to add the RTCIceCandidate here... I think yes
 function webrtc_on_ice_candidate(event)
 {
     // T: DEBUG
@@ -321,40 +365,33 @@ function webrtc_on_ice_candidate(event)
         sdpMLineIndex: event.candidate.sdpMLineIndex
     };
 
+    // T: Add the candidate here
+    WEB_RTC_CONN.connection.addIceCandidate(event.candidate);
+
+    // T: Send the RTCIceCandidate to the other peer
     send_msg("webrtc_candidate", webrtc_candidate);
 }
 
-function webrtc_on_data_channel(event)
-{
-    WEB_RTC_CONN.data_channel = event.channel;
-    WEB_RTC_CONN.data_channel.onmessage = WEB_RTC_CONN.process_msg;
-}
-
-
-
-
-
-async function webrtc_handle_signaling(data)
+async function recv_answer(event)
 {
     // T: DEBUG
-    console.log("webrtc_handle_signaling");
+    console.log("received answer");
 
-    if (data.type == "offer")
-    {
-        await WEB_RTC_CONN.connection.setRemoteDescription(new RTCSessionDescription({ type: 'offer', sdp: data.sdp }));
-        const answer = await WEB_RTC_CONN.connection.createAnswer();
-        await WEB_RTC_CONN.connection.setLocalDescription(answer);
+    const sess_desc = new RTCSessionDescription
+    ({
+        type: "answer",
+        sdp: event.sdp
+    });
 
-        send_msg("peer_connection", answer.sdp);
-    }
-    else if (data.type == "candidate")
-    {
-        await WEB_RTC_CONN.connection.addIceCandidate(new RTCIceCandidate({
-            candidate: data.candidate,
-            sdpMid: data.sdpMid,
-            sdpMLineIndex: data.sdpMLineIndex
-        }));
-    }
+    await WEB_RTC_CONN.connection.setRemoteDescription(sess_desc);
+}
+
+function recv_candidate(web_rtc_candidate_event)
+{
+    // T: DEBUG
+    console.log("received candidate");
+
+    WEB_RTC_CONN.connection.addIceCandidate(web_rtc_candidate_event);
 }
 
 function webrtc_process_msg(msg)

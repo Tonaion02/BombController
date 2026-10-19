@@ -24,4 +24,5 @@ public class BombControllerListeners : MonoBehaviour
 
     [Header("WebRTC")]
     public UnityEvent<WebRTCOfferEvent>         on_web_rtc_offer;
+    public UnityEvent<WebRTCCandidateEvent>     on_web_rtc_candidate;
 }

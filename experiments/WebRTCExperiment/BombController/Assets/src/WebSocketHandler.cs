@@ -365,8 +365,8 @@ public class WebSocketHandler : MonoBehaviour
                     // T: DEBUG
                     Debug.Log("[NATS Receiver] WebRTC Candidate");
 
-                    // WebRTCOfferEvent web_rtc_offer_event = JsonUtility.FromJson<WebRTCOfferEvent>(msg.Data);
-                    // active_listeners.on_web_rtc_offer?.Invoke(web_rtc_offer_event);
+                    WebRTCCandidateEvent web_rtc_candidate_event = JsonUtility.FromJson<WebRTCCandidateEvent>(msg.Data);
+                    active_listeners.on_web_rtc_candidate?.Invoke(web_rtc_candidate_event);
                 break;
 
                 // T: WEBRTC (END)

@@ -131,3 +131,17 @@ public class WebRTCOfferEvent
 {
     public string sdp;
 }
+
+[Serializable]
+public class WebRTCCandidateEvent
+{
+    public string candidate;
+    public string sdpMid;
+    public int sdpMLineIndex;
+}
+
+[Serializable]
+public class WebRTCAnswer
+{
+    public string sdp;
+}
