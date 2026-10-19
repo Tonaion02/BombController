@@ -76,17 +76,6 @@ class DataChannelSample : MonoBehaviour
         // T: DEBUG
         Debug.Log("on_ice_candidate");
 
-        if (candidate == null)
-        {
-            // T: DEBUG
-            // Debug.Log("candidate == null");
-        }
-        else
-        {
-            // T: DEBUG
-            // Debug.Log($"candidate: {candidate.Candidate}, sdpMid: {candidate.SdpMid}, sdpMLineIndex: {candidate.SdpMLineIndex}");
-        }
-
         WebRTCCandidateEvent web_rtc_candidate_event = new WebRTCCandidateEvent
         {
             candidate = candidate.Candidate,
@@ -94,7 +83,6 @@ class DataChannelSample : MonoBehaviour
             sdpMLineIndex = candidate.SdpMLineIndex ?? 0
         };
 
-        // T: TODO Send your RTCIceCandidate to the WebApp
         WebSocketHandler.instance.send_msg("webrtc_candidate", JsonUtility.ToJson(web_rtc_candidate_event));
     }
 

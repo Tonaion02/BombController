@@ -341,7 +341,6 @@ function webrtc_on_message_data_channel(event)
     console.log("[WebApp] WebRTC Message");
 }
 
-// T: TODO Check if we need to add the RTCIceCandidate here... I think yes
 function webrtc_on_ice_candidate(event)
 {
     // T: DEBUG
@@ -364,9 +363,6 @@ function webrtc_on_ice_candidate(event)
         sdpMid: event.candidate.sdpMid,
         sdpMLineIndex: event.candidate.sdpMLineIndex
     };
-
-    // T: Add the candidate here
-    WEB_RTC_CONN.connection.addIceCandidate(event.candidate);
 
     // T: Send the RTCIceCandidate to the other peer
     send_msg("webrtc_candidate", webrtc_candidate);
