@@ -10,7 +10,6 @@ using UnityEngine.UI;
 
 
 // T: TODO Substitute the send on WebSocket with possibility to send private message
-// T: TODO Implement everything that is necessary
 class WebRTCHandler : MonoBehaviour
 {
     private RTCPeerConnection connection;
@@ -87,23 +86,10 @@ class WebRTCHandler : MonoBehaviour
         Debug.Log("[WebRTC] Data channel closed.");
     }
 
-    private void on_message(byte[] bytes)
-    {
-        // T: Convert an array of bytes in a string in UTF8 format
-        string text_message = System.Text.Encoding.UTF8.GetString(bytes);
-
-        // T: DEBUG
-        Debug.Log($"[WebRTC] Received message: {text_message}");
-    }
-
+    // T: TODO Remove this is only for testing
     public void test_webrtc_send_msg()
     {
-        send_msg("test_webrtc_send_msg");
-    }
-
-    public void send_msg(string msg)
-    {
-        data_channel.Send(msg);
+        data_channel.Send("test_webrtc_send_msg");
     }
 
     public void recv_candidate(WebRTCCandidateEvent web_rtc_candidate_event)
@@ -165,6 +151,28 @@ class WebRTCHandler : MonoBehaviour
         WebSocketHandler.instance.send_msg("webrtc_answer", JsonUtility.ToJson(web_rtc_answer));
         // T: Send the asnwer back to the client (END)
     }
+
+
+
+    private void on_message(byte[] bytes)
+    {
+        // T: Convert an array of bytes in a string in UTF8 format
+        string text_message = System.Text.Encoding.UTF8.GetString(bytes);
+
+        // T: DEBUG
+        Debug.Log($"[WebRTC] Received message: {text_message}");
+    }
+
+    public void send_msg(string action, string value)
+    {
+        string msg = $"{{action:{action},value:{value}}}";
+        data_channel.Send(msg);
+
+        // data_channel.Send(msg);
+    }
+
+
+
 
 
 

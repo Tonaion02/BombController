@@ -404,9 +404,13 @@ function webrtc_process_msg(msg)
 
 function webrtc_send_msg(action, value)
 {
+    // T: DEBUG
+    console.log(`[WebRTC] Sending ${action} : ${value}`);
 
+    WEB_RTC_CONN.data_channel.send(`{action:${action},value:${value}}`);
 }
 
+// T: TODO Remove this is only for testing
 function test_webrtc_send_msg()
 {
     WEB_RTC_CONN.data_channel.send("Eh ciao ciao ciao!");

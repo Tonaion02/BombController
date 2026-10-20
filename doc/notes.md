@@ -99,6 +99,20 @@
     - Framework to create controllers:
         - [ ] Start at least to think this part of the client.
 
+- Experimenting:
+    - WebRTC:
+        - [x] Study WebRTC protocol.
+        - [x] Implement basic communication between Unity and a WebApp.
+        - [ ] Implement the possibility to handle N connections from Unity.
+        - [x] Test localtunnel.
+        - [x] Test FireBase tunneling.
+        - [ ] Use FireBase tunneling for WebSocketServer traffic.
+        - [ ] Test if FireBase tunneling is too slow.
+        - [ ] Clean the solution.
+        - [ ] Hide differences between WebRTC and WebSocket to make every single feature work also on this.
+        - [ ] Create a scene that is specific for this experiment.
+        - [ ] Include this code in the original Unity project.
+
 - Exporting:
     - [x] Try to export like unitypackage
     - [ ] During exporting, give the possibility to minify javascript and other files that are retrieved from the webapp.
@@ -114,7 +128,7 @@
 |  | https://stackoverflow.com/questions/56769428/device-orientation-using-quaternion |  |
 | SWS(Static Web Server) | https://static-web-server.net/v3/download-install | It's a web server based on Rust |
 | On position calculated with acceleration | https://gist.github.com/micahstubbs/0d7ac58c57c9cd663de5ae136e8bc405 |  |
-|  |  |  |
+| On WebRTC protocol | https://webrtc.org/ |  |
 |  |  |  |
 |  |  |  |
 |  |  |  |
@@ -186,3 +200,37 @@ source = camera.pos + dp
 Vector3 direction = Vector3.Forward * camera.rotation * recenterQuat * phoneQuat 
 Physics.Raycast(source, direction, out hit) // sul coordsarea
 virtualPoint = hit
+
+## WebRTC Experiment
+
+This is necessary instruction to run the development version of the experiment for WebRTC
+
+```bash
+git clone git@github.com:Tonaion02/BombController.git
+
+cd experiments
+cd WebRTCExperiment
+
+cd BombController
+
+# Retrieve all the dependencies that are necessary to make working NATS
+dotnet publish Dependencies.csproj -c Release -o Assets/Plugins/NATS
+
+cd ..
+
+cd webapp
+
+# Install necessary packages
+npm install
+
+# Start the webserver
+npm start
+
+# Start the tunneling for WebServer
+npx cloudflared tunnel --url http://localhost:8081
+
+# Start the tunneling for WebSocketServer
+npx cloudflared tunnel --url http://localhost:8080
+
+# Start the game on pc and connect to the webapp with another device
+```

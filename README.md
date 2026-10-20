@@ -38,7 +38,7 @@ cd webapp
 # Start the webserver
 
 npm install
-npm start
+npm start_secure
 ```
 
 Open the Unity project BombController and start the game. All the other things of setup are done by Unity.
