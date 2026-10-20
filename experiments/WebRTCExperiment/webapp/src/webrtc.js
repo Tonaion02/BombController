@@ -335,10 +335,16 @@ function webrtc_on_open_data_channel()
     console.log("[WebApp] WebRTC Direct Data Channel Opened!");
 }
 
+function webrtc_on_close_data_channel()
+{
+
+}
+
 function webrtc_on_message_data_channel(event)
 {
     // T: DEBUG
     console.log("[WebApp] WebRTC Message");
+    console.log(event);
 }
 
 function webrtc_on_ice_candidate(event)
@@ -401,6 +407,12 @@ function webrtc_send_msg(action, value)
 
 }
 
+function test_webrtc_send_msg()
+{
+    WEB_RTC_CONN.data_channel.send("Eh ciao ciao ciao!");
+}
+
+
 
 
 
@@ -426,6 +438,11 @@ async function on_dom_content_load()
 
     WEB_RTC_CONN.process_msg = webrtc_process_msg;
     await webrtc_connect_to_unity(CONN_DATA.client_ip, target_ip);
+
+    const button = document.getElementById("button_id_1");
+    button.addEventListener("click", () => {
+        test_webrtc_send_msg();
+    });
 }
 
 document.addEventListener('DOMContentLoaded', on_dom_content_load);
