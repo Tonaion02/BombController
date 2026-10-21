@@ -106,7 +106,7 @@
         - [ ] Implement the possibility to handle N connections from Unity.
         - [x] Test localtunnel.
         - [x] Test FireBase tunneling.
-        - [ ] Use FireBase tunneling for WebSocketServer traffic.
+        - [x] Use FireBase tunneling for WebSocketServer traffic.
         - [ ] Test if FireBase tunneling is too slow.
         - [ ] Clean the solution.
         - [ ] Hide differences between WebRTC and WebSocket to make every single feature work also on this.
@@ -228,9 +228,6 @@ npm start
 
 # Start the tunneling for WebServer
 npx cloudflared tunnel --url http://localhost:8081
-
-# Start the tunneling for WebSocketServer
-npx cloudflared tunnel --url http://localhost:8080
 
 # Start the game on pc and connect to the webapp with another device
 ```

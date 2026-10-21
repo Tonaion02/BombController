@@ -26,11 +26,17 @@ public class QRCodeDisplayer : MonoBehaviour
     private void display_qr_code(StartedWebSocketServerEvent started_web_socket_event)
     {
         string target_ip = get_local_ip_address();
-        string http_addr = "https://" + target_ip + ":8081/src/index.html";
+        // string http_addr = "https://" + target_ip + ":8081/src/index.html";
+
+        string url = "https://" + target_ip + $":8081/src/webrtc.html?websocket={started_web_socket_event.url}";
+
+        // T: DEBUG
+        Debug.Log($"final url: {url}");
 
         using (QRCodeGenerator qr_generator = new QRCodeGenerator())
         {
-            QRCodeData qr_code_data = qr_generator.CreateQrCode(http_addr, QRCodeGenerator.ECCLevel.Q);
+            // QRCodeData qr_code_data = qr_generator.CreateQrCode(http_addr, QRCodeGenerator.ECCLevel.Q);
+            QRCodeData qr_code_data = qr_generator.CreateQrCode(url, QRCodeGenerator.ECCLevel.Q);
 
             // 2. Get QR code as raw PNG byte array (pure C#, no System.Drawing needed)
             PngByteQRCode qr_code = new PngByteQRCode(qr_code_data);
@@ -49,7 +55,8 @@ public class QRCodeDisplayer : MonoBehaviour
         }
     }
 
-    private static string get_local_ip_address()
+    // T: TODO Duplicated function, probably useful to move to another part
+    public static string get_local_ip_address()
     {
         try
         {

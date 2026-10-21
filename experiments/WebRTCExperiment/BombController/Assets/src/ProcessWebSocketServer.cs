@@ -2,6 +2,8 @@ using System;
 using System.Diagnostics;
 using System.IO;
 using System.Threading.Tasks;
+using System.Net;
+using System.Net.Sockets;
 using UnityEngine;
 using Debug = UnityEngine.Debug;
 
@@ -13,8 +15,14 @@ using Debug = UnityEngine.Debug;
     using UnityEditor;
 #endif
 
-public class StartedWebSocketServerEvent {}
+public class StartedWebSocketServerEvent {
+    public string url;
+}
 
+// T: TODO It's necessary to introduce options for the modality that you decided to use:
+// - mode=1: Classical, using https and wss for communication giving the possibility to install a certificate in local
+// - mode=2: WebRTC, where you use tunneling for http and ws, ws is only used at the beginning for the initial signaling phase.
+// Then only WebRTC will be used to exchange messages between WebApp and Unity.
 public class ProcessWebSocketServer : MonoBehaviour
 {
     private static ProcessWebSocketServer instance;
@@ -26,6 +34,7 @@ public class ProcessWebSocketServer : MonoBehaviour
     // T: TODO Now it's useless, decide if you want to implement it later or remove it directly
     // [SerializeField] private bool disable_tls = true;
     [SerializeField] private bool nats_shell = false;
+    [SerializeField] private int mode = 2;
 
     // T: TODO Make possible to customize these variables
     private int ping_interval = 10;
@@ -83,15 +92,9 @@ public class ProcessWebSocketServer : MonoBehaviour
         string server_path = Path.Combine(server_dir, server_executable_name);
         string config_path = Path.Combine(server_dir, "nats_websockets.conf");
 
-        // T: Build paths that are necessary to find certificates (START)
-        string certs_dir = Path.Combine(Application.streamingAssetsPath, "certs");
-        string cert_path = Path.Combine(certs_dir, "cert.pem").Replace("\\", "/");
-        string key_path = Path.Combine(certs_dir, "key.pem").Replace("\\", "/");
-        // T: Build paths that are necessary to find certificates (END)
-
         try
         {
-            // Ensure folder exists before writing config
+            // T: Ensure folder exists before writing config
             Directory.CreateDirectory(server_dir);
 
             if (!File.Exists(server_path))
@@ -100,40 +103,93 @@ public class ProcessWebSocketServer : MonoBehaviour
                 return;
             }
 
-            if(!File.Exists(cert_path) || !File.Exists(key_path))
+            string config_content = null;
+
+            if (mode == 1)
             {
-                // T: DEBUG
-                Debug.LogError($"[NATS Server] Missing certificates");
-                return;
+                // T: Build paths that are necessary to find certificates (START)
+                string certs_dir = Path.Combine(Application.streamingAssetsPath, "certs");
+                string cert_path = Path.Combine(certs_dir, "cert.pem").Replace("\\", "/");
+                string key_path = Path.Combine(certs_dir, "key.pem").Replace("\\", "/");
+                // T: Build paths that are necessary to find certificates (END)
+
+                if(!File.Exists(cert_path) || !File.Exists(key_path))
+                {
+                    // T: DEBUG
+                    Debug.LogError($"[NATS Server] Missing certificates");
+                    return;
+                }
+
+                config_content = $"ping_interval: \"{ping_interval}s\"\n" +
+                    $"ping_max: {ping_max}\n\n" +
+                    "system_account: SYS\n\n" +
+                    "accounts {\n" +
+                    "  SYS: {\n" +
+                    "    users: [ { user: \"sys_user\" } ]\n" +
+                    "    exports: [\n" +
+                    "      { stream: \"$SYS.ACCOUNT.>\" }\n" +
+                    "    ]\n" +
+                    "  }\n" +
+                    "  DEFAULT: {\n" +
+                    "    users: [ { user: \"guest_user\" } ]\n" +
+                    "    imports: [\n" +
+                    "      { stream: { account: SYS, subject: \"$SYS.ACCOUNT.>\" } }\n" +
+                    "    ]\n" +
+                    "  }\n" +
+                    "}\n\n" +
+                    "no_auth_user: \"guest_user\"\n\n" +
+                    "websocket {\n" +
+                    $"  port: {websocket_port}\n" +
+                    "  no_tls: false\n" +
+                    "  tls {\n" +
+                    $"    cert_file: \"{cert_path}\"\n" +
+                    $"    key_file: \"{key_path}\"\n" +
+                    "  }\n" +
+                    "}";
+
+                second_part_start_nats_server_async(config_path, config_content, server_path, null);
             }
+            else if (mode == 2)
+            {
+                config_content = $"ping_interval: \"{ping_interval}s\"\n" +
+                    $"ping_max: {ping_max}\n\n" +
+                    "system_account: SYS\n\n" +
+                    "accounts {\n" +
+                    "  SYS: {\n" +
+                    "    users: [ { user: \"sys_user\" } ]\n" +
+                    "    exports: [\n" +
+                    "      { stream: \"$SYS.ACCOUNT.>\" }\n" +
+                    "    ]\n" +
+                    "  }\n" +
+                    "  DEFAULT: {\n" +
+                    "    users: [ { user: \"guest_user\" } ]\n" +
+                    "    imports: [\n" +
+                    "      { stream: { account: SYS, subject: \"$SYS.ACCOUNT.>\" } }\n" +
+                    "    ]\n" +
+                    "  }\n" +
+                    "}\n\n" +
+                    "no_auth_user: \"guest_user\"\n\n" +
+                    "websocket {\n" +
+                    $"  port: {websocket_port}\n" +
+                    "  no_tls: true\n" +
+                    "}";
 
-            string config_content = $"ping_interval: \"{ping_interval}s\"\n" +
-                $"ping_max: {ping_max}\n\n" +
-                "system_account: SYS\n\n" +
-                "accounts {\n" +
-                "  SYS: {\n" +
-                "    users: [ { user: \"sys_user\" } ]\n" +
-                "    exports: [\n" +
-                "      { stream: \"$SYS.ACCOUNT.>\" }\n" +
-                "    ]\n" +
-                "  }\n" +
-                "  DEFAULT: {\n" +
-                "    users: [ { user: \"guest_user\" } ]\n" +
-                "    imports: [\n" +
-                "      { stream: { account: SYS, subject: \"$SYS.ACCOUNT.>\" } }\n" +
-                "    ]\n" +
-                "  }\n" +
-                "}\n\n" +
-                "no_auth_user: \"guest_user\"\n\n" +
-                "websocket {\n" +
-                $"  port: {websocket_port}\n" +
-                "  no_tls: false\n" +
-                "  tls {\n" +
-                $"    cert_file: \"{cert_path}\"\n" +
-                $"    key_file: \"{key_path}\"\n" +
-                "  }\n" +
-                "}";
+                CloudFlareTunnel cloud_flare_tunnel = new CloudFlareTunnel();
+                // cloud_flare_tunnel.on_open_tunnel = second_part_start_nats_server_async;
+                cloud_flare_tunnel.on_open_tunnel += (CloudFlareTunnel cloud_flare_tunnel) => {
+                    second_part_start_nats_server_async(config_path, config_content, server_path, cloud_flare_tunnel.tunnel_url);
+                };
+                cloud_flare_tunnel.open_tunnel(8080);
+            }
+        }
+        catch (Exception ex)
+        {
+            Debug.LogError($"[NATS Server] Exception during startup: {ex}");
+        }
+    }
 
+    private void second_part_start_nats_server_async(string config_path, string config_content, string server_path, string websocket_url)
+    {
             File.WriteAllText(config_path, config_content);
 
             ProcessStartInfo start_info;
@@ -168,7 +224,7 @@ public class ProcessWebSocketServer : MonoBehaviour
             {
                 server_process.OutputDataReceived += (sender, e) =>
                 {
-                    if (!string.IsNullOrEmpty(e.Data))
+                    if (! string.IsNullOrEmpty(e.Data))
                     {
                         // T: DEBUG
                         Debug.Log($"[NATS Log] {e.Data}");
@@ -177,7 +233,7 @@ public class ProcessWebSocketServer : MonoBehaviour
 
                 server_process.ErrorDataReceived += (sender, e) =>
                 {
-                    if (!string.IsNullOrEmpty(e.Data))
+                    if (! string.IsNullOrEmpty(e.Data))
                     {
                         if (e.Data.Contains("[ERR]") || e.Data.Contains("[FTL]"))
                             Debug.LogError($"[NATS Error] {e.Data}");
@@ -197,18 +253,20 @@ public class ProcessWebSocketServer : MonoBehaviour
                 server_process.BeginErrorReadLine();
             }
 
+            string final_url = $"wss://{get_local_ip_address()}:{websocket_port}";
+            if (websocket_url != null)
+            {
+                final_url = websocket_url.Replace("https://", "wss://") + $":{websocket_port}";
+            }
+
             // T: DEBUG
             // T: TODO Substitute with the right address to open...
-            Debug.Log($"[NATS Server] Running on WebSocket port wss://localhost:{websocket_port}");
+            Debug.Log($"[NATS Server] Running on WebSocket {final_url}");
 
             // T: TODO Understand if it is effectively fired after evertything is correctly started
             StartedWebSocketServerEvent started_web_socket_server_event = new StartedWebSocketServerEvent();
+            started_web_socket_server_event.url = final_url;
             on_start_web_socket_server?.Invoke(started_web_socket_server_event);
-        }
-        catch (Exception ex)
-        {
-            Debug.LogError($"[NATS Server] Exception during startup: {ex.Message}");
-        }
     }
 
     private void kill_existing_nats_processes()
@@ -264,4 +322,25 @@ public class ProcessWebSocketServer : MonoBehaviour
     }
 
     private void OnApplicationQuit() => stop_nats_server();
+
+
+
+    public static string get_local_ip_address()
+    {
+        try
+        {
+            using (Socket socket = new Socket(AddressFamily.InterNetwork, SocketType.Dgram, 0))
+            {
+                // T: Connect to a dummy endpoint (doesn't send any actual packets)
+                socket.Connect("8.8.8.8", 65530);
+                IPEndPoint endPoint = socket.LocalEndPoint as IPEndPoint;
+                return endPoint?.Address.ToString();
+            }
+        }
+        catch (Exception ex)
+        {
+            Debug.LogWarning($"[IPUtility] Could not determine local IP via UDP socket: {ex.Message}");
+            return "127.0.0.1";
+        }
+    }
 }

@@ -63,7 +63,8 @@ async function connect_to_unity(host_ip)
 {
     try
     {
-        CONN_DATA.server_host = `wss://${host_ip}:8080`;
+        // CONN_DATA.server_host = `wss://${host_ip}:8080`;
+        CONN_DATA.server_host = host_ip;
 
         await infinite_connect_try();
 
@@ -300,13 +301,12 @@ const WEB_RTC_CONN = {
     process_msg: null,
 }
 
-async function webrtc_connect_to_unity(client_ip, target_ip)
+async function webrtc_connect_to_unity(client_ip)
 {
     WEB_RTC_CONN.client_ip = client_ip;
     WEB_RTC_CONN.connection = new RTCPeerConnection({ iceServers: [] });
 
     WEB_RTC_CONN.connection.onicecandidate = webrtc_on_ice_candidate;
-    // WEB_RTC_CONN.connection.ondatachannel = webrtc_on_data_channel;
 
     // T: TODO Give a better name to the channel?
     WEB_RTC_CONN.data_channel = WEB_RTC_CONN.connection.createDataChannel("data");
@@ -314,13 +314,14 @@ async function webrtc_connect_to_unity(client_ip, target_ip)
     // T: Binding of events callback on data channel
     WEB_RTC_CONN.data_channel.onopen    = webrtc_on_open_data_channel;
     WEB_RTC_CONN.data_channel.onmessage = webrtc_on_message_data_channel;
+    WEB_RTC_CONN.data_channel.onclose   = webrtc_on_close_data_channel;
 
     // T: Create the offer to send to Unity
     const offer = await WEB_RTC_CONN.connection.createOffer();
     await WEB_RTC_CONN.connection.setLocalDescription(offer);
 
     // T: DEBUG
-    console.log("send offer of conn.");
+    console.log("[WebRTC] Send offer of conn.");
 
     const webrtc_offer_conn = {
         sdp: offer.sdp
@@ -332,25 +333,28 @@ async function webrtc_connect_to_unity(client_ip, target_ip)
 function webrtc_on_open_data_channel()
 {
     // T: DEBUG
-    console.log("[WebApp] WebRTC Direct Data Channel Opened!");
+    console.log("[WebRTC] Direct data channel opened.");
 }
 
 function webrtc_on_close_data_channel()
 {
-
+    // T: DEBUG
+    console.log("[WebRTC] Closed data channel.");
 }
 
 function webrtc_on_message_data_channel(event)
 {
     // T: DEBUG
-    console.log("[WebApp] WebRTC Message");
+    console.log("[WebRTC] On message.");
     console.log(event);
+
+    WEB_RTC_CONN.process_msg(event);
 }
 
 function webrtc_on_ice_candidate(event)
 {
     // T: DEBUG
-    console.log("webrtc_on_ice_candidate");
+    console.log("[WebRTC] On IceCandidate.");
 
     if (! event.candidate)
     {
@@ -377,7 +381,7 @@ function webrtc_on_ice_candidate(event)
 async function recv_answer(event)
 {
     // T: DEBUG
-    console.log("received answer");
+    console.log("[WebRTC] Received answer.");
 
     const sess_desc = new RTCSessionDescription
     ({
@@ -391,15 +395,9 @@ async function recv_answer(event)
 function recv_candidate(web_rtc_candidate_event)
 {
     // T: DEBUG
-    console.log("received candidate");
+    console.log("[WebRTC] Received candidate.");
 
     WEB_RTC_CONN.connection.addIceCandidate(web_rtc_candidate_event);
-}
-
-function webrtc_process_msg(msg)
-{
-    // T: DEBUG
-    console.log("webrtc_process_msg");
 }
 
 function webrtc_send_msg(action, value)
@@ -410,12 +408,17 @@ function webrtc_send_msg(action, value)
     WEB_RTC_CONN.data_channel.send(`{action:${action},value:${value}}`);
 }
 
+function webrtc_process_msg(msg)
+{
+    // T: DEBUG
+    console.log("webrtc_process_msg");
+}
+
 // T: TODO Remove this is only for testing
 function test_webrtc_send_msg()
 {
     WEB_RTC_CONN.data_channel.send("Eh ciao ciao ciao!");
 }
-
 
 
 
@@ -435,13 +438,15 @@ async function on_dom_content_load()
     CONN_DATA.process_msg = process_msg;
     CONN_DATA.process_priv_msg = process_priv_msg;
 
-    await connect_to_unity(target_ip);
+    const url_params = new URLSearchParams(window.location.search);
+    const websocket_url = url_params.get("websocket");
+    await connect_to_unity(websocket_url);
 
     // T: DEBUG
     console.log(`[Web App] client_ip: ${CONN_DATA.client_ip}`);
 
     WEB_RTC_CONN.process_msg = webrtc_process_msg;
-    await webrtc_connect_to_unity(CONN_DATA.client_ip, target_ip);
+    await webrtc_connect_to_unity(CONN_DATA.client_ip);
 
     const button = document.getElementById("button_id_1");
     button.addEventListener("click", () => {
