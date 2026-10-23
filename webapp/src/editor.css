@@ -1,0 +1,103 @@
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+html, body {
+    width: 100vw;
+    height: 100dvh;
+    overflow: hidden;
+}
+
+body {
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background-color: #121214;
+    color: #ffffff;
+    
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: stretch;
+}
+
+/* T: Tabs (START) */
+#tab-header {
+    display: flex;
+    align-items: center;
+    background-color: #1e1e24;
+    border-bottom: 2px solid #2a2a32;
+    padding: 8px 12px 0 12px;
+    /* gap: 6px; */
+}
+
+.tab {
+    width: 140px;                 /* T: Fixed width for each tab */
+    display: flex;                /* T: Flex layout to align title and cross */
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    
+    padding: 8px 10px;
+    background-color: #2a2a32;
+    color: #a0a0ab;
+    border: 2px solid #a0a0ab; 
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.tab:hover {
+    background-color: #3a3a42;
+    color: #ffffff;
+}
+
+.tab.controller-tab {
+    background-color: #3b82f6;
+    color: #ffffff;
+}
+
+.tab.controller-tab.selected {
+    background-color: #043686;
+}
+
+/* Hide overflowing text with ellipsis (...) */
+.tab-title {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    flex: 1;
+}
+
+/* Style for the close cross button */
+.close-tab {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+    font-size: 1.1rem;
+    line-height: 1;
+    border-radius: 4px;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.close-tab:hover {
+    background-color: rgba(255, 255, 255, 0.2);
+    color: #ff5555;
+}
+
+#new-tab {
+    background-color: transparent;
+    font-size: 1.1rem;
+    padding: 6px 12px;
+}
+
+#new-tab:hover {
+    background-color: #2a2a32;
+    color: #ffffff;
+}
+/* T: Tabs (END) */
