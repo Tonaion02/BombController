@@ -1,3 +1,7 @@
+:root {
+
+}
+
 * {
     box-sizing: border-box;
     margin: 0;
@@ -28,19 +32,19 @@ body {
     display: flex;
     align-items: center;
     background-color: #1e1e24;
-    border-bottom: 2px solid #2a2a32;
-    padding: 8px 12px 0 12px;
+    /* border-bottom: 2px solid #2a2a32; */
+    padding: 8px 12px 0 0px;
     /* gap: 6px; */
 }
 
 .tab {
-    width: 140px;                 /* T: Fixed width for each tab */
+    width: 100px;                 /* T: Fixed width for each tab */
     display: flex;                /* T: Flex layout to align title and cross */
     align-items: center;
     justify-content: space-between;
     gap: 6px;
-    
-    padding: 8px 10px;
+
+    padding: 4px 10px 3px;
     background-color: #2a2a32;
     color: #a0a0ab;
     border: 2px solid #a0a0ab; 
@@ -64,7 +68,12 @@ body {
     background-color: #043686;
 }
 
-/* Hide overflowing text with ellipsis (...) */
+.tab.controller-tab.highlight_side {
+    border-left-color: chartreuse;
+    border-left-width: 4px;
+}
+
+/* T: Hide overflowing text with ellipsis (...) */
 .tab-title {
     overflow: hidden;
     text-overflow: ellipsis;
@@ -72,7 +81,7 @@ body {
     flex: 1;
 }
 
-/* Style for the close cross button */
+/* T: Style for the close cross button */
 .close-tab {
     display: inline-flex;
     align-items: center;
@@ -101,3 +110,65 @@ body {
     color: #ffffff;
 }
 /* T: Tabs (END) */
+
+
+
+
+
+/* T: Editor Pages (START) */
+#pages-div {
+    width: 100%;
+    height: 98%;    /* T: Reduce to consider the space that is necessary for the height of the tab header. */
+
+    overflow-y: auto;
+
+    background-color: #ff5555;
+    color: black;
+}
+
+.editor-page {
+    width: 100%;
+    height: 100%;
+
+    display: none;
+}
+
+.editor-page.selected {
+    display: block;
+}
+
+.editor-page-section {
+    background-color: aqua;
+}
+
+.editor-page-section.open {
+
+}
+
+.editor-page-section-header {
+    background-color: #043686;
+}
+
+.editor-page-section-header-title {
+
+}
+
+.editor-page-section-header-arrow {
+    display: inline-block;
+    transition: transform 0.2s ease;
+    color: #a0a0ab;
+}
+
+.editor-page-section-header-arrow.open {
+    transform: rotate(90deg);
+    color: #ffffff;
+}
+
+.editor-page-section-content {
+    display: none;
+}
+
+.editor-page-section-content.open {
+    display: block;
+}
+/* T: Editor Pages (END) */

@@ -14,18 +14,74 @@
 
     <body>
         <div id="tab-header">
-            <div class="tab controller-tab selected">
+            <!-- T: Probably this can become directly a tab that can't be closed -->
+            <div class="tab controller-tab selected" draggable="true" data-page_id="page_0">
                 <span class="tab-title">Begin</span>
                 <span class="close-tab">&times;</span>
             </div>
-            <div class="tab controller-tab">
+            <div class="tab controller-tab" draggable="true" data-page_id="page_1">
                 <span class="tab-title">Beginabaaaaaaaa</span>
+                <span class="close-tab">&times;</span>
+            </div>
+            <div class="tab controller-tab" draggable="true" data-page_id="page_1">
+                <span class="tab-title">HelloWorldaaaaaa</span>
                 <span class="close-tab">&times;</span>
             </div>
             <div id="new-tab">+</div>
         </div>
 
-        <div class="tab-page"></div>
+        <div id="pages-div">
+            <div class="editor-page selected" id="page_0">Begin</div>
+
+            <div class="editor-page" id="page_1">
+
+                <div class="editor-page-section">
+                    <div class="editor-page-section-header">
+                        <span class="editor-page-section-header-arrow">▶</span>
+                        <span class="editor-page-section-header-title">Settings</span>
+                    </div>
+                    <div class="editor-page-section-content">
+
+                    </div>
+                </div>
+
+                <div class="editor-page-section">
+                    <div class="editor-page-section-header">
+                        <span class="editor-page-section-header-arrow">▶</span>
+                        <span class="editor-page-section-header-title">Header section 2</span>
+                    </div>
+                    <div class="editor-page-section-content">
+
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="editor-page" id="page_2">
+
+                <div class="editor-page-section">
+                    <div class="editor-page-section-header">
+                        <span class="editor-page-section-header-arrow">▶</span>
+                        <span class="editor-page-section-header-title">Settings</span>
+                    </div>
+                    <div class="editor-page-section-content">
+
+                    </div>
+                </div>
+
+                <div class="editor-page-section">
+                    <div class="editor-page-section-header">
+                        <span class="editor-page-section-header-arrow">▶</span>
+                        <span class="editor-page-section-header-title">Header section 2</span>
+                    </div>
+                    <div class="editor-page-section-content">
+
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
 
         <script type="module" src="editor.js"></script>
     </body>
