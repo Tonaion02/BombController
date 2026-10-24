@@ -1,3 +1,9 @@
+// T: TODO Remove animations from highligh side
+// T: TODO Show the cross only when you are hovering the tab
+// T: TODO Add on the top the possibiltiy to specify a name for the project?
+// T: TODO Add a real beginning section
+// T: TODO Add a section where you can manage projects, files...
+
 import { Vector2 } from './vector2.js';
 
 
@@ -11,6 +17,7 @@ const CONST = {
     cross_tab: "close-tab",
 
     pages_div_id: "pages-div",
+    hidden_editor_page_id: "page_hidden",
 
     section_class: "editor-page-section",
     section_header_div_class: "editor-page-section-header",
@@ -30,6 +37,11 @@ const UI = {
 const INPUT_STATE = {
     grab_tab_offset: null,
     grabbed_tab: null,
+}
+
+// T: This is the object that represent the project
+const CURRENT_PROJ = {
+    controllers: [],
 }
 
 
@@ -185,13 +197,19 @@ function on_drag_over_tab(event)
 }
 
 // T: TODO In this case we will ad a new potential controller to the project.
-// For now I will ad only the tab, but in the future you will need the to add
-// the tab with the initial menu, for example at least to write the name of
-// the controller, that will be saved in the project file.
 function new_tab(event)
 {
     // T: DEBUG
     console.log("new tab pressed.");
+
+    const tab_header_div = document.getElementById(CONST.tab_header_id);
+    const new_tab = tab_header_div.children[0].cloneNode(true);
+    new_tab.classList.remove("selected");
+    const new_button = tab_header_div.children[tab_header_div.children.length - 1];
+    tab_header_div.insertBefore(new_tab, new_button);
+
+    create_tab(new_tab, "page_" + UI.next_page_id);
+    create_editor_page();
 }
 
 function on_section_header(event)
@@ -225,13 +243,114 @@ function on_section_header(event)
     }
 }
 
-
-
-
-
-function on_dom_content_loaded()
+function create_tab(tab_el, page_id)
 {
-    // T: UI part (START)
+    tab_el.dataset.page_id = page_id;
+
+    tab_el.addEventListener("pointerdown", on_click_tab);
+    tab_el.children[1].addEventListener("click", on_close_tab);
+
+    tab_el.addEventListener("dragstart", on_drag_tab);
+    tab_el.addEventListener("dragend", on_drag_end_tab);
+}
+
+function setup_base_buttons(buttons)
+{
+    const new_button_butt = buttons[0];
+    const new_slider_butt = buttons[1];
+    const new_radio_buttons_butt = buttons[2];
+    const new_checkbox_butt = buttons[3];
+    const new_analog_stick_butt = buttons[4];
+    const new_dpad_butt = buttons[5];
+
+    new_button_butt.addEventListener("click", new_button);
+    new_slider_butt.addEventListener("click", new_slider);
+    new_radio_buttons_butt.addEventListener("click", new_radio_buttons);
+    new_checkbox_butt.addEventListener("click", new_checkbox);
+    new_analog_stick_butt.addEventListener("click", new_analog_stick);
+    new_dpad_butt.addEventListener("click", new_dpad);
+}
+
+function setup_editor_page(editor_page)
+{
+    // T: TODO Here we can directly suppose that childrens are all sections
+    for (let editor_el of editor_page.children)
+    {
+        // T: DEBUG
+        console.log(editor_el);
+
+        if (editor_el.classList.contains("editor-page-section"))
+        {
+            const editor_section_header = editor_el.children[0];
+            editor_section_header.addEventListener("click", on_section_header);
+        }
+        else if (editor_el.classList.contains("editor-page-buttons"))
+        {
+            setup_base_buttons(editor_el.children);
+        }
+    }
+}
+
+function create_editor_page()
+{
+    const editor_pages_div = document.getElementById(CONST.pages_div_id);
+    const editor_page_hidden = document.getElementById(CONST.hidden_editor_page_id);
+
+    const new_editor_page = editor_page_hidden.cloneNode(true);
+    new_editor_page.id = "page_" + UI.next_page_id;
+    UI.next_page_id += 1;
+
+    editor_pages_div.appendChild(new_editor_page);
+
+    setup_editor_page(new_editor_page);
+}
+
+function new_button(event)
+{
+    // T: DEBUG
+    console.log("new_button");
+}
+
+function new_slider(event)
+{
+    // T: DEBUG
+    console.log("new_slider");
+}
+
+function new_analog_stick(event)
+{
+    // T: DEBUG
+    console.log("new_analog_stick");
+}
+
+function new_dpad(event)
+{
+    // T: DEBUG
+    console.log("new_dpad");
+}
+
+function new_radio_buttons(event)
+{
+    // T: DEBUG
+    console.log("new_radio_buttons");
+}
+
+function new_checkbox(event)
+{
+    // T: DEBUG
+    console.log("new_checkbox");
+}
+
+function create_section()
+{
+    const editor_page = document.getElementById(CONST.editor_page_hidden);
+    // const new_section = editor_page.children[1].cloneNode(true);
+
+    return new_section;
+}
+
+function setup_ui()
+{
     const tab_header_div = document.getElementById(CONST.tab_header_id);
 
     UI.selected_tab = document.getElementsByClassName("tab controller-tab selected")[0];
@@ -250,11 +369,7 @@ function on_dom_content_loaded()
         }
         else
         {
-            tab_el.addEventListener("pointerdown", on_click_tab);
-            tab_el.children[1].addEventListener("click", on_close_tab);
-
-            tab_el.addEventListener("dragstart", on_drag_tab);
-            tab_el.addEventListener("dragend", on_drag_end_tab);
+            create_tab(tab_el, tab_el.dataset.page_id);
         }
     }
 
@@ -265,19 +380,24 @@ function on_dom_content_loaded()
         // T: DEBUG
         console.log(editor_page);
 
-        // T: TODO Here we can directly suppose that childrens are all sections
-        for (let editor_section of editor_page.children)
+        if (editor_page.id != 0)
         {
-            // T: DEBUG
-            console.log(editor_section);
-
-            const editor_section_header = editor_section.children[0];
-            editor_section_header.addEventListener("click", on_section_header);
+            setup_editor_page(editor_page);
         }
     }
-    // T: UI part (END)
 
 
+
+    UI.next_page_id = 3;
+}
+
+
+
+
+
+function on_dom_content_loaded()
+{
+    setup_ui();
 
     // T: DEBUG
     console.log("On dom content loaded");

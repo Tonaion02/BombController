@@ -142,16 +142,43 @@ body {
     display: block;
 }
 
+.editor-page.hidden {
+    display: hidden;
+}
+
+.editor-page.selected.hidden {
+    display: hidden;
+}
+
+.editor-page-buttons {
+    width: 100%;
+    background-color: burlywood;
+    padding: 4px;
+
+    overflow-x: hidden;
+}
+
+.simple-button {
+    display: inline-block;
+    background-color: #3b82f6;
+
+    cursor: pointer;
+}
+
+.simple-checkbox {
+    display: block;
+}
+
 .editor-page-section {
     background-color: aqua;
 }
 
-.editor-page-section.open {
-
-}
-
 .editor-page-section-header {
     background-color: #043686;
+
+    padding: 3px;
+
+    cursor: pointer;
 }
 
 .editor-page-section-header-title {
@@ -170,6 +197,8 @@ body {
 }
 
 .editor-page-section-content {
+    padding: 3px;
+
     display: none;
 }
 
