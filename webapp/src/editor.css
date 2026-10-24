@@ -73,6 +73,11 @@ body {
     border-left-width: 4px;
 }
 
+.tab.controller-tab.right_highlight_side {
+    border-right-color: chartreuse;
+    border-right-width: 4px;
+}
+
 /* T: Hide overflowing text with ellipsis (...) */
 .tab-title {
     overflow: hidden;

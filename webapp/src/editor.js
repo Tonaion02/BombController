@@ -112,7 +112,12 @@ function on_drag_end_tab(event)
     const rect = tab_header_div.getBoundingClientRect();
 
     const x = event.clientX - rect.left - INPUT_STATE.grab_tab_offset.x;
-    const y = event.clientY - rect.top - INPUT_STATE.grab_tab_offset.y;
+    // const y = event.clientY - rect.top - INPUT_STATE.grab_tab_offset.y;
+
+    const last_tab = tab_header_div.children[tab_header_div.children.length - 2];
+    last_tab.classList.remove("right_highlight_side");
+
+    let moved = false;
 
     for (let tab of tab_header_div.children)
     {
@@ -124,9 +129,14 @@ function on_drag_end_tab(event)
 
         if (x >= rect_tab.left && x <= rect_tab.right)
         {
-            // tab.classList.add("highlight_side");
             tab_header_div.insertBefore(INPUT_STATE.grabbed_tab, tab);
+            moved = true;
         }
+    }
+
+    if (! moved)
+    {
+        tab_header_div.insertBefore(INPUT_STATE.grabbed_tab, last_tab);
     }
 }
 
@@ -139,7 +149,12 @@ function on_drag_over_tab(event)
     const rect = tab_header_div.getBoundingClientRect();
 
     const x = event.clientX - rect.left - INPUT_STATE.grab_tab_offset.x;
-    const y = event.clientY - rect.top - INPUT_STATE.grab_tab_offset.y;
+    // const y = event.clientY - rect.top - INPUT_STATE.grab_tab_offset.y;
+
+    const last_tab = tab_header_div.children[tab_header_div.children.length - 2];
+    last_tab.classList.remove("right_highlight_side");
+
+    let in_tab_controller = false;
 
     for (let tab of tab_header_div.children)
     {
@@ -151,12 +166,22 @@ function on_drag_over_tab(event)
 
         if (x >= rect_tab.left && x <= rect_tab.right)
         {
-            tab.classList.add("highlight_side");
+            if (tab.classList.contains(CONST.tab_controller))
+            {
+                in_tab_controller = true;
+
+                tab.classList.add("highlight_side");
+            }
         }
     }
 
+    if (! in_tab_controller)
+    {
+        last_tab.classList.add("right_highlight_side");
+    }
+
     // T: DEBUG
-    console.log(`x: ${x}, y: ${y}`);
+    console.log(`x: ${x}`);
 }
 
 // T: TODO In this case we will ad a new potential controller to the project.
