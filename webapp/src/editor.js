@@ -3,6 +3,9 @@
 // T: TODO Add on the top the possibiltiy to specify a name for the project?
 // T: TODO Add a real beginning section
 // T: TODO Add a section where you can manage projects, files...
+// T: TODO I think it's necessary to add a transition for the section when it's closed and when it's opened.
+// T: TODO Add an image of an analog stick in sections dedicated to it
+// T: OPT Once we have fixed a structure for the front-end, base on that to optimize the building of that...
 
 import { Vector2 } from './vector2.js';
 
@@ -19,10 +22,24 @@ const CONST = {
     pages_div_id: "pages-div",
     hidden_editor_page_id: "page_hidden",
 
+    button_hidden_id: "button_hidden",
+    slider_hidden_id: "slider_hidden",
+    analog_stick_hidden_id: "analog_stick_hidden",
+    editor_page_buttons_id: "editor_page_buttons_hidden",
+    controller_content_class: "controller-content",
+    scrollable_container_element_class: "scrollable-container-element",
+
     section_class: "editor-page-section",
     section_header_div_class: "editor-page-section-header",
     section_header_arrow_class: "editor-page-section-header-arrow",
     section_header_content_class: "editor-page-section-content",
+    section_header_cross_class: "editor-page-section-cross",
+}
+
+const DRAG_TYPE = {
+    TAB: "tab",
+    SECTION_CONTENT: "section_content",
+    CONTAINER_ELEMENT: "scrollable-container-element",
 }
 
 const UI = {
@@ -31,12 +48,20 @@ const UI = {
 
     // T: Progressive index for page ids
     next_page_id: 0,
+
+    next_section: 0,
 }
 
-// T: TODO Probably is it better to remove this class?
 const INPUT_STATE = {
     grab_tab_offset: null,
     grabbed_tab: null,
+
+    grabbed_section: null,
+
+    grabbed_container_element: null,
+
+    // T: This variable represent the type of elements that are dragged around
+    grabbed_type: null,
 }
 
 // T: This is the object that represent the project
@@ -70,6 +95,7 @@ function on_click_tab(event)
 
         UI.current_page.classList.remove("selected");
         const new_selected_page = document.getElementById(UI.selected_tab.dataset.page_id);
+        console.log(new_selected_page);
         UI.current_page = new_selected_page;
         UI.current_page.classList.add("selected");
     }
@@ -104,6 +130,8 @@ function on_drag_tab(event)
     // T: DEBUG
     console.log(event);
 
+    INPUT_STATE.grabbed_type = DRAG_TYPE.TAB;
+
     const grabbed_tab = event.target.closest("." + CONST.tab_controller);
     const rect = grabbed_tab.getBoundingClientRect();
 
@@ -119,6 +147,20 @@ function on_drag_end_tab(event)
 {
     // T: DEBUG
     console.log(event);
+
+    // T: Filter when the type of the element is dragged 
+    if (INPUT_STATE.grabbed_type != DRAG_TYPE.TAB)
+    {
+        // T: DEBUG
+        console.log(`Filtered drag type: ${INPUT_STATE.grabbed_type}`);
+
+        return;
+    }
+    else
+    {
+        // T: Remove the stop-icon
+        event.preventDefault();
+    }
 
     const tab_header_div = document.getElementById(CONST.tab_header_id);
     const rect = tab_header_div.getBoundingClientRect();
@@ -157,6 +199,20 @@ function on_drag_over_tab(event)
     // T: DEBUG
     console.log(event);
 
+    // T: Filter when the type of the element is dragged 
+    if (INPUT_STATE.grabbed_type != DRAG_TYPE.TAB)
+    {
+        // T: DEBUG
+        console.log(`Filtered drag type: ${INPUT_STATE.grabbed_type}`);
+
+        return;
+    }
+    else
+    {
+        // T: Remove the stop-icon
+        event.preventDefault();
+    }
+
     const tab_header_div = document.getElementById(CONST.tab_header_id);
     const rect = tab_header_div.getBoundingClientRect();
 
@@ -176,7 +232,7 @@ function on_drag_over_tab(event)
         // T: Understand between what tabs are placed the dragged tab
         const rect_tab = tab.getBoundingClientRect();
 
-        if (x >= rect_tab.left && x <= rect_tab.right)
+        if (x >= rect_tab.left && x < rect_tab.right)
         {
             if (tab.classList.contains(CONST.tab_controller))
             {
@@ -196,7 +252,7 @@ function on_drag_over_tab(event)
     console.log(`x: ${x}`);
 }
 
-// T: TODO In this case we will ad a new potential controller to the project.
+// T: TODO In this case we will add a new potential controller to the project.
 function new_tab(event)
 {
     // T: DEBUG
@@ -243,6 +299,158 @@ function on_section_header(event)
     }
 }
 
+function on_cross_section_header(event)
+{
+    const section = event.target.closest("." + CONST.section_class);
+    section.remove();
+}
+
+function on_drag_section(event)
+{
+    // T: DEBUG
+    console.log(event);
+
+    INPUT_STATE.grabbed_type = DRAG_TYPE.SECTION_CONTENT;
+
+    const grabbed_section = event.target.closest("." + CONST.section_class);
+    // const rect = grabbed_section.getBoundingClientRect();
+
+    INPUT_STATE.grabbed_section = grabbed_section;
+
+    // INPUT_STATE.grab_section_offset = new Vector2(event.clientX - rect.left, event.clientY - rect.top);
+
+    // T: DEBUG
+    // console.log(`x: ${INPUT_STATE.grab_tab_offset.x}, y: ${INPUT_STATE.grab_tab_offset.y}`);
+}
+
+function on_drag_drop_section(event)
+{
+    // T: DEBUG
+    console.log(event);
+
+    if (INPUT_STATE.grabbed_type != DRAG_TYPE.SECTION_CONTENT)
+    {
+        // T: DEBUG
+        console.log(`Filtered drag type: ${INPUT_STATE.grabbed_type}`);
+
+        return;
+    }
+    else
+    {
+        // T: Remove the stop-icon
+        event.preventDefault();
+    }
+
+    // const y = event.clientY - rect.top - INPUT_STATE.grab_section_offset.y;
+
+    const controller_content = UI.current_page.querySelector("." + CONST.controller_content_class);
+
+    // T: Clear the border highligthing (START)
+    for (let editor_section of controller_content.children)
+    {
+        editor_section.classList.remove("top_highligth");
+    }
+    // T: Clear the border highligthing (END)
+
+    // const section_overed = event.target.closest("." + CONST.section_class);
+    const section_overed = event.currentTarget.closest("." + CONST.section_class);
+    // T: DEBUG
+    console.log(section_overed);
+
+    if (section_overed != INPUT_STATE.grabbed_section)
+    {
+        // T: DEBUG
+        console.log("Section dropped!");
+
+        controller_content.insertBefore(INPUT_STATE.grabbed_section, section_overed);
+    }
+}
+
+function on_drag_leave_section(event)
+{
+    // T: DEBUG
+    console.log(event);
+
+    if (INPUT_STATE.grabbed_type != DRAG_TYPE.SECTION_CONTENT)
+    {
+        // T: DEBUG
+        console.log(`Filtered drag type: ${INPUT_STATE.grabbed_type}`);
+
+        return;
+    }
+    else
+    {
+        // T: Remove the stop-icon
+        event.preventDefault();
+    }
+
+    const controller_content = UI.current_page.querySelector("." + CONST.controller_content_class);
+
+    // T: Clear the border highligthing (START)
+    for (let editor_section of controller_content.children)
+    {
+        editor_section.classList.remove("top_highligth");
+    }
+    // T: Clear the border highligthing (END)
+}
+
+function on_drag_over_section(event)
+{
+    // T: DEBUG
+    console.log(event);
+
+    if (INPUT_STATE.grabbed_type != DRAG_TYPE.SECTION_CONTENT)
+    {
+        // T: DEBUG
+        console.log(`Filtered drag type: ${INPUT_STATE.grabbed_type}`);
+
+        return;
+    }
+    else
+    {
+        // T: Remove the stop-icon
+        event.preventDefault();
+    }
+
+    // const controller_content = UI.current_page.querySelector(CONST.controller_content_class);
+    // const rect = controller_content.getBoundingClientRect();
+
+    // const y = event.clientY - rect.top - INPUT_STATE.grab_section_offset.y;
+
+    // // T: DEBUG
+    // console.log(dragged_over);
+
+    const controller_content = UI.current_page.querySelector("." + CONST.controller_content_class);
+
+    // T: Clear the border highligthing (START)
+    for (let editor_section of controller_content.children)
+    {
+        editor_section.classList.remove("top_highligth");
+    }
+    // T: Clear the border highligthing (END)
+
+    const section = event.target.closest("." + CONST.section_class);
+
+    // T: DEBUG
+    console.log(section);
+
+    section.classList.add("top_highligth");
+}
+
+function on_drag_container_element(event)
+{
+    // T: DEBUG
+    console.log(event);
+
+    INPUT_STATE.grabbed_type = DRAG_TYPE.CONTAINER_ELEMENT;
+
+    const grabbed_container = event.target.closest("." + CONST.scrollable_container_element_class);
+}
+
+
+
+
+
 function create_tab(tab_el, page_id)
 {
     tab_el.dataset.page_id = page_id;
@@ -273,21 +481,25 @@ function setup_base_buttons(buttons)
 
 function setup_editor_page(editor_page)
 {
-    // T: TODO Here we can directly suppose that childrens are all sections
-    for (let editor_el of editor_page.children)
-    {
-        // T: DEBUG
-        console.log(editor_el);
+    const sections = editor_page.querySelectorAll(".editor-page-section");
 
-        if (editor_el.classList.contains("editor-page-section"))
-        {
-            const editor_section_header = editor_el.children[0];
-            editor_section_header.addEventListener("click", on_section_header);
-        }
-        else if (editor_el.classList.contains("editor-page-buttons"))
-        {
-            setup_base_buttons(editor_el.children);
-        }
+    // T: DEBUG
+    console.log(sections);
+
+    for (let section of sections)
+    {
+        const editor_section_header = section.children[0];
+        editor_section_header.addEventListener("click", on_section_header);
+    }
+
+    const editor_page_buttons = editor_page.querySelector(".editor-page-buttons");
+
+    // T: DEBUG
+    // console.log(editor_page_buttons);
+
+    if (editor_page_buttons != null)
+    {
+        setup_base_buttons(editor_page_buttons.children);
     }
 }
 
@@ -305,28 +517,43 @@ function create_editor_page()
     setup_editor_page(new_editor_page);
 }
 
+// T: TODO This is a temporary function that will be deleted in the future...
+function next_section()
+{
+    UI.next_section += 1;
+    return "section_" + UI.next_section;
+}
+
 function new_button(event)
 {
     // T: DEBUG
     console.log("new_button");
+
+    const new_section = create_section();
+    new_section.children[0].children[1].textContent = next_section();
+    const new_section_content = new_section.children[1];
+
+    const new_button = document.getElementById(CONST.button_hidden_id).cloneNode(true);
+    new_section_content.appendChild(new_button);
+
+    const controller_content = UI.current_page.querySelector("." + CONST.controller_content_class);
+    controller_content.appendChild(new_section);
 }
 
 function new_slider(event)
 {
     // T: DEBUG
     console.log("new_slider");
-}
 
-function new_analog_stick(event)
-{
-    // T: DEBUG
-    console.log("new_analog_stick");
-}
+    const new_section = create_section();
+    new_section.children[0].children[1].textContent = next_section();
+    const new_section_content = new_section.children[1];
 
-function new_dpad(event)
-{
-    // T: DEBUG
-    console.log("new_dpad");
+    const new_slider = document.getElementById(CONST.slider_hidden_id).cloneNode(true);
+    new_section_content.appendChild(new_slider);
+
+    const controller_content = UI.current_page.querySelector("." + CONST.controller_content_class);
+    controller_content.appendChild(new_section);
 }
 
 function new_radio_buttons(event)
@@ -341,10 +568,51 @@ function new_checkbox(event)
     console.log("new_checkbox");
 }
 
+function new_analog_stick(event)
+{
+    // T: DEBUG
+    console.log("new_analog_stick");
+
+    const new_section = create_section();
+    new_section.children[0].children[1].textContent = next_section();
+    const new_section_content = new_section.children[1];
+
+    const new_analog_stick = document.getElementById(CONST.analog_stick_hidden_id);
+    new_section_content.appendChild(new_analog_stick);
+
+    const controller_content = UI.current_page.querySelector("." + CONST.controller_content_class);
+    controller_content.appendChild(new_section);
+}
+
+function new_dpad(event)
+{
+    // T: DEBUG
+    console.log("new_dpad");
+}
+
+// T: TODO Add a boolean that control if a close button will be added to the section or not.
 function create_section()
 {
-    const editor_page = document.getElementById(CONST.editor_page_hidden);
-    // const new_section = editor_page.children[1].cloneNode(true);
+    const editor_page = document.getElementById(CONST.hidden_editor_page_id);
+    const controller_content = editor_page.querySelector("." + CONST.controller_content_class);
+    const section_to_copy = controller_content.children[0];
+    const new_section = section_to_copy.cloneNode(false);
+
+    const new_section_header = section_to_copy.children[0].cloneNode(true);
+    new_section.appendChild(new_section_header);
+    new_section_header.addEventListener("click", on_section_header);
+
+    const close_button = new_section_header.querySelector("." + CONST.section_header_cross_class);
+    close_button.addEventListener("click", on_cross_section_header);
+
+    const new_section_content = section_to_copy.children[1].cloneNode(false);
+    new_section.appendChild(new_section_content);
+
+    new_section.addEventListener("dragstart", on_drag_section);
+    new_section.addEventListener("drop", on_drag_drop_section);
+    new_section.addEventListener("dragleave", on_drag_leave_section);
+    // new_section.addEventListener("dragend", on_drag_end_section);
+    new_section.addEventListener("dragover", on_drag_over_section);
 
     return new_section;
 }
@@ -353,7 +621,7 @@ function setup_ui()
 {
     const tab_header_div = document.getElementById(CONST.tab_header_id);
 
-    UI.selected_tab = document.getElementsByClassName("tab controller-tab selected")[0];
+    UI.selected_tab = tab_header_div.children[0];
     UI.current_page = document.getElementById(UI.selected_tab.dataset.page_id);
 
     tab_header_div.addEventListener("dragover", on_drag_over_tab);

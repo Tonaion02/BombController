@@ -120,6 +120,10 @@ body {
 
 
 
+.hidden_abs {
+    display: none;
+}
+
 /* T: Editor Pages (START) */
 #pages-div {
     width: 100%;
@@ -158,19 +162,12 @@ body {
     overflow-x: hidden;
 }
 
-.simple-button {
-    display: inline-block;
-    background-color: #3b82f6;
-
-    cursor: pointer;
-}
-
-.simple-checkbox {
-    display: block;
-}
-
 .editor-page-section {
     background-color: aqua;
+}
+
+.editor-page-section.top_highligth {
+    border-top: 4px solid green;
 }
 
 .editor-page-section-header {
@@ -182,13 +179,16 @@ body {
 }
 
 .editor-page-section-header-title {
+    min-width: 200px;
 
+    display: inline-block;
 }
 
 .editor-page-section-header-arrow {
     display: inline-block;
-    transition: transform 0.2s ease;
     color: #a0a0ab;
+
+    transition: transform 0.2s ease;
 }
 
 .editor-page-section-header-arrow.open {
@@ -196,8 +196,25 @@ body {
     color: #ffffff;
 }
 
+.editor-page-section-cross {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+    font-size: 1.1rem;
+    line-height: 1;
+    border-radius: 4px;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.editor-page-section-cross:hover {
+    background-color: yellow;
+    color: #ff5555;
+}
+
 .editor-page-section-content {
-    padding: 3px;
+    padding: 4px;
 
     display: none;
 }
@@ -205,4 +222,42 @@ body {
 .editor-page-section-content.open {
     display: block;
 }
+
+
+
+
+
+.scrollable-container-element {
+    background-color: blueviolet;
+    margin-bottom: 2px;
+}
 /* T: Editor Pages (END) */
+
+
+
+
+
+/* T: Simple elements (START) */
+.simple-button {
+    display: inline-block;
+    background-color: #3b82f6;
+
+    cursor: pointer;
+}
+
+.simple-checkbox {
+    display: block;
+}
+
+.simple-textbox {
+
+}
+
+.simple-textbox-title {
+
+}
+
+.simple-textbox-field {
+
+}
+/* T: Simple elements (END) */

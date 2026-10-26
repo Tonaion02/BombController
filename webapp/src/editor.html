@@ -13,6 +13,42 @@
     </head>
 
     <body>
+        <div class="hidden_abs">
+            <div class="editor-page-buttons" id="editor_page_buttons_hidden">
+                <div class="simple-button">+ button</div>
+                <div class="simple-button">+ slider</div>
+                <div class="simple-button">+ radio buttons</div>
+                <div class="simple-button">+ checkbox</div>
+                <div class="simple-button">+ analog-stick</div>
+                <div class="simple-button">+ d-pad</div>
+            </div>
+
+            <div class="scrollable-container-element" id="button_hidden" draggable="true">
+                <div>Button</div>
+                <div class="simple-textbox">
+                    <span class="simple-textbox-title">id:</span>
+                    <input type="text" value="new_button_id">
+                </div>
+                <div class="simple-textbox">
+                    <span class="simple-textbox-title">text displayed:</span>
+                    <input type="text" value="new_button">
+                </div>
+            </div>
+
+            <div class="scrollable-container-element" id="slider_hidden" draggable="true">
+                <div>new_slider</div>
+            </div>
+
+            <div class="scrollable-container-element" id="analog_stick_hidden" draggable="true">
+                <div class="simple-textbox">
+                    <span class="simple-textbox-title">id:</span>
+                    <input type="text" value="new_analog_stick_id">
+                </div>
+            </div>
+        </div>
+
+
+
         <div id="tab-header">
             <!-- T: Probably this can become directly a tab that can't be closed, for options etc... -->
             <div class="tab controller-tab selected" draggable="true" data-page_id="page_0">
@@ -23,16 +59,12 @@
                 <span class="tab-title">Beginabaaaaaaaa</span>
                 <span class="close-tab">&times;</span>
             </div>
-            <div class="tab controller-tab" draggable="true" data-page_id="page_2">
-                <span class="tab-title">HelloWorldaaaaaa</span>
-                <span class="close-tab">&times;</span>
-            </div>
             <div id="new-tab">+</div>
         </div>
 
         <div id="pages-div">
             <!-- T: This is hidden and can be used to easily create new editor page for controllers -->
-            <div class="editor-page hidden" id="page_hidden">
+            <div class="editor-page hidden_abs" id="page_hidden">
 
                 <div class="editor-page-buttons">
                     <div class="simple-button">+ button</div>
@@ -63,13 +95,16 @@
 
                 <div>Controller Content</div>
 
-                <div class="editor-page-section">
-                    <div class="editor-page-section-header">
-                        <span class="editor-page-section-header-arrow">▶</span>
-                        <span class="editor-page-section-header-title">Header section 2</span>
-                    </div>
-                    <div class="editor-page-section-content">
+                <div class="controller-content">
+                    <div class="editor-page-section" draggable="true">
+                        <div class="editor-page-section-header">
+                            <span class="editor-page-section-header-arrow">▶</span>
+                            <span class="editor-page-section-header-title">Header section of hidden page</span>
+                            <span class="editor-page-section-cross">&times;</span>
+                        </div>
+                        <div class="editor-page-section-content">
 
+                        </div>
                     </div>
                 </div>
 
@@ -96,6 +131,7 @@
                     <div class="editor-page-section-header open">
                         <span class="editor-page-section-header-arrow open">▶</span>
                         <span class="editor-page-section-header-title">Settings</span>
+                        <span class="editor-page-section-cross">&times;</span>
                     </div>
                     <div class="editor-page-section-content open">
                         <div class="simple-checkbox">
@@ -111,41 +147,9 @@
                 </div>
 
                 <div>Controller Content</div>
+                <div class="controller-content">
 
-                <div class="editor-page-section">
-                    <div class="editor-page-section-header">
-                        <span class="editor-page-section-header-arrow">▶</span>
-                        <span class="editor-page-section-header-title">Header section 2</span>
-                    </div>
-                    <div class="editor-page-section-content">
-
-                    </div>
                 </div>
-
-            </div>
-
-            <div class="editor-page" id="page_2">
-
-                <div class="editor-page-section">
-                    <div class="editor-page-section-header">
-                        <span class="editor-page-section-header-arrow">▶</span>
-                        <span class="editor-page-section-header-title">Settings</span>
-                    </div>
-                    <div class="editor-page-section-content">
-
-                    </div>
-                </div>
-
-                <div class="editor-page-section">
-                    <div class="editor-page-section-header">
-                        <span class="editor-page-section-header-arrow">▶</span>
-                        <span class="editor-page-section-header-title">Header section 2</span>
-                    </div>
-                    <div class="editor-page-section-content">
-
-                    </div>
-                </div>
-
             </div>
 
         </div>
