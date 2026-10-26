@@ -26,7 +26,10 @@ const CONST = {
 
     button_hidden_id: "button_hidden",
     slider_hidden_id: "slider_hidden",
+    checkbox_hidden_id: "checkbox_hidden",
+    radio_button_hidden_id: "radio_button_hidden",
     analog_stick_hidden_id: "analog_stick_hidden",
+    dpad_hidden_id: "dpad_hidden",
     editor_page_buttons_id: "editor_page_buttons_hidden",
     scrollable_container_element_buttons_id: "scrollable_container_element_buttons_hidden",
 
@@ -54,6 +57,7 @@ const UI = {
     next_page_id: 0,
 
     next_section: 0,
+    next_element: 0,
 }
 
 const INPUT_STATE = {
@@ -562,17 +566,17 @@ function setup_base_buttons(buttons)
     new_dpad_butt.addEventListener("click", new_dpad);
 }
 
-function setup_base_buttons_container(buttons)
+function setup_base_buttons_section(buttons)
 {
     const new_button_butt = buttons[0];
     const new_slider_butt = buttons[1];
     const new_radio_buttons_butt = buttons[2];
     const new_checkbox_butt = buttons[3];
 
-    new_button_butt.addEventListener("click", new_button);
-    new_slider_butt.addEventListener("click", new_slider);
-    new_radio_buttons_butt.addEventListener("click", new_radio_buttons);
-    new_checkbox_butt.addEventListener("click", new_checkbox);
+    new_button_butt.addEventListener("click", new_button_section);
+    new_slider_butt.addEventListener("click", new_slider_section);
+    new_radio_buttons_butt.addEventListener("click", new_radio_buttons_section);
+    new_checkbox_butt.addEventListener("click", new_checkbox_section);
 }
 
 function setup_editor_page(editor_page)
@@ -620,6 +624,13 @@ function next_section()
     return "section_" + UI.next_section;
 }
 
+// T: TODO This is a temporary function that will be deleted in the future...
+function next_element()
+{
+    UI.next_element += 1;
+    return UI.next_element;
+}
+
 function new_button(event)
 {
     // T: DEBUG
@@ -630,6 +641,12 @@ function new_button(event)
     const new_section_content = new_section.children[1];
 
     const new_button = document.getElementById(CONST.button_hidden_id).cloneNode(true);
+    const text_boxes = new_button.querySelectorAll("." + "simple-textbox");
+    const next_id = next_element();
+    for(const text_box of text_boxes)
+    {
+        text_box.children[1].value = "new_button_" + next_id;
+    }
     new_button.addEventListener("dragstart", on_drag_container_element);
     new_button.addEventListener("dragover", on_drag_over_container_element);
     new_button.addEventListener("drop", on_drag_drop_container_element);
@@ -650,6 +667,10 @@ function new_slider(event)
     const new_section_content = new_section.children[1];
 
     const new_slider = document.getElementById(CONST.slider_hidden_id).cloneNode(true);
+    const text_boxes = new_slider.querySelectorAll("." + "simple-textbox");
+    const next_id = next_element();
+    text_boxes[0].children[1].value = "new_slider_" + next_id;
+    text_boxes[1].children[1].value = "new_slider_" + next_id;
     new_slider.addEventListener("dragstart", on_drag_container_element);
     new_slider.addEventListener("dragover", on_drag_over_container_element);
     new_slider.addEventListener("drop", on_drag_drop_container_element);
@@ -660,16 +681,61 @@ function new_slider(event)
     controller_content.appendChild(new_section);
 }
 
+function new_option_button(event)
+{
+    // T: DEBUG
+    console.log(event);
+
+    const buttons_group = event.target.parentElement;
+
+    const new_option = buttons_group.children[1].cloneNode(true);
+    buttons_group.appendChild(new_option);
+}
+
 function new_radio_buttons(event)
 {
     // T: DEBUG
     console.log("new_radio_buttons");
+
+    const new_section = create_section(true);
+    new_section.children[0].children[1].textContent = next_section();
+    const new_section_content = new_section.children[1];
+
+    const new_radio_buttons = document.getElementById(CONST.radio_button_hidden_id).cloneNode(true);
+    const new_option_button_ = new_radio_buttons.querySelector("." + "simple-button");
+    new_option_button_.addEventListener("click", new_option_button);
+    new_radio_buttons.addEventListener("dragstart", on_drag_container_element);
+    new_radio_buttons.addEventListener("dragover", on_drag_over_container_element);
+    new_radio_buttons.addEventListener("drop", on_drag_drop_container_element);
+    new_radio_buttons.addEventListener("dragleave", on_drag_leave_container_element);
+    new_section_content.appendChild(new_radio_buttons);
+
+    const controller_content = UI.current_page.querySelector("." + CONST.controller_content_class);
+    controller_content.appendChild(new_section);
 }
 
 function new_checkbox(event)
 {
     // T: DEBUG
     console.log("new_checkbox");
+
+    const new_section = create_section(true);
+    new_section.children[0].children[1].textContent = next_section();
+    const new_section_content = new_section.children[1];
+
+    const new_checkbox = document.getElementById(CONST.checkbox_hidden_id).cloneNode(true);
+    const text_boxes = new_checkbox.querySelectorAll("." + "simple-textbox");
+    const next_id = next_element();
+    text_boxes[0].children[1].value = "new_checkbox_" + next_id;
+    text_boxes[1].children[1].value = "new_checkbox_" + next_id;
+    new_checkbox.addEventListener("dragstart", on_drag_container_element);
+    new_checkbox.addEventListener("dragover", on_drag_over_container_element);
+    new_checkbox.addEventListener("drop", on_drag_drop_container_element);
+    new_checkbox.addEventListener("dragleave", on_drag_leave_container_element);
+    new_section_content.appendChild(new_checkbox);
+    
+    const controller_content = UI.current_page.querySelector("." + CONST.controller_content_class);
+    controller_content.appendChild(new_section);
 }
 
 function new_analog_stick(event)
@@ -681,7 +747,10 @@ function new_analog_stick(event)
     new_section.children[0].children[1].textContent = next_section();
     const new_section_content = new_section.children[1];
 
-    const new_analog_stick = document.getElementById(CONST.analog_stick_hidden_id);
+    const new_analog_stick = document.getElementById(CONST.analog_stick_hidden_id).cloneNode(true);
+    const text_boxes = new_analog_stick.querySelectorAll("." + "simple-textbox");
+    const next_id = next_element();
+    text_boxes[0].children[1].value = "new_analog_stick_" + next_id;
     new_section_content.appendChild(new_analog_stick);
 
     const controller_content = UI.current_page.querySelector("." + CONST.controller_content_class);
@@ -692,7 +761,50 @@ function new_dpad(event)
 {
     // T: DEBUG
     console.log("new_dpad");
+
+    const new_section = create_section(false);
+    new_section.children[0].children[1].textContent = next_section();
+    const new_section_content = new_section.children[1];
+
+    const new_dpad = document.getElementById(CONST.dpad_hidden_id).cloneNode(true);
+    const text_boxes = new_dpad.querySelectorAll("." + "simple-textbox");
+    const next_id = next_element();
+    const new_dpad_id = "new_dpad_" + next_id;
+    text_boxes[0].children[1].value = new_dpad_id + "_up";
+    text_boxes[1].children[1].value = new_dpad_id + "_right";
+    text_boxes[2].children[1].value = new_dpad_id + "_down";
+    text_boxes[3].children[1].value = new_dpad_id + "_left";
+    new_section_content.appendChild(new_dpad);
+
+    const controller_content = UI.current_page.querySelector("." + CONST.controller_content_class);
+    controller_content.appendChild(new_section);
 }
+
+// T: Buttons for section (START)
+function new_button_section(event)
+{
+    // T: DEBUG
+    console.log(event);
+}
+
+function new_slider_section(event)
+{
+    // T: DEBUG
+    console.log(event);
+}
+
+function new_radio_buttons_section(event)
+{
+    // T: DEBUG
+    console.log(event);
+}
+
+function new_checkbox_section(event)
+{
+    // T: DEBUG
+    console.log(event);
+}
+// T: Buttons for section (END)
 
 // T: TODO Add a boolean that control if a close button will be added to the section or not.
 function create_section(setup_buttons)
@@ -714,11 +826,11 @@ function create_section(setup_buttons)
 
     if (setup_buttons)
     {
-        const buttons = document.getElementById(CONST.scrollable_container_element_buttons_id);
+        const buttons = document.getElementById(CONST.scrollable_container_element_buttons_id).cloneNode(true);
 
-        new_section_content.appendChild(buttons.cloneNode(true));
+        new_section_content.appendChild(buttons);
 
-        setup_base_buttons_container(buttons.children);
+        setup_base_buttons_section(buttons.children);
     }
 
     new_section.appendChild(new_section_content);

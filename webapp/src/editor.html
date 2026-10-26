@@ -43,13 +43,97 @@
             </div>
 
             <div class="scrollable-container-element" id="slider_hidden" draggable="true">
-                <div>new_slider</div>
+                <div>Slider</div>
+                <div class="simple-textbox">
+                    <span class="simple-textbox-title">id:</span>
+                    <input type="text" value="new_slider_id">
+                </div>
+                <div class="simple-textbox">
+                    <span class="simple-textbox-title">text displayed:</span>
+                    <input type="text" value="new_slider">
+                </div>
+                <div class="simple-textbox">
+                    <span class="simple-textbox-title">min value:</span>
+                    <input type="text" value="0">
+                </div>
+                <div class="simple-textbox">
+                    <span class="simple-textbox-title">max value:</span>
+                    <input type="text" value="100">
+                </div>
+                <div class="simple-textbox">
+                    <span class="simple-textbox-title">default value:</span>
+                    <input type="text" value="0">
+                </div>
+                <div class="simple-checkbox">
+                    <input type="checkbox" name="sync">
+                    <label for="sync">sync</label>
+                </div>
             </div>
 
-            <div class="scrollable-container-element" id="analog_stick_hidden" draggable="true">
+            <div class="scrollable-container-element" id="radio_button_hidden" draggable="true">
+                <div>Radio Buttons</div>
+                <div class="simple-textbox">
+                    <span class="simple-textbox-title">id:</span>
+                    <input type="text" value="new_radio_button_id">
+                </div>
+                <div class="simple-textbox">
+                    <span class="simple-textbox-title">text displayed:</span>
+                    <input type="text" value="new_radio_button">
+                </div>
+                <div class="simple-group">
+                    <div class="simple-button">+ option</div>
+                    <div class="simple-textbox">
+                        <span class="simple-textbox-title">option:</span>
+                        <input type="text" value="option_title_1">
+                    </div>
+                    <div class="simple-textbox">
+                        <span class="simple-textbox-title">option:</span>
+                        <input type="text" value="option_title_2">
+                    </div>
+                </div>
+            </div>
+
+            <div class="scrollable-container-element" id="checkbox_hidden" draggable="true">
+                <div>Checkbox</div>
+                <div class="simple-textbox">
+                    <span class="simple-textbox-title">id:</span>
+                    <input type="text" value="new_checkbox_id">
+                </div>
+                <div class="simple-textbox">
+                    <span class="simple-textbox-title">text displayed:</span>
+                    <input type="text" value="new_checkbox">
+                </div>
+                <div class="simple-checkbox">
+                    <input type="checkbox" name="default_value">
+                    <label for="default_value">default value</label>
+                </div>
+            </div>
+
+            <div class="scrollable-container-element" id="analog_stick_hidden">
+                <div>Analog Stick</div>
                 <div class="simple-textbox">
                     <span class="simple-textbox-title">id:</span>
                     <input type="text" value="new_analog_stick_id">
+                </div>
+            </div>
+
+            <div class="scrollable-container-element" id="dpad_hidden">
+                <div>Dpad</div>
+                <div class="simple-textbox">
+                    <span class="simple-textbox-title">▲</span>
+                    <input type="text" value="up">
+                </div>
+                <div class="simple-textbox">
+                    <span class="simple-textbox-title">▶</span>
+                    <input type="text" value="right">
+                </div>
+                <div class="simple-textbox">
+                    <span class="simple-textbox-title">▼</span>
+                    <input type="text" value="down">
+                </div>
+                <div class="simple-textbox">
+                    <span class="simple-textbox-title">◀</span>
+                    <input type="text" value="left">
                 </div>
             </div>
         </div>
