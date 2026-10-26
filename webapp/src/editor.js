@@ -30,7 +30,7 @@ const CONST = {
     editor_page_buttons_id: "editor_page_buttons_hidden",
     scrollable_container_element_buttons_id: "scrollable_container_element_buttons_hidden",
 
-    controller_content_class: "controller-content",
+    controller_content_class: "editor-page-controller-content",
     scrollable_container_element_class: "scrollable-container-element",
 
     section_class: "editor-page-section",
@@ -502,6 +502,9 @@ function on_drag_drop_container_element(event)
     INPUT_STATE.last_overed_container_element = null;
 
     const container_element_dropped = event.currentTarget.closest("." + CONST.scrollable_container_element_class);
+    const section_content = event.currentTarget.closest("." + CONST.section_class).children[1];
+
+    section_content.insertBefore(INPUT_STATE.grabbed_container_element, container_element_dropped);
 
     // T: Stop the propagation of the event
     event.stopPropagation();
@@ -520,8 +523,11 @@ function on_drag_leave_container_element(event)
         return;
     }
 
-    INPUT_STATE.last_overed_container_element.classList.remove("top_highligth");
-    INPUT_STATE.last_overed_container_element = null;
+    if (INPUT_STATE.last_overed_container_element != null)
+    {
+        INPUT_STATE.last_overed_container_element.classList.remove("top_highligth");
+        INPUT_STATE.last_overed_container_element = null;
+    }
 }
 
 
