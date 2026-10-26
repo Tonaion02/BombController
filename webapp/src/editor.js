@@ -5,6 +5,8 @@
 // T: TODO Add a section where you can manage projects, files...
 // T: TODO I think it's necessary to add a transition for the section when it's closed and when it's opened.
 // T: TODO Add an image of an analog stick in sections dedicated to it
+// T: TODO Probably it's better to put scrolling on y-axis in Controller Content, so the rest of the 
+// UI will be remain fixed where it is.
 // T: OPT Once we have fixed a structure for the front-end, base on that to optimize the building of that...
 
 import { Vector2 } from './vector2.js';
@@ -26,6 +28,8 @@ const CONST = {
     slider_hidden_id: "slider_hidden",
     analog_stick_hidden_id: "analog_stick_hidden",
     editor_page_buttons_id: "editor_page_buttons_hidden",
+    scrollable_container_element_buttons_id: "scrollable_container_element_buttons_hidden",
+
     controller_content_class: "controller-content",
     scrollable_container_element_class: "scrollable-container-element",
 
@@ -55,10 +59,9 @@ const UI = {
 const INPUT_STATE = {
     grab_tab_offset: null,
     grabbed_tab: null,
-
     grabbed_section: null,
-
     grabbed_container_element: null,
+    last_overed_container_element: null,
 
     // T: This variable represent the type of elements that are dragged around
     grabbed_type: null,
@@ -275,7 +278,8 @@ function on_section_header(event)
 
     const section = event.target.closest("." + CONST.section_class);
     const section_header = section.children[0];
-    const section_content = section.children[1];
+    // const section_content = section.children[1];
+    const section_content = section.querySelector("." + "editor-page-section-content");
 
     if (section_header.classList.contains("open"))
     {
@@ -313,14 +317,8 @@ function on_drag_section(event)
     INPUT_STATE.grabbed_type = DRAG_TYPE.SECTION_CONTENT;
 
     const grabbed_section = event.target.closest("." + CONST.section_class);
-    // const rect = grabbed_section.getBoundingClientRect();
 
     INPUT_STATE.grabbed_section = grabbed_section;
-
-    // INPUT_STATE.grab_section_offset = new Vector2(event.clientX - rect.left, event.clientY - rect.top);
-
-    // T: DEBUG
-    // console.log(`x: ${INPUT_STATE.grab_tab_offset.x}, y: ${INPUT_STATE.grab_tab_offset.y}`);
 }
 
 function on_drag_drop_section(event)
@@ -341,8 +339,6 @@ function on_drag_drop_section(event)
         event.preventDefault();
     }
 
-    // const y = event.clientY - rect.top - INPUT_STATE.grab_section_offset.y;
-
     const controller_content = UI.current_page.querySelector("." + CONST.controller_content_class);
 
     // T: Clear the border highligthing (START)
@@ -352,8 +348,8 @@ function on_drag_drop_section(event)
     }
     // T: Clear the border highligthing (END)
 
-    // const section_overed = event.target.closest("." + CONST.section_class);
     const section_overed = event.currentTarget.closest("." + CONST.section_class);
+
     // T: DEBUG
     console.log(section_overed);
 
@@ -364,6 +360,44 @@ function on_drag_drop_section(event)
 
         controller_content.insertBefore(INPUT_STATE.grabbed_section, section_overed);
     }
+}
+
+function on_drag_over_section(event)
+{
+    // T: DEBUG
+    // console.log(event);
+
+    if (INPUT_STATE.grabbed_type != DRAG_TYPE.SECTION_CONTENT)
+    {
+        // T: DEBUG
+        console.log(`Filtered drag type: ${INPUT_STATE.grabbed_type}`);
+
+        return;
+    }
+    else
+    {
+        // T: Remove the stop-icon
+        event.preventDefault();
+    }
+
+    // T: DEBUG
+    console.log("on_drag_over_section");
+
+    const controller_content = UI.current_page.querySelector("." + CONST.controller_content_class);
+
+    // T: Clear the border highligthing (START)
+    for (const editor_section of controller_content.children)
+    {
+        editor_section.classList.remove("top_highligth");
+    }
+    // T: Clear the border highligthing (END)
+
+    const section = event.target.closest("." + CONST.section_class);
+
+    // T: DEBUG
+    console.log(section);
+
+    section.classList.add("top_highligth");
 }
 
 function on_drag_leave_section(event)
@@ -394,12 +428,29 @@ function on_drag_leave_section(event)
     // T: Clear the border highligthing (END)
 }
 
-function on_drag_over_section(event)
+function on_drag_container_element(event)
 {
     // T: DEBUG
     console.log(event);
 
-    if (INPUT_STATE.grabbed_type != DRAG_TYPE.SECTION_CONTENT)
+    console.log("on_drag_container_element");
+
+    INPUT_STATE.grabbed_type = DRAG_TYPE.CONTAINER_ELEMENT;
+
+    const grabbed_container = event.target.closest("." + CONST.scrollable_container_element_class);
+
+    INPUT_STATE.grabbed_container_element = grabbed_container;
+
+    // T: Stop the propagation of the event
+    event.stopPropagation();
+}
+
+function on_drag_over_container_element(event)
+{
+    // T: DEBUG
+    // console.log(event);
+
+    if (INPUT_STATE.grabbed_type != DRAG_TYPE.CONTAINER_ELEMENT)
     {
         // T: DEBUG
         console.log(`Filtered drag type: ${INPUT_STATE.grabbed_type}`);
@@ -412,39 +463,65 @@ function on_drag_over_section(event)
         event.preventDefault();
     }
 
-    // const controller_content = UI.current_page.querySelector(CONST.controller_content_class);
-    // const rect = controller_content.getBoundingClientRect();
-
-    // const y = event.clientY - rect.top - INPUT_STATE.grab_section_offset.y;
-
-    // // T: DEBUG
-    // console.log(dragged_over);
-
-    const controller_content = UI.current_page.querySelector("." + CONST.controller_content_class);
-
-    // T: Clear the border highligthing (START)
-    for (let editor_section of controller_content.children)
+    if (INPUT_STATE.last_overed_container_element != null)
     {
-        editor_section.classList.remove("top_highligth");
+        INPUT_STATE.last_overed_container_element.classList.remove("top_highligth");
     }
-    // T: Clear the border highligthing (END)
 
-    const section = event.target.closest("." + CONST.section_class);
+    const container_element_overed = event.target.closest("." + CONST.scrollable_container_element_class);
+    container_element_overed.classList.add("top_highligth");
+
+    INPUT_STATE.last_overed_container_element = container_element_overed;
 
     // T: DEBUG
-    console.log(section);
+    console.log("on_drag_over_container_element");
 
-    section.classList.add("top_highligth");
+    // T: Stop the propagation of the event
+    event.stopPropagation();
 }
 
-function on_drag_container_element(event)
+function on_drag_drop_container_element(event)
 {
     // T: DEBUG
     console.log(event);
 
-    INPUT_STATE.grabbed_type = DRAG_TYPE.CONTAINER_ELEMENT;
+    if (INPUT_STATE.grabbed_type != DRAG_TYPE.CONTAINER_ELEMENT)
+    {
+        // T: DEBUG
+        console.log(`Filtered drag type: ${INPUT_STATE.grabbed_type}`);
 
-    const grabbed_container = event.target.closest("." + CONST.scrollable_container_element_class);
+        return;
+    }
+    else
+    {
+        // T: Remove the stop-icon
+        event.preventDefault();
+    }
+
+    INPUT_STATE.last_overed_container_element.classList.remove("top_highligth");
+    INPUT_STATE.last_overed_container_element = null;
+
+    const container_element_dropped = event.currentTarget.closest("." + CONST.scrollable_container_element_class);
+
+    // T: Stop the propagation of the event
+    event.stopPropagation();
+}
+
+function on_drag_leave_container_element(event)
+{
+    // T: DEBUG
+    console.log("on_drag_leave_container_element");
+
+    if (INPUT_STATE.grabbed_type != DRAG_TYPE.CONTAINER_ELEMENT)
+    {
+        // T: DEBUG
+        console.log(`Filtered drag type: ${INPUT_STATE.grabbed_type}`);
+
+        return;
+    }
+
+    INPUT_STATE.last_overed_container_element.classList.remove("top_highligth");
+    INPUT_STATE.last_overed_container_element = null;
 }
 
 
@@ -479,6 +556,19 @@ function setup_base_buttons(buttons)
     new_dpad_butt.addEventListener("click", new_dpad);
 }
 
+function setup_base_buttons_container(buttons)
+{
+    const new_button_butt = buttons[0];
+    const new_slider_butt = buttons[1];
+    const new_radio_buttons_butt = buttons[2];
+    const new_checkbox_butt = buttons[3];
+
+    new_button_butt.addEventListener("click", new_button);
+    new_slider_butt.addEventListener("click", new_slider);
+    new_radio_buttons_butt.addEventListener("click", new_radio_buttons);
+    new_checkbox_butt.addEventListener("click", new_checkbox);
+}
+
 function setup_editor_page(editor_page)
 {
     const sections = editor_page.querySelectorAll(".editor-page-section");
@@ -486,7 +576,7 @@ function setup_editor_page(editor_page)
     // T: DEBUG
     console.log(sections);
 
-    for (let section of sections)
+    for (const section of sections)
     {
         const editor_section_header = section.children[0];
         editor_section_header.addEventListener("click", on_section_header);
@@ -529,11 +619,15 @@ function new_button(event)
     // T: DEBUG
     console.log("new_button");
 
-    const new_section = create_section();
+    const new_section = create_section(true);
     new_section.children[0].children[1].textContent = next_section();
     const new_section_content = new_section.children[1];
 
     const new_button = document.getElementById(CONST.button_hidden_id).cloneNode(true);
+    new_button.addEventListener("dragstart", on_drag_container_element);
+    new_button.addEventListener("dragover", on_drag_over_container_element);
+    new_button.addEventListener("drop", on_drag_drop_container_element);
+    new_button.addEventListener("dragleave", on_drag_leave_container_element);
     new_section_content.appendChild(new_button);
 
     const controller_content = UI.current_page.querySelector("." + CONST.controller_content_class);
@@ -545,11 +639,15 @@ function new_slider(event)
     // T: DEBUG
     console.log("new_slider");
 
-    const new_section = create_section();
+    const new_section = create_section(true);
     new_section.children[0].children[1].textContent = next_section();
     const new_section_content = new_section.children[1];
 
     const new_slider = document.getElementById(CONST.slider_hidden_id).cloneNode(true);
+    new_slider.addEventListener("dragstart", on_drag_container_element);
+    new_slider.addEventListener("dragover", on_drag_over_container_element);
+    new_slider.addEventListener("drop", on_drag_drop_container_element);
+    new_slider.addEventListener("dragleave", on_drag_leave_container_element);
     new_section_content.appendChild(new_slider);
 
     const controller_content = UI.current_page.querySelector("." + CONST.controller_content_class);
@@ -573,7 +671,7 @@ function new_analog_stick(event)
     // T: DEBUG
     console.log("new_analog_stick");
 
-    const new_section = create_section();
+    const new_section = create_section(false);
     new_section.children[0].children[1].textContent = next_section();
     const new_section_content = new_section.children[1];
 
@@ -591,7 +689,7 @@ function new_dpad(event)
 }
 
 // T: TODO Add a boolean that control if a close button will be added to the section or not.
-function create_section()
+function create_section(setup_buttons)
 {
     const editor_page = document.getElementById(CONST.hidden_editor_page_id);
     const controller_content = editor_page.querySelector("." + CONST.controller_content_class);
@@ -605,13 +703,23 @@ function create_section()
     const close_button = new_section_header.querySelector("." + CONST.section_header_cross_class);
     close_button.addEventListener("click", on_cross_section_header);
 
-    const new_section_content = section_to_copy.children[1].cloneNode(false);
+    let new_section_content = section_to_copy.children[1].cloneNode(false);
+    console.log(new_section_content);
+
+    if (setup_buttons)
+    {
+        const buttons = document.getElementById(CONST.scrollable_container_element_buttons_id);
+
+        new_section_content.appendChild(buttons.cloneNode(true));
+
+        setup_base_buttons_container(buttons.children);
+    }
+
     new_section.appendChild(new_section_content);
 
     new_section.addEventListener("dragstart", on_drag_section);
     new_section.addEventListener("drop", on_drag_drop_section);
     new_section.addEventListener("dragleave", on_drag_leave_section);
-    // new_section.addEventListener("dragend", on_drag_end_section);
     new_section.addEventListener("dragover", on_drag_over_section);
 
     return new_section;

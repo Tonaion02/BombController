@@ -87,8 +87,12 @@ body {
 }
 
 /* T: Style for the close cross button */
-.close-tab {
-    display: inline-flex;
+.tab .close-tab {
+    display: none;
+}
+
+.tab:hover .close-tab {
+    display: inline-flex;    
     align-items: center;
     justify-content: center;
     width: 18px;
@@ -230,6 +234,11 @@ body {
 .scrollable-container-element {
     background-color: blueviolet;
     margin-bottom: 2px;
+    margin-top: 2px;
+}
+
+.scrollable-container-element.top_highligth {
+    border-top: 4px solid green;
 }
 /* T: Editor Pages (END) */
 
