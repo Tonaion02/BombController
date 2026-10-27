@@ -9,7 +9,8 @@
         <script src="eruda.js"></script>
 
         <link rel="stylesheet" href="editor.css">
-        <link rel="stylesheet" href="debug_style.css">
+        <link rel="stylesheet" href="editor_good.css">
+        <!-- <link rel="stylesheet" href="debug_style.css"> -->
     </head>
 
     <body>
@@ -28,6 +29,17 @@
                 <div class="simple-button">+ slider</div>
                 <div class="simple-button">+ radio buttons</div>
                 <div class="simple-button">+ checkbox</div>
+            </div>
+
+            <div class="editor-page-section" id="editor_page_section_hidden" draggable="true">
+                <div class="editor-page-section-header">
+                    <span class="editor-page-section-header-arrow">▶</span>
+                    <span class="editor-page-section-header-title">Header section of hidden page</span>
+                    <span class="editor-page-section-cross">&times;</span>
+                </div>
+                <div class="editor-page-section-content">
+
+                </div>
             </div>
 
             <div class="scrollable-container-element" id="button_hidden" draggable="true">
@@ -146,10 +158,10 @@
                 <span class="tab-title">Begin</span>
                 <span class="close-tab">&times;</span>
             </div>
-            <div class="tab controller-tab" draggable="true" data-page_id="page_1">
+            <!-- <div class="tab controller-tab" draggable="true" data-page_id="page_1">
                 <span class="tab-title">Beginabaaaaaaaa</span>
                 <span class="close-tab">&times;</span>
-            </div>
+            </div> -->
             <div id="new-tab">+</div>
         </div>
 
@@ -186,16 +198,7 @@
 
                 <div>Controller Content</div>
                 <div class="editor-page-controller-content">
-                    <div class="editor-page-section" draggable="true">
-                        <div class="editor-page-section-header">
-                            <span class="editor-page-section-header-arrow">▶</span>
-                            <span class="editor-page-section-header-title">Header section of hidden page</span>
-                            <span class="editor-page-section-cross">&times;</span>
-                        </div>
-                        <div class="editor-page-section-content">
 
-                        </div>
-                    </div>
                 </div>
 
             </div>
@@ -204,9 +207,12 @@
 
 
 
-            <div class="editor-page selected" id="page_0">Begin</div>
+            <div class="editor-page selected" id="page_0">
+                <div>Begin</div>
+                <div class="simple-button">Export the project</div>
+            </div>
 
-            <div class="editor-page" id="page_1">
+            <!-- <div class="editor-page" id="page_1">
 
                 <div class="editor-page-buttons">
                     <div class="simple-button">+ button</div>
@@ -239,7 +245,7 @@
                 <div class="editor-page-controller-content">
 
                 </div>
-            </div>
+            </div> -->
 
         </div>
 
