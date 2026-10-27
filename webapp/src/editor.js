@@ -9,6 +9,8 @@
 // UI will be remain fixed where it is.
 // T: OPT Once we have fixed a structure for the front-end, base on that to optimize the building of that...
 
+// T: TODO I think that is necessary to substitute some target.closest with currentTarget... search for them
+
 import { Vector2 } from './vector2.js';
 
 
@@ -39,8 +41,8 @@ const CONST = {
     section_class: "editor-page-section",
     section_header_div_class: "editor-page-section-header",
     section_header_arrow_class: "editor-page-section-header-arrow",
-    section_header_content_class: "editor-page-section-content",
     section_header_cross_class: "editor-page-section-cross",
+    section_content_class: "editor-page-section-content",
 }
 
 const DRAG_TYPE = {
@@ -396,7 +398,7 @@ function on_drag_over_section(event)
     }
     // T: Clear the border highligthing (END)
 
-    const section = event.target.closest("." + CONST.section_class);
+    const section = event.currentTarget;
 
     // T: DEBUG
     console.log(section);
@@ -780,31 +782,89 @@ function new_dpad(event)
     controller_content.appendChild(new_section);
 }
 
-// T: Buttons for section (START)
+// T: Buttons internal to the section (START)
 function new_button_section(event)
 {
     // T: DEBUG
-    console.log(event);
+    console.log("new_button_section");
+
+    const section = event.currentTarget.closest("." + CONST.section_class);
+    const current_section_content = section.querySelector("." + CONST.section_content_class);
+    
+    console.log(event.currentTarget);
+
+    const new_button = document.getElementById(CONST.button_hidden_id).cloneNode(true);
+    const text_boxes = new_button.querySelectorAll("." + "simple-textbox");
+    const next_id = next_element();
+    for(const text_box of text_boxes)
+    {
+        text_box.children[1].value = "new_button_" + next_id;
+    }
+    new_button.addEventListener("dragstart", on_drag_container_element);
+    new_button.addEventListener("dragover", on_drag_over_container_element);
+    new_button.addEventListener("drop", on_drag_drop_container_element);
+    new_button.addEventListener("dragleave", on_drag_leave_container_element);
+    current_section_content.appendChild(new_button);
 }
 
 function new_slider_section(event)
 {
     // T: DEBUG
-    console.log(event);
+    console.log("new_slider_section");
+
+    const section = event.currentTarget.closest("." + CONST.section_class);
+    const current_section_content = section.querySelector("." + CONST.section_content_class);
+
+    const new_slider = document.getElementById(CONST.slider_hidden_id).cloneNode(true);
+    const text_boxes = new_slider.querySelectorAll("." + "simple-textbox");
+    const next_id = next_element();
+    text_boxes[0].children[1].value = "new_slider_" + next_id;
+    text_boxes[1].children[1].value = "new_slider_" + next_id;
+    new_slider.addEventListener("dragstart", on_drag_container_element);
+    new_slider.addEventListener("dragover", on_drag_over_container_element);
+    new_slider.addEventListener("drop", on_drag_drop_container_element);
+    new_slider.addEventListener("dragleave", on_drag_leave_container_element);
+    current_section_content.appendChild(new_slider);
 }
 
 function new_radio_buttons_section(event)
 {
     // T: DEBUG
-    console.log(event);
+    console.log("new_radio_buttons_section");
+
+    const section = event.currentTarget.closest("." + CONST.section_class);
+    const current_section_content = section.querySelector("." + CONST.section_content_class);
+
+    const new_radio_buttons = document.getElementById(CONST.radio_button_hidden_id).cloneNode(true);
+    const new_option_button_ = new_radio_buttons.querySelector("." + "simple-button");
+    new_option_button_.addEventListener("click", new_option_button);
+    new_radio_buttons.addEventListener("dragstart", on_drag_container_element);
+    new_radio_buttons.addEventListener("dragover", on_drag_over_container_element);
+    new_radio_buttons.addEventListener("drop", on_drag_drop_container_element);
+    new_radio_buttons.addEventListener("dragleave", on_drag_leave_container_element);
+    current_section_content.appendChild(new_radio_buttons);
 }
 
 function new_checkbox_section(event)
 {
     // T: DEBUG
-    console.log(event);
+    console.log("new_checkbox_section");
+
+    const section = event.currentTarget.closest("." + CONST.section_class);
+    const current_section_content = section.querySelector("." + CONST.section_content_class);
+
+    const new_checkbox = document.getElementById(CONST.checkbox_hidden_id).cloneNode(true);
+    const text_boxes = new_checkbox.querySelectorAll("." + "simple-textbox");
+    const next_id = next_element();
+    text_boxes[0].children[1].value = "new_checkbox_" + next_id;
+    text_boxes[1].children[1].value = "new_checkbox_" + next_id;
+    new_checkbox.addEventListener("dragstart", on_drag_container_element);
+    new_checkbox.addEventListener("dragover", on_drag_over_container_element);
+    new_checkbox.addEventListener("drop", on_drag_drop_container_element);
+    new_checkbox.addEventListener("dragleave", on_drag_leave_container_element);
+    current_section_content.appendChild(new_checkbox);
 }
-// T: Buttons for section (END)
+// T: Buttons internal to the section (END)
 
 // T: TODO Add a boolean that control if a close button will be added to the section or not.
 function create_section(setup_buttons)
