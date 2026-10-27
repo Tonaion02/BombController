@@ -4,6 +4,8 @@
 
 - [x] Find a basic library for math js(at least vectors...)
 
+- [ ] Understand how is possible to ask for permissions for NATS, Cloudflare and static WebServer.
+
 - Unity:
     - [x] Support an event that is generated when a new connection si created.
     - [x] Support an event that is generated when a connection is closed
@@ -57,13 +59,13 @@
         - [ ] Implement first versions of this mechanism
         - [x] Build dynamically the controller from a .html file.
         - [ ] Change controller from an event in Unity.
-        - [ ] Probably it's necessary to block everything during the period where the 
+        - [ ] Probably it's necessary to block everything during the period where the controller is loading the new layout.
     - Implement vibrations:
-        - [x] Understand how we can make vibrate a device from browser
-        - [x] Remove all unnecessary vibrations
-        - [ ] Implement a mechanism to generate vibration from local events
-        - [x] Implement a mechanism to generate vibration from Unity
-        - [ ] Investigate what custom api can do better than normal navigator API
+        - [x] Understand how we can make vibrate a device from browser.
+        - [x] Remove all unnecessary vibrations.
+        - [ ] Implement a mechanism to generate vibration from local events.
+        - [x] Implement a mechanism to generate vibration from Unity.
+        - [ ] Investigate what custom api can do better than normal navigator API.
     - Detect for the orientation and movement of the device:
         - [x] Implement a basic client to track compass informations
         - [x] Investigate how angles are handled
@@ -74,7 +76,7 @@
         - [x] Implemented a method to rotate a single angle at time.
         - [ ] Decide where the logic of extraction of angles needs to be placed, on the client or on the server.
         - [x] Start implementing the system for device motion.
-        - [x] Try to implement a virtual pointer.(With or without device motion)
+        - [x] Try to implement a virtual pointer(With or without device motion).
         - [x] Map directly the rotation of the device to screen coords.
         - [ ] Consider a tangent relation to map rotation device to screen coords.
         - [x] Implement a scene that make sense with virtual pointers.
@@ -82,36 +84,47 @@
         - [ ] Try to use the device motion to move a virtual pointer on the screen.
         - [ ] Try to implement the final raycast system from the smartphone to the Unity game.
     - Implement sounds:
-        - [x] Implement reproduction of specific sounds from the controller
+        - [x] Implement reproduction of specific sounds from the controller.
         - [ ] Undestand betters how sounds are handled on browsers(Audio graphs etc.).
-        - [ ] Implement streaming of sounds from Unity to the web controller
+        - [ ] Implement streaming of sounds from Unity to the web controller.
     - Client Connection:
-        - [x] Establish an id for each connection, or at least for each device that is connected
-        - [x] Clients needs to connect to all the right topics(for example all the topics of the object that need to keep track of the state)
+        - [x] Establish an id for each connection, or at least for each device that is connected.
+        - [x] Clients needs to connect to all the right topics(for example all the topics of the object that need to keep track of the state).
         - [x] Understand better how wildcards works.
         - [x] Enables controller only once the connection is established...
-        - [x] Give error when the connection is failed
-        - [x] Handle re-connection
-        - [x] Handle disconnection
-        - [x] Use ping to monitor the connection status with NATS/Unity
-        - [x] Add re-connection logic
-        - [ ] Add a debug interface to understand absence of connection (something similar to ping interface for games)
+        - [x] Give error when the connection is failed.
+        - [x] Handle re-connection.
+        - [x] Handle disconnection.
+        - [x] Use ping to monitor the connection status with NATS/Unity.
+        - [x] Add re-connection logic.
+        - [ ] Add a debug interface to understand absence of connection (something similar to ping interface for games).
     - Framework to create controllers:
-        - [ ] Start at least to think this part of the client.
+        - [x] Start at least to think this part of the client.
+        - Implement the simplest version of the editor:
+            - [x] Implement multiple tabs.
+            - [x] Implement dragging tabs.
+            - [x] Implement dragging for sections.
+            - [x] Implement dragging for elements in the same section.
+            - [x] Implement dragging for elements in different sections.
+            - [ ] Implement serialization of Editor's state in an object.
+            - [ ] Implement the synchronization of the generated object in local(indexDB).
+            - [ ] Start thinking to how to handle the layout in the simplest cases.
+        - Implement the version with perfect percentage placement:
+            - [ ] Start thinking to it?
 
 - Experimenting:
     - WebRTC:
         - [x] Study WebRTC protocol.
         - [x] Implement basic communication between Unity and a WebApp.
-        - [ ] Implement the possibility to handle N connections from Unity.
         - [x] Test localtunnel.
         - [x] Test FireBase tunneling.
         - [x] Use FireBase tunneling for WebSocketServer traffic.
+        - [ ] Implement the possibility to handle N connections from Unity.
         - [ ] Test if FireBase tunneling is too slow.
         - [ ] Clean the solution.
         - [ ] Hide differences between WebRTC and WebSocket to make every single feature work also on this.
         - [ ] Create a scene that is specific for this experiment.
-        - [ ] Include this code in the original Unity project.
+        - [ ] Include the resulting code of this experiment in the Unity project.
 
 - Exporting:
     - [x] Try to export like unitypackage

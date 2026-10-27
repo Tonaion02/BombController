@@ -172,7 +172,7 @@ class PROJECT {
         const new_el_id = "el_" + this.next_element_id;
         this.next_element_id += 1;
 
-        const new_group = controller.groups[next_group_id];
+        const new_group = controller.groups[group_id];
         new_group.elems_order.push(new_el_id);
         new_group.elems[new_el_id] = {
             type: this.TYPES.CHECKBOX,
@@ -229,9 +229,12 @@ class PROJECT {
     static remove_group(controller_id, group_id)
     {
         const controller = this.CURRENT_PROJ.controllers[controller_id];
+
+        // T: DEBUG
         console.log(controller);
+
         delete controller.groups[group_id];
-        // controller.groups_order.remove(group_id);
+
         const index = controller.groups_order.indexOf(group_id);
         if (index > -1)
         {
@@ -258,13 +261,73 @@ class PROJECT {
     {
         const controller = this.CURRENT_PROJ.controllers[controller_id];
 
+        // T: DEBUG
+        // console.log(controller.groups_order);
+
         const index_to_move = controller.groups_order.indexOf(group_id_to_move);
         const index_where_to_move = controller.groups_order.indexOf(group_id_where_to_move);
+
+        const group_to_remove = controller.groups_order[index_to_move];
+        controller.groups_order.splice(index_to_move, 1);
+        controller.groups_order.splice(index_where_to_move, 0, group_to_remove);
+    
+        // T: DEBUG
+        // console.log(controller.groups_order);
     }
 
-    static move_el(controller_id, group_id, el_id)
+    static move_el(controller_id, el_id_to_move, el_id_where_to_move, group_id_from, group_id_to)
     {
+        const controller = this.CURRENT_PROJ.controllers[controller_id];
 
+        // T: DEBUG
+        console.log(controller);
+
+        // const index_group_from = controller.groups_order.indexOf(group_id_from);
+        // const index_group_to = controller.groups_order.indexOf(group_id_to);
+
+        const group_from = controller.groups[group_id_from];
+        const group_to = controller.groups[group_id_to];
+
+        // T: DEBUG
+        console.log(group_from);
+        console.log(group_to);
+
+        const index_el_to_move = group_from.elems_order.indexOf(el_id_to_move);
+        const index_el_where_to_move = group_to.elems_order.indexOf(el_id_where_to_move);
+
+        const el_to_move = group_from.elems[el_id_to_move];
+        const el_where_to_move = group_to.elems[el_id_where_to_move];
+
+        // T: DEBUG
+        // console.log(index_el_to_move);
+        // console.log(index_el_where_to_move);
+
+        console.log(el_to_move);
+        console.log(el_where_to_move);
+
+        group_from.elems_order.splice(index_el_to_move, 1);
+        delete group_from.elems[el_id_to_move];
+        group_to.elems_order.splice(index_el_where_to_move, 0, el_id_to_move);
+        group_to.elems[el_id_to_move] = el_to_move;
+    }
+
+    static move_el_same_section(controller_id, el_id_to_move, el_id_where_to_move, group_id)
+    {
+        const controller = this.CURRENT_PROJ.controllers[controller_id];
+
+        // T: DEBUG
+        console.log(controller);
+
+        const group = controller.groups[group_id];
+    
+        // T: DEBUG
+        console.log(group);
+
+        const index_el_to_move = group.elems_order.indexOf(el_id_to_move);
+        const index_el_where_to_move = group.elems_order.indexOf(el_id_where_to_move);
+    
+        group.elems_order.splice(index_el_to_move, 1);
+        group.elems_order.splice(index_el_where_to_move, 0, el_id_to_move);
     }
 
     static save_button(controller_id, group_id, button_id)
@@ -276,7 +339,6 @@ class PROJECT {
     {
 
     }
-    // T: Here we will have all the necessary functions to export like a json elements
 }
 
 // T: TODO Only for debugging
@@ -536,6 +598,44 @@ function on_drag_section(event)
     INPUT_STATE.grabbed_section = grabbed_section;
 }
 
+function on_drag_over_section(event)
+{
+    // T: DEBUG
+    // console.log(event);
+
+    if (INPUT_STATE.grabbed_type != DRAG_TYPE.SECTION_CONTENT)
+    {
+        // T: DEBUG
+        console.log(`Filtered drag type: ${INPUT_STATE.grabbed_type}`);
+
+        return;
+    }
+    else
+    {
+        // T: Remove the stop-icon
+        event.preventDefault();
+    }
+
+    // T: DEBUG
+    console.log("on_drag_over_section");
+
+    const controller_content = UI.current_page.querySelector("." + CONST.controller_content_class);
+
+    // T: Clear the border highligthing (START)
+    for (const editor_section of controller_content.children)
+    {
+        editor_section.classList.remove("top_highligth");
+    }
+    // T: Clear the border highligthing (END)
+
+    const section = event.currentTarget;
+
+    // T: DEBUG
+    console.log(section);
+
+    section.classList.add("top_highligth");
+}
+
 function on_drag_drop_section(event)
 {
     // T: DEBUG
@@ -579,44 +679,6 @@ function on_drag_drop_section(event)
 
         PROJECT.move_group(UI.current_page.id, INPUT_STATE.grabbed_section.id, section_overed.id);
     }
-}
-
-function on_drag_over_section(event)
-{
-    // T: DEBUG
-    // console.log(event);
-
-    if (INPUT_STATE.grabbed_type != DRAG_TYPE.SECTION_CONTENT)
-    {
-        // T: DEBUG
-        console.log(`Filtered drag type: ${INPUT_STATE.grabbed_type}`);
-
-        return;
-    }
-    else
-    {
-        // T: Remove the stop-icon
-        event.preventDefault();
-    }
-
-    // T: DEBUG
-    console.log("on_drag_over_section");
-
-    const controller_content = UI.current_page.querySelector("." + CONST.controller_content_class);
-
-    // T: Clear the border highligthing (START)
-    for (const editor_section of controller_content.children)
-    {
-        editor_section.classList.remove("top_highligth");
-    }
-    // T: Clear the border highligthing (END)
-
-    const section = event.currentTarget;
-
-    // T: DEBUG
-    console.log(section);
-
-    section.classList.add("top_highligth");
 }
 
 function on_drag_leave_section(event)
@@ -664,6 +726,10 @@ function on_drag_container_element(event)
     const grabbed_container = event.target.closest("." + CONST.scrollable_container_element_class);
 
     INPUT_STATE.grabbed_container_element = grabbed_container;
+
+    const section = event.target.closest("." + CONST.section_class);
+
+    INPUT_STATE.grabbed_section = section;
 
     // T: Stop the propagation of the event
     event.stopPropagation();
@@ -726,9 +792,30 @@ function on_drag_drop_container_element(event)
     INPUT_STATE.last_overed_container_element = null;
 
     const container_element_dropped = event.currentTarget.closest("." + CONST.scrollable_container_element_class);
-    const section_content = event.currentTarget.closest("." + CONST.section_class).children[1];
+    const section = event.currentTarget.closest("." + CONST.section_class);
+    // T: TODO Better way to find the section_content?
+    const section_content = section.children[1];
 
     section_content.insertBefore(INPUT_STATE.grabbed_container_element, container_element_dropped);
+
+    // T: DEBUG
+    console.log(INPUT_STATE.grabbed_container_element);
+    console.log(container_element_dropped);
+    console.log(section);
+
+    const el_id_to_move = INPUT_STATE.grabbed_container_element.id;
+    const el_id_where_to_move = container_element_dropped.id;
+    const group_id_to = section.id;
+    const group_id_from = INPUT_STATE.grabbed_section.id;
+
+    if (INPUT_STATE.grabbed_section == section)
+    {
+        PROJECT.move_el_same_section(UI.current_page.id, el_id_to_move, el_id_where_to_move, group_id_from);
+    }
+    else // T: INPUT_STATE.grabbed_section != section
+    {
+        PROJECT.move_el(UI.current_page.id, el_id_to_move, el_id_where_to_move, group_id_from, group_id_to);
+    }
 
     // T: Stop the propagation of the event
     event.stopPropagation();
@@ -931,7 +1018,7 @@ function new_radio_buttons(event)
     new_section.children[0].children[1].textContent = next_section();
     const new_section_content = new_section.children[1];
 
-    const new_radio_buttons_id = PROJECT.new_radio_buttons(UI.current_page.id);
+    const new_radio_buttons_id = PROJECT.new_radio_buttons(UI.current_page.id, new_section.id);
 
     const new_radio_buttons = document.getElementById(CONST.radio_button_hidden_id).cloneNode(true);
     new_radio_buttons.id = new_radio_buttons_id;
@@ -956,7 +1043,7 @@ function new_checkbox(event)
     new_section.children[0].children[1].textContent = next_section();
     const new_section_content = new_section.children[1];
 
-    const new_checkbox_id = PROJECT.new_checkbox(UI.current_page.id);
+    const new_checkbox_id = PROJECT.new_checkbox(UI.current_page.id, new_section.id);
 
     const new_checkbox = document.getElementById(CONST.checkbox_hidden_id).cloneNode(true);
     new_checkbox.id = new_checkbox_id;
@@ -983,7 +1070,7 @@ function new_analog_stick(event)
     new_section.children[0].children[1].textContent = next_section();
     const new_section_content = new_section.children[1];
 
-    const new_analog_stick_id = PROJECT.new_analog_stick(UI.current_page.id);
+    const new_analog_stick_id = PROJECT.new_analog_stick(UI.current_page.id, new_section.id);
 
     const new_analog_stick = document.getElementById(CONST.analog_stick_hidden_id).cloneNode(true);
     new_analog_stick.id = new_analog_stick_id;
@@ -1005,7 +1092,7 @@ function new_dpad(event)
     new_section.children[0].children[1].textContent = next_section();
     const new_section_content = new_section.children[1];
 
-    const new_dpad_id = PROJECT.new_dpad(UI.current_page.id);
+    const new_dpad_id = PROJECT.new_dpad(UI.current_page.id, new_section.id);
 
     const new_dpad = document.getElementById(CONST.dpad_hidden_id).cloneNode(true);
     new_dpad.id = new_dpad_id;
@@ -1030,10 +1117,14 @@ function new_button_section(event)
 
     const section = event.currentTarget.closest("." + CONST.section_class);
     const current_section_content = section.querySelector("." + CONST.section_content_class);
-    
+
+    // T: DEBUG
     console.log(event.currentTarget);
 
+    const new_button_id = PROJECT.new_button(UI.current_page.id, section.id);
+
     const new_button = document.getElementById(CONST.button_hidden_id).cloneNode(true);
+    new_button.id = new_button_id;
     const text_boxes = new_button.querySelectorAll("." + "simple-textbox");
     const next_id = next_element();
     for(const text_box of text_boxes)
@@ -1055,7 +1146,10 @@ function new_slider_section(event)
     const section = event.currentTarget.closest("." + CONST.section_class);
     const current_section_content = section.querySelector("." + CONST.section_content_class);
 
+    const new_slider_id = PROJECT.new_slider(UI.current_page.id, section.id);
+
     const new_slider = document.getElementById(CONST.slider_hidden_id).cloneNode(true);
+    new_slider.id = new_slider_id;
     const text_boxes = new_slider.querySelectorAll("." + "simple-textbox");
     const next_id = next_element();
     text_boxes[0].children[1].value = "new_slider_" + next_id;
@@ -1075,7 +1169,10 @@ function new_radio_buttons_section(event)
     const section = event.currentTarget.closest("." + CONST.section_class);
     const current_section_content = section.querySelector("." + CONST.section_content_class);
 
+    const new_radio_buttons_id = PROJECT.new_radio_buttons(UI.current_page.id, section.id);
+
     const new_radio_buttons = document.getElementById(CONST.radio_button_hidden_id).cloneNode(true);
+    new_radio_buttons.id = new_radio_buttons_id;
     const new_option_button_ = new_radio_buttons.querySelector("." + "simple-button");
     new_option_button_.addEventListener("click", new_option_button);
     new_radio_buttons.addEventListener("dragstart", on_drag_container_element);
@@ -1093,7 +1190,10 @@ function new_checkbox_section(event)
     const section = event.currentTarget.closest("." + CONST.section_class);
     const current_section_content = section.querySelector("." + CONST.section_content_class);
 
+    const new_checkbox_id = PROJECT.new_checkbox(UI.current_page.id, section.id);
+
     const new_checkbox = document.getElementById(CONST.checkbox_hidden_id).cloneNode(true);
+    new_checkbox.id = new_checkbox_id;
     const text_boxes = new_checkbox.querySelectorAll("." + "simple-textbox");
     const next_id = next_element();
     text_boxes[0].children[1].value = "new_checkbox_" + next_id;
@@ -1182,8 +1282,6 @@ function setup_ui()
         }
     }
 
-
-
     UI.next_page_id = 3;
 }
 
@@ -1194,9 +1292,6 @@ function setup_ui()
 function on_dom_content_loaded()
 {
     setup_ui();
-
-    // PROJECT.new_controller();
-    // PROJECT.new_group("controller_0");
 
     // T: DEBUG
     console.log("On dom content loaded");

@@ -26,7 +26,8 @@ public class TestHandleEvent : MonoBehaviour
 
     public void OnEnable()
     {
-        phone_pos = new Vector3() { x = 0.0f, y = 0.0f, z = 0.0f };
+        // phone_pos = new Vector3() { x = 0.0f, y = 0.0f, z = 0.0f };
+        phone_pos = new Vector3(0.0f, 0.0f, 0.0f);
     }
 
     public void OnDisable()
@@ -67,7 +68,8 @@ public class TestHandleEvent : MonoBehaviour
 
     public void reset_phone_pos()
     {
-        phone_pos = new Vector3() { x = 0.0f, y = 0.0f, z = 0.0f };
+        // phone_pos = new Vector3() { x = 0.0f, y = 0.0f, z = 0.0f };
+        phone_pos = new Vector3(0.0f, 0.0f, 0.0f);
     }
 
     public void on_device_acceleration(DeviceAccelerationEvent device_acceleration_event)

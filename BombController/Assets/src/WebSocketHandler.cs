@@ -11,7 +11,7 @@ using NATS.Client.Core;
 
 
 
-// T: This is a WebSocketHandler
+// T: This class has the necessary code to handle the traffic of WebSockets.
 public class WebSocketHandler : MonoBehaviour
 {
     public static WebSocketHandler instance;
