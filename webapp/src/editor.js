@@ -36,6 +36,11 @@ const CONST = {
     editor_page_buttons_id: "editor_page_buttons_hidden",
     scrollable_container_element_buttons_id: "scrollable_container_element_buttons_hidden",
 
+    // simple_textbox_class: "simple-text",
+    // simple_checkbox_class: "simple-checkbox",
+    simple_textbox_id: "simple_textbox_hidden",
+    simple_checkbox_id: "simple_checkbox_hidden",
+
     controller_content_class: "editor-page-controller-content",
     scrollable_container_element_class: "scrollable-container-element",
 
@@ -94,6 +99,8 @@ class PROJECT {
     static next_controller_id = 0;
     static next_group_id = 0;
     static next_element_id = 0;
+
+    // T: This are all the type of input that can be placed in the editor
     static TYPES = {
         BUTTON: "button",
         SLIDER: "slider",
@@ -101,6 +108,16 @@ class PROJECT {
         RADIO_BUTTON: "radio_button",
         ANALOG_STICK: "analog_stick",
         DPAD: "dpad",
+    }
+
+    // T: Each one of this will represent a specific type of field. Useful to auto-generate the editor on
+    // the base of how the project is structured.
+    // T: TODO Move out?
+    static TYPES_FIELD = {
+        SIMPLE_TEXT: CONST.simple_textbox_id,
+        SIMPLE_CHECKBOX: CONST.simple_checkbox_id,
+
+        // T: TODO Define better this...
     }
 
     static new_controller()
@@ -146,6 +163,12 @@ class PROJECT {
         new_group.elems_order.push(new_el_id);
         new_group.elems[new_el_id] = {
             type: this.TYPES.BUTTON,
+
+            fields:
+            {
+                id:                 { type: this.TYPES_FIELD.SIMPLE_TEXT, value: "new_button_id" },
+                "text displayed":   { type: this.TYPES_FIELD.SIMPLE_TEXT, value: "new_button" },
+            },
         };
 
         return new_el_id;
@@ -161,6 +184,16 @@ class PROJECT {
         new_group.elems_order.push(new_el_id);
         new_group.elems[new_el_id] = {
             type: this.TYPES.SLIDER,
+
+            fields:
+            {
+                id:                 { type: this.TYPES_FIELD.SIMPLE_TEXT,       value: "new_slider_id" },
+                "text displayed":   { type: this.TYPES_FIELD.SIMPLE_TEXT,       value: "new_slider" },
+                "min value":        { type: this.TYPES_FIELD.SIMPLE_TEXT,       value: "0" },
+                "max value":        { type: this.TYPES_FIELD.SIMPLE_TEXT,       value: "100" },
+                "default value":    { type: this.TYPES_FIELD.SIMPLE_TEXT,       value: "0" },
+                sync:               { type: this.TYPES_FIELD.SIMPLE_CHECKBOX,   value: "true" }
+            }
         };
 
         return new_el_id;
@@ -176,21 +209,14 @@ class PROJECT {
         new_group.elems_order.push(new_el_id);
         new_group.elems[new_el_id] = {
             type: this.TYPES.CHECKBOX,
-        };
 
-        return new_el_id;
-    }
-
-    static new_radio_buttons(controller_id, group_id)
-    {
-        const controller = this.CURRENT_PROJ.controllers[controller_id];
-        const new_el_id = "el_" + this.next_element_id;
-        this.next_element_id += 1;
-        
-        const new_group = controller.groups[group_id];
-        new_group.elems_order.push(new_el_id);
-        new_group.elems[new_el_id] = {
-            type: this.TYPES.RADIO_BUTTON,
+            fields:
+            {
+                id:                 { type: this.TYPES_FIELD.SIMPLE_TEXT,       value: "new_checkbox_id" },
+                "text displayed":   { type: this.TYPES_FIELD.SIMPLE_TEXT,       value: "new_checkbox" },
+                "default value":    { type: this.TYPES_FIELD.SIMPLE_CHECKBOX,   value: "true" },
+                sync:               { type: this.TYPES_FIELD.SIMPLE_CHECKBOX,   value: "true" }
+            }
         };
 
         return new_el_id;
@@ -206,6 +232,11 @@ class PROJECT {
         new_group.elems_order.push(new_el_id);
         new_group.elems[new_el_id] = {
             type: this.TYPES.ANALOG_STICK,
+
+            fields:
+            {
+                id:                 { type: this.TYPES_FIELD.SIMPLE_TEXT,       value: "new_slider_id" },
+            }
         };
 
         return new_el_id;
@@ -221,6 +252,29 @@ class PROJECT {
         new_group.elems_order.push(new_el_id);
         new_group.elems[new_el_id] = {
             type: this.TYPES.DPAD,
+
+            fields:
+            {
+                up:                 { type: this.TYPES_FIELD.SIMPLE_TEXT,       value: "up_id" },
+                right:              { type: this.TYPES_FIELD.SIMPLE_TEXT,       value: "right_id" },
+                down:               { type: this.TYPES_FIELD.SIMPLE_TEXT,       value: "down_id" },
+                left:               { type: this.TYPES_FIELD.SIMPLE_TEXT,       value: "left_id" },
+            }
+        };
+
+        return new_el_id;
+    }
+
+    static new_radio_buttons(controller_id, group_id)
+    {
+        const controller = this.CURRENT_PROJ.controllers[controller_id];
+        const new_el_id = "el_" + this.next_element_id;
+        this.next_element_id += 1;
+        
+        const new_group = controller.groups[group_id];
+        new_group.elems_order.push(new_el_id);
+        new_group.elems[new_el_id] = {
+            type: this.TYPES.RADIO_BUTTON,
         };
 
         return new_el_id;
@@ -301,7 +355,6 @@ class PROJECT {
         // T: DEBUG
         // console.log(index_el_to_move);
         // console.log(index_el_where_to_move);
-
         console.log(el_to_move);
         console.log(el_where_to_move);
 
@@ -942,36 +995,180 @@ function next_element()
     return UI.next_element;
 }
 
-function new_button(event)
+// T: TODO This will become the generic function to generate the UI of the Web Editor...
+function generate_ui(controller_id, group_id, el_id, type_element)
 {
-    // T: DEBUG
-    console.log("new_button");
+    const html_element = document.getElementById("generic_element_hidden").cloneNode(true);
 
+    const controller = PROJECT.CURRENT_PROJ.controllers[controller_id];
+    const group = controller.groups[group_id];
+    const element = group.elems[el_id];
+
+    for (const [field_name, field] of Object.entries(element.fields))
+    {
+        // T: DEBUG
+        console.log(`${field_name}=`);
+        console.log(field);
+
+        const html_field = document.getElementById(field.type).cloneNode(true);
+
+        if (field.type == PROJECT.TYPES_FIELD.SIMPLE_TEXT)
+        {
+            html_field.children[0].textContent = field_name;
+            html_field.children[1].value = field.value;
+        }
+        else if (field.type == PROJECT.TYPES_FIELD.SIMPLE_CHECKBOX)
+        {
+
+        }
+        else
+        {
+            // T: DEBUG
+            console.log(`Not handled type of field: ${field.type}`);
+        }
+
+        // T: Add to the container that we are building...
+        html_element.appendChild(html_field);
+    }
+
+    // T: TODO Add all the other categories that can be moved between sections
+    if (type_element == PROJECT.TYPES.BUTTON 
+        || type_element == PROJECT.TYPES.SLIDER
+        || type_element == PROJECT.TYPES.CHECKBOX
+        || type_element == PROJECT.TYPES.ANALOG_STICK
+        || type_element == PROJECT.TYPES.DPAD
+    )
+    {
+        html_element.addEventListener("dragstart", on_drag_container_element);
+        html_element.addEventListener("dragover", on_drag_over_container_element);
+        html_element.addEventListener("drop", on_drag_drop_container_element);
+        html_element.addEventListener("dragleave", on_drag_leave_container_element);        
+    }
+
+    return html_element;
+}
+
+function new_element_new_section(type_el)
+{
     const new_section = create_section(true);
     new_section.children[0].children[1].textContent = next_section();
     const new_section_content = new_section.children[1];
 
-    const new_button_id = PROJECT.new_button(UI.current_page.id, new_section.id);
-
-    const new_button = document.getElementById(CONST.button_hidden_id).cloneNode(true);
-    new_button.id = new_button_id;
-    const text_boxes = new_button.querySelectorAll("." + "simple-textbox");
-    const next_id = next_element();
-    for(const text_box of text_boxes)
+    let new_el_id = null;
+    if (type_el == PROJECT.TYPES.BUTTON)
     {
-        text_box.children[1].value = "new_button_" + next_id;
+        new_el_id = PROJECT.new_button(UI.current_page.id, new_section.id);
     }
-    new_button.addEventListener("dragstart", on_drag_container_element);
-    new_button.addEventListener("dragover", on_drag_over_container_element);
-    new_button.addEventListener("drop", on_drag_drop_container_element);
-    new_button.addEventListener("dragleave", on_drag_leave_container_element);
-    new_section_content.appendChild(new_button);
+    else if (type_el == PROJECT.TYPES.SLIDER)
+    {
+        new_el_id = PROJECT.new_slider(UI.current_page.id, new_section.id);        
+    }
+    else if (type_el == PROJECT.TYPES.CHECKBOX)
+    {
+        new_el_id = PROJECT.new_checkbox(UI.current_page.id, new_section.id);        
+    }
+    else if (type_el == PROJECT.TYPES.ANALOG_STICK)
+    {
+        new_el_id = PROJECT.new_analog_stick(UI.current_page.id, new_section.id);
+    }
+    else if (type_el == PROJECT.TYPES.DPAD)
+    {
+        new_el_id = PROJECT.new_dpad(UI.current_page.id, new_section.id);
+    }
+    // T: TODO Missing radio buttons
+    else
+    {
+        // T: DEBUG
+        console.log("Not handled type_el", type_el);
+    }
+
+    const new_html_el = generate_ui(UI.current_page.id, new_section.id, new_el_id, type_el);
+
+    new_section_content.appendChild(new_html_el);
 
     const controller_content = UI.current_page.querySelector("." + CONST.controller_content_class);
     controller_content.appendChild(new_section);
 }
 
+function new_element(type_el, event)
+{
+    const section = event.currentTarget.closest("." + CONST.section_class);
+    const current_section_content = section.querySelector("." + CONST.section_content_class);
+
+    let new_el_id = null;
+    if (type_el == PROJECT.TYPES.BUTTON)
+    {
+        new_el_id = PROJECT.new_button(UI.current_page.id, new_section.id);
+    }
+    else if (type_el == PROJECT.TYPES.SLIDER)
+    {
+        new_el_id = PROJECT.new_slider(UI.current_page.id, new_section.id);        
+    }
+    else if (type_el == PROJECT.TYPES.CHECKBOX)
+    {
+        new_el_id = PROJECT.new_checkbox(UI.current_page.id, new_section.id);        
+    }
+    else if (type_el == PROJECT.TYPES.ANALOG_STICK)
+    {
+        new_el_id = PROJECT.new_analog_stick(UI.current_page.id, new_section.id);
+    }
+    else if (type_el == PROJECT.TYPES.DPAD)
+    {
+        new_el_id = PROJECT.new_dpad(UI.current_page.id, new_section.id);
+    }
+    // T: TODO Missing radio buttons
+    else
+    {
+        // T: DEBUG
+        console.log("Not handled type_el", type_el);
+    }
+
+    const new_html_el = generate_ui(UI.current_page.id, section.id, new_el_id, type_el);
+
+    current_section_content.appendChild(new_html_el);
+}
+
+function new_button(event)
+{
+    new_element_new_section(PROJECT.TYPES.BUTTON);
+}
+
 function new_slider(event)
+{
+    new_element_new_section(PROJECT.TYPES.SLIDER);
+}
+
+function new_checkbox(event)
+{
+    new_element_new_section(PROJECT.TYPES.CHECKBOX);
+}
+
+function new_analog_stick(event)
+{
+    new_element_new_section(PROJECT.TYPES.ANALOG_STICK);
+}
+
+function new_dpad(event)
+{
+    new_element_new_section(PROJECT.TYPES.DPAD);
+}
+
+function new_button_section(event)
+{
+    new_element(PROJECT.TYPES.BUTTON, event);
+}
+
+function new_slider_section(event)
+{
+    new_element(PROJECT.TYPES.SLIDER, event);
+}
+
+function new_checkbox_section(event)
+{
+    new_element(PROJECT.TYPES.CHECKBOX, event);
+}
+
+function new_slider2(event)
 {
     // T: DEBUG
     console.log("new_slider");
@@ -993,6 +1190,81 @@ function new_slider(event)
     new_slider.addEventListener("drop", on_drag_drop_container_element);
     new_slider.addEventListener("dragleave", on_drag_leave_container_element);
     new_section_content.appendChild(new_slider);
+
+    const controller_content = UI.current_page.querySelector("." + CONST.controller_content_class);
+    controller_content.appendChild(new_section);
+}
+
+function new_checkbox2(event)
+{
+    // T: DEBUG
+    console.log("new_checkbox");
+
+    const new_section = create_section(true);
+    new_section.children[0].children[1].textContent = next_section();
+    const new_section_content = new_section.children[1];
+
+    const new_checkbox_id = PROJECT.new_checkbox(UI.current_page.id, new_section.id);
+
+    const new_checkbox = document.getElementById(CONST.checkbox_hidden_id).cloneNode(true);
+    new_checkbox.id = new_checkbox_id;
+    const text_boxes = new_checkbox.querySelectorAll("." + "simple-textbox");
+    const next_id = next_element();
+    text_boxes[0].children[1].value = "new_checkbox_" + next_id;
+    text_boxes[1].children[1].value = "new_checkbox_" + next_id;
+    new_checkbox.addEventListener("dragstart", on_drag_container_element);
+    new_checkbox.addEventListener("dragover", on_drag_over_container_element);
+    new_checkbox.addEventListener("drop", on_drag_drop_container_element);
+    new_checkbox.addEventListener("dragleave", on_drag_leave_container_element);
+    new_section_content.appendChild(new_checkbox);
+    
+    const controller_content = UI.current_page.querySelector("." + CONST.controller_content_class);
+    controller_content.appendChild(new_section);
+}
+
+function new_analog_stick2(event)
+{
+    // T: DEBUG
+    console.log("new_analog_stick");
+
+    const new_section = create_section(false);
+    new_section.children[0].children[1].textContent = next_section();
+    const new_section_content = new_section.children[1];
+
+    const new_analog_stick_id = PROJECT.new_analog_stick(UI.current_page.id, new_section.id);
+
+    const new_analog_stick = document.getElementById(CONST.analog_stick_hidden_id).cloneNode(true);
+    new_analog_stick.id = new_analog_stick_id;
+    const text_boxes = new_analog_stick.querySelectorAll("." + "simple-textbox");
+    const next_id = next_element();
+    text_boxes[0].children[1].value = "new_analog_stick_" + next_id;
+    new_section_content.appendChild(new_analog_stick);
+
+    const controller_content = UI.current_page.querySelector("." + CONST.controller_content_class);
+    controller_content.appendChild(new_section);
+}
+
+function new_dpad2(event)
+{
+    // T: DEBUG
+    console.log("new_dpad");
+
+    const new_section = create_section(false);
+    new_section.children[0].children[1].textContent = next_section();
+    const new_section_content = new_section.children[1];
+
+    const new_dpad_id = PROJECT.new_dpad(UI.current_page.id, new_section.id);
+
+    const new_dpad = document.getElementById(CONST.dpad_hidden_id).cloneNode(true);
+    new_dpad.id = new_dpad_id;
+    const text_boxes = new_dpad.querySelectorAll("." + "simple-textbox");
+    const next_id = next_element();
+    const dpad_id = "new_dpad_" + next_id;
+    text_boxes[0].children[1].value = dpad_id + "_up";
+    text_boxes[1].children[1].value = dpad_id + "_right";
+    text_boxes[2].children[1].value = dpad_id + "_down";
+    text_boxes[3].children[1].value = dpad_id + "_left";
+    new_section_content.appendChild(new_dpad);
 
     const controller_content = UI.current_page.querySelector("." + CONST.controller_content_class);
     controller_content.appendChild(new_section);
@@ -1034,83 +1306,8 @@ function new_radio_buttons(event)
     controller_content.appendChild(new_section);
 }
 
-function new_checkbox(event)
-{
-    // T: DEBUG
-    console.log("new_checkbox");
-
-    const new_section = create_section(true);
-    new_section.children[0].children[1].textContent = next_section();
-    const new_section_content = new_section.children[1];
-
-    const new_checkbox_id = PROJECT.new_checkbox(UI.current_page.id, new_section.id);
-
-    const new_checkbox = document.getElementById(CONST.checkbox_hidden_id).cloneNode(true);
-    new_checkbox.id = new_checkbox_id;
-    const text_boxes = new_checkbox.querySelectorAll("." + "simple-textbox");
-    const next_id = next_element();
-    text_boxes[0].children[1].value = "new_checkbox_" + next_id;
-    text_boxes[1].children[1].value = "new_checkbox_" + next_id;
-    new_checkbox.addEventListener("dragstart", on_drag_container_element);
-    new_checkbox.addEventListener("dragover", on_drag_over_container_element);
-    new_checkbox.addEventListener("drop", on_drag_drop_container_element);
-    new_checkbox.addEventListener("dragleave", on_drag_leave_container_element);
-    new_section_content.appendChild(new_checkbox);
-    
-    const controller_content = UI.current_page.querySelector("." + CONST.controller_content_class);
-    controller_content.appendChild(new_section);
-}
-
-function new_analog_stick(event)
-{
-    // T: DEBUG
-    console.log("new_analog_stick");
-
-    const new_section = create_section(false);
-    new_section.children[0].children[1].textContent = next_section();
-    const new_section_content = new_section.children[1];
-
-    const new_analog_stick_id = PROJECT.new_analog_stick(UI.current_page.id, new_section.id);
-
-    const new_analog_stick = document.getElementById(CONST.analog_stick_hidden_id).cloneNode(true);
-    new_analog_stick.id = new_analog_stick_id;
-    const text_boxes = new_analog_stick.querySelectorAll("." + "simple-textbox");
-    const next_id = next_element();
-    text_boxes[0].children[1].value = "new_analog_stick_" + next_id;
-    new_section_content.appendChild(new_analog_stick);
-
-    const controller_content = UI.current_page.querySelector("." + CONST.controller_content_class);
-    controller_content.appendChild(new_section);
-}
-
-function new_dpad(event)
-{
-    // T: DEBUG
-    console.log("new_dpad");
-
-    const new_section = create_section(false);
-    new_section.children[0].children[1].textContent = next_section();
-    const new_section_content = new_section.children[1];
-
-    const new_dpad_id = PROJECT.new_dpad(UI.current_page.id, new_section.id);
-
-    const new_dpad = document.getElementById(CONST.dpad_hidden_id).cloneNode(true);
-    new_dpad.id = new_dpad_id;
-    const text_boxes = new_dpad.querySelectorAll("." + "simple-textbox");
-    const next_id = next_element();
-    const dpad_id = "new_dpad_" + next_id;
-    text_boxes[0].children[1].value = dpad_id + "_up";
-    text_boxes[1].children[1].value = dpad_id + "_right";
-    text_boxes[2].children[1].value = dpad_id + "_down";
-    text_boxes[3].children[1].value = dpad_id + "_left";
-    new_section_content.appendChild(new_dpad);
-
-    const controller_content = UI.current_page.querySelector("." + CONST.controller_content_class);
-    controller_content.appendChild(new_section);
-}
-
 // T: Buttons internal to the section (START)
-function new_button_section(event)
+function new_button_section2(event)
 {
     // T: DEBUG
     console.log("new_button_section");
@@ -1138,7 +1335,7 @@ function new_button_section(event)
     current_section_content.appendChild(new_button);
 }
 
-function new_slider_section(event)
+function new_slider_section2(event)
 {
     // T: DEBUG
     console.log("new_slider_section");
@@ -1182,7 +1379,7 @@ function new_radio_buttons_section(event)
     current_section_content.appendChild(new_radio_buttons);
 }
 
-function new_checkbox_section(event)
+function new_checkbox_section2(event)
 {
     // T: DEBUG
     console.log("new_checkbox_section");
