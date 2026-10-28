@@ -1,5 +1,5 @@
+// T: TODO Investigate the incorrect use of "for" property of label
 // T: TODO Remove animations from highligh side
-// T: TODO Show the cross only when you are hovering the tab
 // T: TODO Add on the top the possibiltiy to specify a name for the project?
 // T: TODO Add a real beginning section
 // T: TODO Add a section where you can manage projects, files...
@@ -7,8 +7,6 @@
 // T: TODO Add an image of an analog stick in sections dedicated to it
 // T: TODO Probably it's better to put scrolling on y-axis in Controller Content, so the rest of the 
 // UI will be remain fixed where it is.
-// T: OPT Once we have fixed a structure for the front-end, base on that to optimize the building of that...
-
 // T: TODO I think that is necessary to substitute some target.closest with currentTarget... search for them
 
 import { Vector2 } from './vector2.js';
@@ -36,10 +34,9 @@ const CONST = {
     editor_page_buttons_id: "editor_page_buttons_hidden",
     scrollable_container_element_buttons_id: "scrollable_container_element_buttons_hidden",
 
-    // simple_textbox_class: "simple-text",
-    // simple_checkbox_class: "simple-checkbox",
     simple_textbox_id: "simple_textbox_hidden",
     simple_checkbox_id: "simple_checkbox_hidden",
+    simple_expandable_list_id: "simple_expandable_list_hidden",
 
     controller_content_class: "editor-page-controller-content",
     scrollable_container_element_class: "scrollable-container-element",
@@ -61,11 +58,8 @@ const UI = {
     selected_tab: null,
     current_page: null,
 
-    // T: Progressive index for page ids
-    next_page_id: 0,
-
+    // T: TODO Remove it and everything that is related to it because it's useless(probably)
     next_section: 0,
-    next_element: 0,
 }
 
 const INPUT_STATE = {
@@ -112,10 +106,11 @@ class PROJECT {
 
     // T: Each one of this will represent a specific type of field. Useful to auto-generate the editor on
     // the base of how the project is structured.
-    // T: TODO Move out?
+    // T: TODO Move out of this class?
     static TYPES_FIELD = {
         SIMPLE_TEXT: CONST.simple_textbox_id,
         SIMPLE_CHECKBOX: CONST.simple_checkbox_id,
+        SIMPLE_EXPANDABLE_LIST: CONST.simple_expandable_list_id,
 
         // T: TODO Define better this...
     }
@@ -275,6 +270,13 @@ class PROJECT {
         new_group.elems_order.push(new_el_id);
         new_group.elems[new_el_id] = {
             type: this.TYPES.RADIO_BUTTON,
+
+            fields:
+            {
+                id:                 { type: this.TYPES_FIELD.SIMPLE_TEXT, value: "new_radio_button_id" },
+                name:               { type: this.TYPES_FIELD.SIMPLE_TEXT, value: "new_radio_button" },
+                options:            { type: this.TYPES_FIELD.SIMPLE_EXPANDABLE_LIST, value: [ "option_1", "option_2" ] },
+            }
         };
 
         return new_el_id;
@@ -383,14 +385,76 @@ class PROJECT {
         group.elems_order.splice(index_el_where_to_move, 0, el_id_to_move);
     }
 
-    static save_button(controller_id, group_id, button_id)
+    // T: Here there is this strange behaviour where I start to read the HTML
+    // to understand how to save the data of one element, I don't know if it is
+    // the better way to handle this thing, but it's certain a way.
+    // T: TODO Probably it's better to assign to each html field(so the field, not only)
+    // the html element an id, so it's really easy to retrieve the value of that field.
+    static update(controller_id, group_id, el_id)
     {
+        const controller = this.CURRENT_PROJ.controllers[controller_id];
 
-    }
+        // T: DEBUG
+        console.log(controller);
 
-    static save_slider(controller_id, group_id, slider_id)
-    {
+        const group = controller.groups[group_id];
 
+        // T: DEBUG
+        console.log(group);
+
+        const element = group.elems[el_id];
+
+        // T: DEBUG
+        console.log(element);
+
+        const html_element = document.getElementById(el_id);
+
+        for(const html_field of html_element.children)
+        {
+            // T: TODO On this big if-else is where we are failing in my mind, it's not really
+            // right for me that we are relying on this classes to retrieve what category is
+            // the html field and so what to do. I think also that is wrong to rely on how
+            // the html_element is made to understand how to retrieve data from the interface.
+            // But at the same time I think that this is probably the unique way to do that...
+            // Otherwise I can pratically assign a different id for each component and from
+            // fields I start to retrieve the field to modify.
+            // Also I think that is wrong to rely on how the html element is made to update
+            // the content in the JSON file.
+            if (html_field.classList.contains("simple-textbox"))
+            {
+                const field_name = html_field.children[0].textContent;
+                element.elems[field_name].value = html_field.children[1].value;
+            }
+            else if (html_field.classList.contains("simple-checkbox"))
+            {
+                const field_name = html_field.children[0].name;
+                element.elems[field_name].value = html_field.children[0].checked;
+            }
+            // T: TODO In this case is also impossible to retrieve the name of the field
+            // so it is clear that we need to save it in another place basically.
+            else if (html_field.classList.contains("simple-expandable-list"))
+            {
+                const field_name = "options";
+
+                element.elems[field_name].value = [];
+                let index = 0;
+                for (const html_field_2 of html_field.children)
+                {
+                    if (index > 0)
+                    {
+                        const option = html_field_2.children[1].value;
+                        element.elems[field_name].value.push(option);
+                    }
+                    index += 1;
+                }
+            }
+            else
+            {
+                // T: DEBUG
+                console.log("It's not possible to handle this field:");
+                console.log(html_field);
+            }
+        }
     }
 }
 
@@ -594,7 +658,7 @@ function new_tab(event)
     tab_header_div.insertBefore(new_tab, new_button);
 
     const new_controller_id = PROJECT.new_controller();
-    // create_tab(new_tab, "page_" + UI.next_page_id);
+
     create_tab(new_tab, new_controller_id);
     create_editor_page(new_controller_id);
 }
@@ -988,13 +1052,6 @@ function next_section()
     return "section_" + UI.next_section;
 }
 
-// T: TODO This is a temporary function that will be deleted in the future...
-function next_element()
-{
-    UI.next_element += 1;
-    return UI.next_element;
-}
-
 // T: TODO This will become the generic function to generate the UI of the Web Editor...
 function generate_ui(controller_id, group_id, el_id, type_element)
 {
@@ -1017,9 +1074,30 @@ function generate_ui(controller_id, group_id, el_id, type_element)
             html_field.children[0].textContent = field_name;
             html_field.children[1].value = field.value;
         }
+        // T: TODO Add the value here...
         else if (field.type == PROJECT.TYPES_FIELD.SIMPLE_CHECKBOX)
         {
+            html_field.children[0].name = field_name;
+            html_field.children[0].for = field_name;
+            html_field.children[1].textContent = field_name;
+        }
+        // T: TODO I need to re-made that... now it's too simple...
+        // T: TODO It's necessary to add a cross to delete an option...
+        else if (field.type == PROJECT.TYPES_FIELD.SIMPLE_EXPANDABLE_LIST)
+        {
+            const more_option = html_field.children[0];
+            more_option.addEventListener("click", new_option_button);
 
+            const simple_textbox = document.getElementById(PROJECT.TYPES_FIELD.SIMPLE_TEXT);
+
+            for (const value of field.value)
+            {
+                const option = simple_textbox.cloneNode(true);
+                option.children[0].textContent = "option: ";
+                option.children[1].value = value;
+
+                html_field.appendChild(option);
+            }
         }
         else
         {
@@ -1035,8 +1113,7 @@ function generate_ui(controller_id, group_id, el_id, type_element)
     if (type_element == PROJECT.TYPES.BUTTON 
         || type_element == PROJECT.TYPES.SLIDER
         || type_element == PROJECT.TYPES.CHECKBOX
-        || type_element == PROJECT.TYPES.ANALOG_STICK
-        || type_element == PROJECT.TYPES.DPAD
+        || type_element == PROJECT.TYPES.RADIO_BUTTON
     )
     {
         html_element.addEventListener("dragstart", on_drag_container_element);
@@ -1067,6 +1144,10 @@ function new_element_new_section(type_el)
     {
         new_el_id = PROJECT.new_checkbox(UI.current_page.id, new_section.id);        
     }
+    else if (type_el == PROJECT.TYPES.RADIO_BUTTON)
+    {
+        new_el_id = PROJECT.new_radio_buttons(UI.current_page.id, new_section.id);
+    }
     else if (type_el == PROJECT.TYPES.ANALOG_STICK)
     {
         new_el_id = PROJECT.new_analog_stick(UI.current_page.id, new_section.id);
@@ -1090,6 +1171,19 @@ function new_element_new_section(type_el)
     controller_content.appendChild(new_section);
 }
 
+// T: This is used to add more option to radio buttons
+// T: It's necessary to generate a new name for the option...
+function new_option_button(event)
+{
+    // T: DEBUG
+    console.log(event);
+
+    const buttons_group = event.target.parentElement;
+
+    const new_option = buttons_group.children[1].cloneNode(true);
+    buttons_group.appendChild(new_option);
+}
+
 function new_element(type_el, event)
 {
     const section = event.currentTarget.closest("." + CONST.section_class);
@@ -1107,6 +1201,10 @@ function new_element(type_el, event)
     else if (type_el == PROJECT.TYPES.CHECKBOX)
     {
         new_el_id = PROJECT.new_checkbox(UI.current_page.id, new_section.id);        
+    }
+    else if (type_el == PROJECT.TYPES.RADIO_BUTTON)
+    {
+        new_el_id = PROJECT.new_radio_buttons(UI.current_page.id, new_section.id);
     }
     else if (type_el == PROJECT.TYPES.ANALOG_STICK)
     {
@@ -1153,6 +1251,11 @@ function new_dpad(event)
     new_element_new_section(PROJECT.TYPES.DPAD);
 }
 
+function new_radio_buttons(event)
+{
+    new_element_new_section(PROJECT.TYPES.RADIO_BUTTON);
+}
+
 function new_button_section(event)
 {
     new_element(PROJECT.TYPES.BUTTON, event);
@@ -1168,240 +1271,10 @@ function new_checkbox_section(event)
     new_element(PROJECT.TYPES.CHECKBOX, event);
 }
 
-function new_slider2(event)
-{
-    // T: DEBUG
-    console.log("new_slider");
-
-    const new_section = create_section(true);
-    new_section.children[0].children[1].textContent = next_section();
-    const new_section_content = new_section.children[1];
-
-    const new_slider_id = PROJECT.new_slider(UI.current_page.id, new_section.id);
-
-    const new_slider = document.getElementById(CONST.slider_hidden_id).cloneNode(true);
-    new_slider.id = new_slider_id;
-    const text_boxes = new_slider.querySelectorAll("." + "simple-textbox");
-    const next_id = next_element();
-    text_boxes[0].children[1].value = "new_slider_" + next_id;
-    text_boxes[1].children[1].value = "new_slider_" + next_id;
-    new_slider.addEventListener("dragstart", on_drag_container_element);
-    new_slider.addEventListener("dragover", on_drag_over_container_element);
-    new_slider.addEventListener("drop", on_drag_drop_container_element);
-    new_slider.addEventListener("dragleave", on_drag_leave_container_element);
-    new_section_content.appendChild(new_slider);
-
-    const controller_content = UI.current_page.querySelector("." + CONST.controller_content_class);
-    controller_content.appendChild(new_section);
-}
-
-function new_checkbox2(event)
-{
-    // T: DEBUG
-    console.log("new_checkbox");
-
-    const new_section = create_section(true);
-    new_section.children[0].children[1].textContent = next_section();
-    const new_section_content = new_section.children[1];
-
-    const new_checkbox_id = PROJECT.new_checkbox(UI.current_page.id, new_section.id);
-
-    const new_checkbox = document.getElementById(CONST.checkbox_hidden_id).cloneNode(true);
-    new_checkbox.id = new_checkbox_id;
-    const text_boxes = new_checkbox.querySelectorAll("." + "simple-textbox");
-    const next_id = next_element();
-    text_boxes[0].children[1].value = "new_checkbox_" + next_id;
-    text_boxes[1].children[1].value = "new_checkbox_" + next_id;
-    new_checkbox.addEventListener("dragstart", on_drag_container_element);
-    new_checkbox.addEventListener("dragover", on_drag_over_container_element);
-    new_checkbox.addEventListener("drop", on_drag_drop_container_element);
-    new_checkbox.addEventListener("dragleave", on_drag_leave_container_element);
-    new_section_content.appendChild(new_checkbox);
-    
-    const controller_content = UI.current_page.querySelector("." + CONST.controller_content_class);
-    controller_content.appendChild(new_section);
-}
-
-function new_analog_stick2(event)
-{
-    // T: DEBUG
-    console.log("new_analog_stick");
-
-    const new_section = create_section(false);
-    new_section.children[0].children[1].textContent = next_section();
-    const new_section_content = new_section.children[1];
-
-    const new_analog_stick_id = PROJECT.new_analog_stick(UI.current_page.id, new_section.id);
-
-    const new_analog_stick = document.getElementById(CONST.analog_stick_hidden_id).cloneNode(true);
-    new_analog_stick.id = new_analog_stick_id;
-    const text_boxes = new_analog_stick.querySelectorAll("." + "simple-textbox");
-    const next_id = next_element();
-    text_boxes[0].children[1].value = "new_analog_stick_" + next_id;
-    new_section_content.appendChild(new_analog_stick);
-
-    const controller_content = UI.current_page.querySelector("." + CONST.controller_content_class);
-    controller_content.appendChild(new_section);
-}
-
-function new_dpad2(event)
-{
-    // T: DEBUG
-    console.log("new_dpad");
-
-    const new_section = create_section(false);
-    new_section.children[0].children[1].textContent = next_section();
-    const new_section_content = new_section.children[1];
-
-    const new_dpad_id = PROJECT.new_dpad(UI.current_page.id, new_section.id);
-
-    const new_dpad = document.getElementById(CONST.dpad_hidden_id).cloneNode(true);
-    new_dpad.id = new_dpad_id;
-    const text_boxes = new_dpad.querySelectorAll("." + "simple-textbox");
-    const next_id = next_element();
-    const dpad_id = "new_dpad_" + next_id;
-    text_boxes[0].children[1].value = dpad_id + "_up";
-    text_boxes[1].children[1].value = dpad_id + "_right";
-    text_boxes[2].children[1].value = dpad_id + "_down";
-    text_boxes[3].children[1].value = dpad_id + "_left";
-    new_section_content.appendChild(new_dpad);
-
-    const controller_content = UI.current_page.querySelector("." + CONST.controller_content_class);
-    controller_content.appendChild(new_section);
-}
-
-function new_option_button(event)
-{
-    // T: DEBUG
-    console.log(event);
-
-    const buttons_group = event.target.parentElement;
-
-    const new_option = buttons_group.children[1].cloneNode(true);
-    buttons_group.appendChild(new_option);
-}
-
-function new_radio_buttons(event)
-{
-    // T: DEBUG
-    console.log("new_radio_buttons");
-
-    const new_section = create_section(true);
-    new_section.children[0].children[1].textContent = next_section();
-    const new_section_content = new_section.children[1];
-
-    const new_radio_buttons_id = PROJECT.new_radio_buttons(UI.current_page.id, new_section.id);
-
-    const new_radio_buttons = document.getElementById(CONST.radio_button_hidden_id).cloneNode(true);
-    new_radio_buttons.id = new_radio_buttons_id;
-    const new_option_button_ = new_radio_buttons.querySelector("." + "simple-button");
-    new_option_button_.addEventListener("click", new_option_button);
-    new_radio_buttons.addEventListener("dragstart", on_drag_container_element);
-    new_radio_buttons.addEventListener("dragover", on_drag_over_container_element);
-    new_radio_buttons.addEventListener("drop", on_drag_drop_container_element);
-    new_radio_buttons.addEventListener("dragleave", on_drag_leave_container_element);
-    new_section_content.appendChild(new_radio_buttons);
-
-    const controller_content = UI.current_page.querySelector("." + CONST.controller_content_class);
-    controller_content.appendChild(new_section);
-}
-
-// T: Buttons internal to the section (START)
-function new_button_section2(event)
-{
-    // T: DEBUG
-    console.log("new_button_section");
-
-    const section = event.currentTarget.closest("." + CONST.section_class);
-    const current_section_content = section.querySelector("." + CONST.section_content_class);
-
-    // T: DEBUG
-    console.log(event.currentTarget);
-
-    const new_button_id = PROJECT.new_button(UI.current_page.id, section.id);
-
-    const new_button = document.getElementById(CONST.button_hidden_id).cloneNode(true);
-    new_button.id = new_button_id;
-    const text_boxes = new_button.querySelectorAll("." + "simple-textbox");
-    const next_id = next_element();
-    for(const text_box of text_boxes)
-    {
-        text_box.children[1].value = "new_button_" + next_id;
-    }
-    new_button.addEventListener("dragstart", on_drag_container_element);
-    new_button.addEventListener("dragover", on_drag_over_container_element);
-    new_button.addEventListener("drop", on_drag_drop_container_element);
-    new_button.addEventListener("dragleave", on_drag_leave_container_element);
-    current_section_content.appendChild(new_button);
-}
-
-function new_slider_section2(event)
-{
-    // T: DEBUG
-    console.log("new_slider_section");
-
-    const section = event.currentTarget.closest("." + CONST.section_class);
-    const current_section_content = section.querySelector("." + CONST.section_content_class);
-
-    const new_slider_id = PROJECT.new_slider(UI.current_page.id, section.id);
-
-    const new_slider = document.getElementById(CONST.slider_hidden_id).cloneNode(true);
-    new_slider.id = new_slider_id;
-    const text_boxes = new_slider.querySelectorAll("." + "simple-textbox");
-    const next_id = next_element();
-    text_boxes[0].children[1].value = "new_slider_" + next_id;
-    text_boxes[1].children[1].value = "new_slider_" + next_id;
-    new_slider.addEventListener("dragstart", on_drag_container_element);
-    new_slider.addEventListener("dragover", on_drag_over_container_element);
-    new_slider.addEventListener("drop", on_drag_drop_container_element);
-    new_slider.addEventListener("dragleave", on_drag_leave_container_element);
-    current_section_content.appendChild(new_slider);
-}
-
 function new_radio_buttons_section(event)
 {
-    // T: DEBUG
-    console.log("new_radio_buttons_section");
-
-    const section = event.currentTarget.closest("." + CONST.section_class);
-    const current_section_content = section.querySelector("." + CONST.section_content_class);
-
-    const new_radio_buttons_id = PROJECT.new_radio_buttons(UI.current_page.id, section.id);
-
-    const new_radio_buttons = document.getElementById(CONST.radio_button_hidden_id).cloneNode(true);
-    new_radio_buttons.id = new_radio_buttons_id;
-    const new_option_button_ = new_radio_buttons.querySelector("." + "simple-button");
-    new_option_button_.addEventListener("click", new_option_button);
-    new_radio_buttons.addEventListener("dragstart", on_drag_container_element);
-    new_radio_buttons.addEventListener("dragover", on_drag_over_container_element);
-    new_radio_buttons.addEventListener("drop", on_drag_drop_container_element);
-    new_radio_buttons.addEventListener("dragleave", on_drag_leave_container_element);
-    current_section_content.appendChild(new_radio_buttons);
+    new_element(PROJECT.TYPES.RADIO_BUTTON, event);
 }
-
-function new_checkbox_section2(event)
-{
-    // T: DEBUG
-    console.log("new_checkbox_section");
-
-    const section = event.currentTarget.closest("." + CONST.section_class);
-    const current_section_content = section.querySelector("." + CONST.section_content_class);
-
-    const new_checkbox_id = PROJECT.new_checkbox(UI.current_page.id, section.id);
-
-    const new_checkbox = document.getElementById(CONST.checkbox_hidden_id).cloneNode(true);
-    new_checkbox.id = new_checkbox_id;
-    const text_boxes = new_checkbox.querySelectorAll("." + "simple-textbox");
-    const next_id = next_element();
-    text_boxes[0].children[1].value = "new_checkbox_" + next_id;
-    text_boxes[1].children[1].value = "new_checkbox_" + next_id;
-    new_checkbox.addEventListener("dragstart", on_drag_container_element);
-    new_checkbox.addEventListener("dragover", on_drag_over_container_element);
-    new_checkbox.addEventListener("drop", on_drag_drop_container_element);
-    new_checkbox.addEventListener("dragleave", on_drag_leave_container_element);
-    current_section_content.appendChild(new_checkbox);
-}
-// T: Buttons internal to the section (END)
 
 // T: TODO Add a boolean that control if a close button will be added to the section or not.
 function create_section(setup_buttons)
@@ -1478,8 +1351,6 @@ function setup_ui()
             setup_editor_page(editor_page);
         }
     }
-
-    UI.next_page_id = 3;
 }
 
 
