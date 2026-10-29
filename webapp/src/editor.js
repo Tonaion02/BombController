@@ -46,6 +46,9 @@ const CONST = {
     section_header_arrow_class: "editor-page-section-header-arrow",
     section_header_cross_class: "editor-page-section-cross",
     section_content_class: "editor-page-section-content",
+
+    save_project_button_id: "save_project",
+    export_html_button_id: "export_html",
 }
 
 const DRAG_TYPE = {
@@ -451,6 +454,53 @@ class PROJECT {
             }
         }
     }
+
+    // T: TODO Temporary function to export in JSON the object.
+    static export_json()
+    {
+        return JSON.stringify(this.CURRENT_PROJ);
+    }
+
+    // T: TODO This is temporary, we will decide in the future how to export
+    // the project so that can be runned.
+    static export()
+    {
+        const controllers = this.CURRENT_PROJ.controllers;
+        let html_text = "<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"UTF-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover\"><title>BombTest</title><script src=\"eruda.js\"></script><link rel=\"stylesheet\" href=\"test_perfect_placement.css\"></head><body><div class=\"controller-viewport\">";
+        let css_text = "body,html{width:100%;height:100%}.controller-viewport{position:fixed;inset:0;width:100dvw;height:100dvh;overflow:hidden;touch-action:none;box-sizing:border-box;padding-top:env(safe-area-inset-top,0);padding-bottom:env(safe-area-inset-bottom,0);padding-left:env(safe-area-inset-left,0);padding-right:env(safe-area-inset-right,0);background-color:#00f}.control-element{position:absolute;width:auto;aspect-ratio:1/1;background-color:brown}#el{left:8%;top:50%;height:20vmin}";
+
+        for(const [controller_name, controller] of Object.entries(controllers))
+        {
+            // T: DEBUG
+            console.log(`controller_name=${controller_name}`);
+            console.log(controller);
+
+            for(const [group_name, group] of Object.entries(controller.groups))
+            {
+                // T: DEBUG
+                console.log(`group_name=${group_name}`);
+                console.log(group);
+
+                for(const [element_name, element] of Object.entries(group.elems))
+                {
+                    // T: DEBUG
+                    console.log(`element_name=${element_name}`);
+                    console.log(element);
+
+                    let html_element = `<div class=\"control-element\" id=\"${element_name}\"></div>`;
+                    // let css_element = `#${element_name}{left:;top:;height:vmin;}`;
+                    let css_element = `#${element_name}{left:8%;top:50%;height:20vmin;}`;
+
+                    html_text += html_element;
+                    css_text += css_element;
+                }
+            }
+        }
+
+        html_text += "</div></body></html>";
+
+        return [html_text, css_text];
+    }
 }
 
 // T: TODO Only for debugging
@@ -483,7 +533,7 @@ function on_click_tab(event)
 
         UI.current_page.classList.remove("selected");
         const new_selected_page = document.getElementById(UI.selected_tab.dataset.page_id);
-        console.log(new_selected_page);
+
         UI.current_page = new_selected_page;
         UI.current_page.classList.add("selected");
     }
@@ -1032,6 +1082,45 @@ function create_editor_page(page_id)
     setup_editor_page(new_editor_page);
 }
 
+// T: TODO Add a boolean that control if a close button will be added to the section or not.
+function create_section(setup_buttons)
+{
+    const editor_page_section = document.getElementById(CONST.section_hidden_id);
+    const section_to_copy = editor_page_section;
+    const new_section = section_to_copy.cloneNode(false);
+
+    const new_section_id = PROJECT.new_group(UI.current_page.id);
+    new_section.id = new_section_id;
+
+    const new_section_header = section_to_copy.children[0].cloneNode(true);
+    new_section.appendChild(new_section_header);
+    new_section_header.addEventListener("click", on_section_header);
+
+    const close_button = new_section_header.querySelector("." + CONST.section_header_cross_class);
+    close_button.addEventListener("click", on_cross_section_header);
+
+    let new_section_content = section_to_copy.children[1].cloneNode(false);
+    console.log(new_section_content);
+
+    if (setup_buttons)
+    {
+        const buttons = document.getElementById(CONST.scrollable_container_element_buttons_id).cloneNode(true);
+
+        new_section_content.appendChild(buttons);
+
+        setup_base_buttons_section(buttons.children);
+    }
+
+    new_section.appendChild(new_section_content);
+
+    new_section.addEventListener("dragstart", on_drag_section);
+    new_section.addEventListener("drop", on_drag_drop_section);
+    new_section.addEventListener("dragleave", on_drag_leave_section);
+    new_section.addEventListener("dragover", on_drag_over_section);
+
+    return new_section;
+}
+
 // T: TODO This is a temporary function that will be deleted in the future...
 function next_section()
 {
@@ -1292,43 +1381,71 @@ function new_radio_buttons_section(event)
     new_element(PROJECT.TYPES.RADIO_BUTTON, event);
 }
 
-// T: TODO Add a boolean that control if a close button will be added to the section or not.
-function create_section(setup_buttons)
+function save_project(event)
 {
-    const editor_page_section = document.getElementById(CONST.section_hidden_id);
-    const section_to_copy = editor_page_section;
-    const new_section = section_to_copy.cloneNode(false);
+    // T: DEBUG
+    console.log("save_project");
 
-    const new_section_id = PROJECT.new_group(UI.current_page.id);
-    new_section.id = new_section_id;
+    const json = PROJECT.export_json();
 
-    const new_section_header = section_to_copy.children[0].cloneNode(true);
-    new_section.appendChild(new_section_header);
-    new_section_header.addEventListener("click", on_section_header);
+    // T: DEBUG
+    console.log(json);
 
-    const close_button = new_section_header.querySelector("." + CONST.section_header_cross_class);
-    close_button.addEventListener("click", on_cross_section_header);
+    const blob = new Blob([json], { type: "application/json" });
 
-    let new_section_content = section_to_copy.children[1].cloneNode(false);
-    console.log(new_section_content);
+    const url = URL.createObjectURL(blob);
 
-    if (setup_buttons)
-    {
-        const buttons = document.getElementById(CONST.scrollable_container_element_buttons_id).cloneNode(true);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "test.json";
 
-        new_section_content.appendChild(buttons);
+    document.body.appendChild(a);
+    a.click();
 
-        setup_base_buttons_section(buttons.children);
-    }
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+}
 
-    new_section.appendChild(new_section_content);
+function export_html(event)
+{
+    // T: DEBUG
+    console.log("export_html");
 
-    new_section.addEventListener("dragstart", on_drag_section);
-    new_section.addEventListener("drop", on_drag_drop_section);
-    new_section.addEventListener("dragleave", on_drag_leave_section);
-    new_section.addEventListener("dragover", on_drag_over_section);
+    const exported_project = PROJECT.export();
+    const html_text     = exported_project[0];
+    const css_text      = exported_project[1];
 
-    return new_section;
+
+
+    const blob = new Blob([html_text], { type: "text/html;charset=utf-8" });
+
+    const url = URL.createObjectURL(blob);
+
+    let a = document.createElement("a");
+    a.href = url;
+    a.download = "test_perfect_placement.html";
+
+    document.body.appendChild(a);
+    a.click();
+
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+
+
+
+    const blob2 = new Blob([css_text], { type: "text/css;charset=utf-8" });
+
+    const url2 = URL.createObjectURL(blob2);
+
+    a = document.createElement("a");
+    a.href = url2;
+    a.download = "test_perfect_placement.css";
+
+    document.body.appendChild(a);
+    a.click();
+
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
 }
 
 function setup_ui()
@@ -1367,6 +1484,13 @@ function setup_ui()
             setup_editor_page(editor_page);
         }
     }
+
+
+
+    const save_project_button   = document.getElementById(CONST.save_project_button_id);
+    save_project_button.addEventListener("click", save_project);
+    const export_html_button    = document.getElementById(CONST.export_html_button_id);
+    export_html_button.addEventListener("click", export_html);
 }
 
 

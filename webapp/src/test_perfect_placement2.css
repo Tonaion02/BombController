@@ -1,0 +1,47 @@
+:root {
+
+}
+
+html, body {
+    width: 100%;
+    height: 100%;
+}
+
+.controller-viewport {
+    position: fixed;
+    inset: 0; /* Fills 100% top, left, right, bottom */
+    width: 100dvw;
+    height: 100dvh;
+    overflow: hidden;
+    touch-action: none;
+    box-sizing: border-box;
+
+    /* T: This is for safe placement of web elements around */
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    padding-left: env(safe-area-inset-left, 0px);
+    padding-right: env(safe-area-inset-right, 0px);
+
+    background-color: blue;
+}
+
+.control-element {
+    position: absolute;
+
+    width: auto;
+
+    /* T: Basically it's necessary to change it for each element, based on the proportion of the element */
+    aspect-ratio: 1 / 1;
+
+    background-color: brown;
+}
+
+/* T: Perfect example of what are the properties that are necessary to set to put the element on the screen correctly */
+#el {
+    /* T: Top-Left Positioning via Screen Percentages */
+    left: 8%;
+    top: 50%;
+
+    /* T: When you decide the height the width is automatically decided */
+    height: 20vmin;
+}
