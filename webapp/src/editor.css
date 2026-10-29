@@ -259,7 +259,7 @@ body {
 
 
 
-/* T: Simple elements (START) */
+/* T: Simple editor elements (START) */
 .simple-button {
     display: inline-block;
     background-color: #3b82f6;
@@ -282,4 +282,4 @@ body {
 .simple-textbox-field {
 
 }
-/* T: Simple elements (END) */
+/* T: Simple editor elements (END) */

@@ -384,12 +384,7 @@ class PROJECT {
         group.elems_order.splice(index_el_to_move, 1);
         group.elems_order.splice(index_el_where_to_move, 0, el_id_to_move);
     }
-
-    // T: Here there is this strange behaviour where I start to read the HTML
-    // to understand how to save the data of one element, I don't know if it is
-    // the better way to handle this thing, but it's certain a way.
-    // T: TODO Probably it's better to assign to each html field(so the field, not only)
-    // the html element an id, so it's really easy to retrieve the value of that field.
+  
     static update(controller_id, group_id, el_id)
     {
         const controller = this.CURRENT_PROJ.controllers[controller_id];
@@ -411,6 +406,8 @@ class PROJECT {
 
         for(const html_field of html_element.children)
         {
+            const field_name = html_field.dataset.field_name;
+
             // T: TODO On this big if-else is where we are failing in my mind, it's not really
             // right for me that we are relying on this classes to retrieve what category is
             // the html field and so what to do. I think also that is wrong to rely on how
@@ -420,23 +417,17 @@ class PROJECT {
             // fields I start to retrieve the field to modify.
             // Also I think that is wrong to rely on how the html element is made to update
             // the content in the JSON file.
-            if (html_field.classList.contains("simple-textbox"))
+            if (html_field.dataset.type == PROJECT.TYPES_FIELD.SIMPLE_TEXT)
             {
-                const field_name = html_field.children[0].textContent;
-                element.elems[field_name].value = html_field.children[1].value;
+                element.fields[field_name].value = html_field.children[1].value;
             }
-            else if (html_field.classList.contains("simple-checkbox"))
+            else if (html_field.dataset.type == PROJECT.TYPES_FIELD.SIMPLE_CHECKBOX)
             {
-                const field_name = html_field.children[0].name;
-                element.elems[field_name].value = html_field.children[0].checked;
+                element.fields[field_name].value = html_field.children[0].checked;
             }
-            // T: TODO In this case is also impossible to retrieve the name of the field
-            // so it is clear that we need to save it in another place basically.
-            else if (html_field.classList.contains("simple-expandable-list"))
+            else if (html_field.dataset.type == PROJECT.TYPES_FIELD.SIMPLE_EXPANDABLE_LIST)
             {
-                const field_name = "options";
-
-                element.elems[field_name].value = [];
+                element.fields[field_name].value = [];
                 let index = 0;
                 for (const html_field_2 of html_field.children)
                 {
@@ -445,6 +436,7 @@ class PROJECT {
                         const option = html_field_2.children[1].value;
                         element.elems[field_name].value.push(option);
                     }
+
                     index += 1;
                 }
             }
@@ -1052,10 +1044,11 @@ function next_section()
     return "section_" + UI.next_section;
 }
 
-// T: TODO This will become the generic function to generate the UI of the Web Editor...
 function generate_ui(controller_id, group_id, el_id, type_element)
 {
     const html_element = document.getElementById("generic_element_hidden").cloneNode(true);
+
+    html_element.id = el_id;
 
     const controller = PROJECT.CURRENT_PROJ.controllers[controller_id];
     const group = controller.groups[group_id];
@@ -1068,6 +1061,11 @@ function generate_ui(controller_id, group_id, el_id, type_element)
         console.log(field);
 
         const html_field = document.getElementById(field.type).cloneNode(true);
+
+        // T: Add in the generated html of the field the information that will be necessary to
+        // update the information in the JSON.
+        html_field.dataset.type = field.type;
+        html_field.dataset.field_name = field_name;
 
         if (field.type == PROJECT.TYPES_FIELD.SIMPLE_TEXT)
         {
