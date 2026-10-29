@@ -384,7 +384,9 @@ class PROJECT {
         group.elems_order.splice(index_el_to_move, 1);
         group.elems_order.splice(index_el_where_to_move, 0, el_id_to_move);
     }
-  
+
+    // T: TODO Probably it's possible to make more granular this update, putting a specific id
+    // on the HTML of each field.
     static update(controller_id, group_id, el_id)
     {
         const controller = this.CURRENT_PROJ.controllers[controller_id];
@@ -428,13 +430,14 @@ class PROJECT {
             else if (html_field.dataset.type == PROJECT.TYPES_FIELD.SIMPLE_EXPANDABLE_LIST)
             {
                 element.fields[field_name].value = [];
+
                 let index = 0;
                 for (const html_field_2 of html_field.children)
                 {
                     if (index > 0)
                     {
                         const option = html_field_2.children[1].value;
-                        element.elems[field_name].value.push(option);
+                        element.fields[field_name].value.push(option);
                     }
 
                     index += 1;
@@ -747,10 +750,6 @@ function on_drag_over_section(event)
 
 function on_drag_drop_section(event)
 {
-    // T: DEBUG
-    // console.log("on_drag_drop_section");
-    console.log(event);
-
     if (INPUT_STATE.grabbed_type != DRAG_TYPE.SECTION_CONTENT)
     {
         // T: DEBUG
@@ -773,11 +772,7 @@ function on_drag_drop_section(event)
     }
     // T: Clear the border highligthing (END)
 
-    // const section_overed = event.currentTarget.closest("." + CONST.section_class);
     const section_overed = event.currentTarget;
-
-    // T: DEBUG
-    // console.log(section_overed);
 
     if (section_overed != INPUT_STATE.grabbed_section)
     {
@@ -1062,30 +1057,47 @@ function generate_ui(controller_id, group_id, el_id, type_element)
 
         const html_field = document.getElementById(field.type).cloneNode(true);
 
-        // T: Add in the generated html of the field the information that will be necessary to
-        // update the information in the JSON.
-        html_field.dataset.type = field.type;
-        html_field.dataset.field_name = field_name;
+        // T: Add in the generated html of the field the information that will 
+        // be necessary to update the information in the JSON.
+        html_field.dataset.type         = field.type;
+        html_field.dataset.field_name   = field_name;
 
         if (field.type == PROJECT.TYPES_FIELD.SIMPLE_TEXT)
         {
-            html_field.children[0].textContent = field_name;
-            html_field.children[1].value = field.value;
+            // T: Here we assume that:
+            // - children[0] = span with the field_name in it.
+            // - children[1] = text with value properties that bring the value to retrieve.
+            const span = html_field.children[0];
+            const text_field = html_field.children[1];
+
+            span.textContent = field_name;
+            text_field.value = field.value;
+
+            text_field.addEventListener("change", (event) => {
+                PROJECT.update(controller_id, group_id, el_id);
+            });
         }
-        // T: TODO Add the value here...
         else if (field.type == PROJECT.TYPES_FIELD.SIMPLE_CHECKBOX)
         {
-            html_field.children[0].name = field_name;
-            html_field.children[0].for = field_name;
-            html_field.children[1].textContent = field_name;
+            // T: Here we assume that:
+            // - children[0] = input with name equal to field_name and contain the value in checked
+            // - children[1] = label with textContent equal to field_name
+            const input = html_field.children[0];
+            const label = html_field.children[1];
+
+            input.name = field_name;
+            input.checked = field.value;
+            label.for = field_name;
+            label.textContent = field_name;
+
+            input.addEventListener("change", (event) => {
+                PROJECT.update(controller_id, group_id, el_id);
+            });
         }
         // T: TODO I need to re-made that... now it's too simple...
         // T: TODO It's necessary to add a cross to delete an option...
         else if (field.type == PROJECT.TYPES_FIELD.SIMPLE_EXPANDABLE_LIST)
         {
-            const more_option = html_field.children[0];
-            more_option.addEventListener("click", new_option_button);
-
             const simple_textbox = document.getElementById(PROJECT.TYPES_FIELD.SIMPLE_TEXT);
 
             for (const value of field.value)
@@ -1096,6 +1108,12 @@ function generate_ui(controller_id, group_id, el_id, type_element)
 
                 html_field.appendChild(option);
             }
+
+            const more_option = html_field.children[0];
+            more_option.addEventListener("click", new_option_button);
+            more_option.addEventListener("click", (event) => {
+                PROJECT.update(controller_id, group_id, el_id);
+            });
         }
         else
         {
@@ -1190,27 +1208,27 @@ function new_element(type_el, event)
     let new_el_id = null;
     if (type_el == PROJECT.TYPES.BUTTON)
     {
-        new_el_id = PROJECT.new_button(UI.current_page.id, new_section.id);
+        new_el_id = PROJECT.new_button(UI.current_page.id, section.id);
     }
     else if (type_el == PROJECT.TYPES.SLIDER)
     {
-        new_el_id = PROJECT.new_slider(UI.current_page.id, new_section.id);        
+        new_el_id = PROJECT.new_slider(UI.current_page.id, section.id);        
     }
     else if (type_el == PROJECT.TYPES.CHECKBOX)
     {
-        new_el_id = PROJECT.new_checkbox(UI.current_page.id, new_section.id);        
+        new_el_id = PROJECT.new_checkbox(UI.current_page.id, section.id);        
     }
     else if (type_el == PROJECT.TYPES.RADIO_BUTTON)
     {
-        new_el_id = PROJECT.new_radio_buttons(UI.current_page.id, new_section.id);
+        new_el_id = PROJECT.new_radio_buttons(UI.current_page.id, section.id);
     }
     else if (type_el == PROJECT.TYPES.ANALOG_STICK)
     {
-        new_el_id = PROJECT.new_analog_stick(UI.current_page.id, new_section.id);
+        new_el_id = PROJECT.new_analog_stick(UI.current_page.id, section.id);
     }
     else if (type_el == PROJECT.TYPES.DPAD)
     {
-        new_el_id = PROJECT.new_dpad(UI.current_page.id, new_section.id);
+        new_el_id = PROJECT.new_dpad(UI.current_page.id, section.id);
     }
     // T: TODO Missing radio buttons
     else
