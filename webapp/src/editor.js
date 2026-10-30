@@ -36,6 +36,7 @@ const CONST = {
 
     simple_textbox_id: "simple_textbox_hidden",
     simple_checkbox_id: "simple_checkbox_hidden",
+    simple_slider_id: "simple_slider_hidden",
     simple_expandable_list_id: "simple_expandable_list_hidden",
 
     controller_content_class: "editor-page-controller-content",
@@ -83,7 +84,9 @@ const INPUT_STATE = {
 // T: This is the part of the code that interact with the project (START)
 // T: TODO Note that in this part group is the correspondent of a section, it is obvious that is necessary
 // that names become equals.
-// T: TODO I think that exporting of the project can be more modular...
+// T: TODO This class express the structure of the project and also the structure of the element
+// that will be then displayed in the UI. But a lot of this code is expressed like setting elements
+// in JSON. I think that this code needs at least to be re-structured.
 class PROJECT {
 
     // T: This is the object that represent the project
@@ -113,6 +116,7 @@ class PROJECT {
     static TYPES_FIELD = {
         SIMPLE_TEXT: CONST.simple_textbox_id,
         SIMPLE_CHECKBOX: CONST.simple_checkbox_id,
+        SIMPLE_SLIDER: CONST.simple_slider_id,
         SIMPLE_EXPANDABLE_LIST: CONST.simple_expandable_list_id,
 
         // T: TODO Define better this...
@@ -166,6 +170,8 @@ class PROJECT {
             {
                 id:                 { type: this.TYPES_FIELD.SIMPLE_TEXT, value: "new_button_id" },
                 "text displayed":   { type: this.TYPES_FIELD.SIMPLE_TEXT, value: "new_button" },
+                x:                  { type: this.TYPES_FIELD.SIMPLE_SLIDER, value: "0" },
+                y:                  { type: this.TYPES_FIELD.SIMPLE_SLIDER, value: "0" },
             },
         };
 
@@ -329,7 +335,7 @@ class PROJECT {
         const group_to_remove = controller.groups_order[index_to_move];
         controller.groups_order.splice(index_to_move, 1);
         controller.groups_order.splice(index_where_to_move, 0, group_to_remove);
-    
+
         // T: DEBUG
         // console.log(controller.groups_order);
     }
@@ -430,6 +436,10 @@ class PROJECT {
             {
                 element.fields[field_name].value = html_field.children[0].checked;
             }
+            else if (html_field.dataset.type == PROJECT.TYPES_FIELD.SIMPLE_SLIDER)
+            {
+                element.fields[field_name].value = html_field.children[1].value;
+            }
             else if (html_field.dataset.type == PROJECT.TYPES_FIELD.SIMPLE_EXPANDABLE_LIST)
             {
                 element.fields[field_name].value = [];
@@ -489,7 +499,8 @@ class PROJECT {
 
                     let html_element = `<div class=\"control-element\" id=\"${element_name}\"></div>`;
                     // let css_element = `#${element_name}{left:;top:;height:vmin;}`;
-                    let css_element = `#${element_name}{left:8%;top:50%;height:20vmin;}`;
+                    // let css_element = `#${element_name}{left:8%;top:50%;height:20vmin;}`;
+                    let css_element = `#${element_name}{left:${element.fields.x.value}%;top:${element.fields.y.value}%;height:20vmin;}`;
 
                     html_text += html_element;
                     css_text += css_element;
@@ -872,7 +883,6 @@ function on_drag_container_element(event)
 {
     // T: DEBUG
     console.log(event);
-
     console.log("on_drag_container_element");
 
     INPUT_STATE.grabbed_type = DRAG_TYPE.CONTAINER_ELEMENT;
@@ -1128,7 +1138,7 @@ function next_section()
     return "section_" + UI.next_section;
 }
 
-function generate_ui(controller_id, group_id, el_id, type_element)
+function generate_ui(controller_id, group_id, el_id, type_element, section)
 {
     const html_element = document.getElementById("generic_element_hidden").cloneNode(true);
 
@@ -1178,6 +1188,48 @@ function generate_ui(controller_id, group_id, el_id, type_element)
             input.checked = field.value;
             label.for = field_name;
             label.textContent = field_name;
+
+            input.addEventListener("change", (event) => {
+                PROJECT.update(controller_id, group_id, el_id);
+            });
+        }
+        // T: TODO Add the possibility to specify for the slider all the other properties: min, max, etc.
+        else if (field.type == PROJECT.TYPES_FIELD.SIMPLE_SLIDER)
+        {
+            // T: Here we assume that:
+            // - children[0] = label with name equal to the field_name
+            // - children[1] = input that represent the slider
+            const label = html_field.children[0];
+            const input = html_field.children[1];
+
+            input.value = field.value;
+            label.textContent = field_name;
+
+            // T: Prevent dragging of section and element (START)
+            // T: These listeners are used to block the dragging of element and section
+            // where the slider is contained and when the slider is dragged around.
+            input.addEventListener("dragstart", (event) => {
+                event.preventDefault();
+                event.stopPropagation();
+            });
+
+            input.addEventListener("pointerdown", (event) => {
+                // T: DEBUG
+                console.log("down slider");
+
+                event.stopPropagation();
+                html_element.draggable = false;
+                section.draggable = false;
+            });
+
+            window.addEventListener("pointerup", (event) => {
+                // T: DEBUG
+                console.log("up slider");
+
+                html_element.draggable = true;
+                section.draggable = true;
+            });
+            // T: Prevent dragging of section and element (END)
 
             input.addEventListener("change", (event) => {
                 PROJECT.update(controller_id, group_id, el_id);
@@ -1268,7 +1320,7 @@ function new_element_new_section(type_el)
         console.log("Not handled type_el", type_el);
     }
 
-    const new_html_el = generate_ui(UI.current_page.id, new_section.id, new_el_id, type_el);
+    const new_html_el = generate_ui(UI.current_page.id, new_section.id, new_el_id, type_el, new_section);
 
     new_section_content.appendChild(new_html_el);
 
@@ -1326,7 +1378,7 @@ function new_element(type_el, event)
         console.log("Not handled type_el", type_el);
     }
 
-    const new_html_el = generate_ui(UI.current_page.id, section.id, new_el_id, type_el);
+    const new_html_el = generate_ui(UI.current_page.id, section.id, new_el_id, type_el, section);
 
     current_section_content.appendChild(new_html_el);
 }

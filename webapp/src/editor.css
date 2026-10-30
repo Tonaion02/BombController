@@ -315,4 +315,14 @@ body {
 .simple-textbox-field {
 
 }
+
+.simple-slider {
+
+}
+
+.simple-slider-input {
+    width: 200px;
+    accent-color: #3b82f6;
+    cursor: pointer;
+}
 /* T: Simple editor elements (END) */
