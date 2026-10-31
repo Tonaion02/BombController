@@ -1179,7 +1179,8 @@ function create_section(setup_buttons, new_section_id)
 function new_section(setup_buttons)
 {
     const new_section_id = PROJECT.new_group(UI.current_page.id);
-    create_section(setup_buttons, new_section_id);
+    const new_section = create_section(setup_buttons, new_section_id);
+    return new_section;
 }
 
 // T: TODO This is a temporary function that will be deleted in the future...
@@ -1421,6 +1422,8 @@ function generate_ui_from_project()
 function new_element_new_section(type_el)
 {
     const section = new_section(true);
+    // T: DEBUG
+    console.log(section);
     section.children[0].children[1].textContent = next_section();
     const section_content = section.children[1];
 
