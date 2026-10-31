@@ -330,9 +330,10 @@ body {
 /* T: Simple editor elements (START) */
 .simple-button {
     display: inline-block;
-    background-color: #3b82f6;
 
     cursor: pointer;
+
+    background-color: #3b82f6;
 }
 
 .simple-checkbox {
@@ -352,12 +353,49 @@ body {
 }
 
 .simple-slider {
+    display: grid;
+    grid-template-columns: auto 200px auto;
+    grid-template-rows: auto auto;
+    align-items: center;
+    column-gap: 8px;
+    row-gap: 0;
+    width: fit-content;
+}
 
+.simple-slider label {
+    grid-column: 1;
+    grid-row: 1;
+    white-space: nowrap;
 }
 
 .simple-slider-input {
+    grid-column: 2;
+    grid-row: 1;
     width: 200px;
+    margin: 0;
     accent-color: #3b82f6;
     cursor: pointer;
+}
+
+.simple-slider-labels {
+    grid-column: 2;
+    grid-row: 2;
+    display: flex;
+    justify-content: space-between;
+    width: 200px;
+    font-size: 0.75rem;
+    line-height: 1;
+    margin-top: -3px;
+    color: #a0a0ab;
+}
+
+.simple-slider-value {
+    grid-column: 3;
+    grid-row: 1;
+    min-width: 28px;
+    text-align: left;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #a0a0ab;
 }
 /* T: Simple editor elements (END) */

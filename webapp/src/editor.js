@@ -176,8 +176,9 @@ class PROJECT {
             {
                 id:                 { type: this.TYPES_FIELD.SIMPLE_TEXT, value: "new_button_id" },
                 "text displayed":   { type: this.TYPES_FIELD.SIMPLE_TEXT, value: "new_button" },
-                x:                  { type: this.TYPES_FIELD.SIMPLE_SLIDER, value: "0" },
-                y:                  { type: this.TYPES_FIELD.SIMPLE_SLIDER, value: "0" },
+
+                x:                  { type: this.TYPES_FIELD.SIMPLE_SLIDER, value: "0", min: "0", max: "100" },
+                y:                  { type: this.TYPES_FIELD.SIMPLE_SLIDER, value: "0", min: "0", max: "101" },
             },
         };
 
@@ -1221,7 +1222,15 @@ function generate_ui(controller_id, group_id, el_id, type_element, section)
             input.name = field_name;
             input.checked = field.value;
             label.for = field_name;
-            label.textContent = field_name;
+
+            if (Object.hasOwn(field, "text_displayed"))
+            {
+                label.textContent = field.text_displayed;
+            }
+            else
+            {
+                label.textContent = field_name;
+            }
 
             input.addEventListener("change", (event) => {
                 PROJECT.update(controller_id, group_id, el_id);
@@ -1231,13 +1240,29 @@ function generate_ui(controller_id, group_id, el_id, type_element, section)
         else if (field.type == PROJECT.TYPES_FIELD.SIMPLE_SLIDER)
         {
             // T: Here we assume that:
-            // - children[0] = label with name equal to the field_name
-            // - children[1] = input that represent the slider
-            const label = html_field.children[0];
+            // - children[0] = label with name equal to the field_name.
+            // - children[1] = input that represent the slider.
+            // - children[2] = the div that contains the slider that represent min and max values.
+            // - children[3] = the span that represent the current value of the slider.
+            const label_name = html_field.children[0];
             const input = html_field.children[1];
+            const labels = html_field.children[2];
+            const span_value = html_field.children[3];
 
             input.value = field.value;
-            label.textContent = field_name;
+            input.min = field.min;
+            input.max = field.max;
+            if (Object.hasOwn(field, "text_displayed"))
+            {
+                label_name.textContent = field.text_displayed;
+            }
+            else
+            {
+                label_name.textContent = field_name;
+            }
+            labels.children[0].textContent = field.min;
+            labels.children[1].textContent = field.max;
+            span_value.textContent = field.value;
 
             // T: Prevent dragging of section and element (START)
             // T: These listeners are used to block the dragging of element and section
@@ -1261,7 +1286,12 @@ function generate_ui(controller_id, group_id, el_id, type_element, section)
             });
             // T: Prevent dragging of section and element (END)
 
+            // T: TODO Make more dynamic changing of the value on the left side of the slider.
+            // Currently, only when you finish to drag the slider, the value is updated. This is
+            // very good for updating the project, but it's not really good visually.
             input.addEventListener("change", (event) => {
+                span_value.textContent = input.value;
+
                 PROJECT.update(controller_id, group_id, el_id);
             });
         }
