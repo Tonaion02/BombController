@@ -1,3 +1,4 @@
+// T: TODO Fix how phone is displayed in the simulator.
 // T: TODO Investigate the incorrect use of "for" property of label
 // T: TODO Remove animations from highligh side
 // T: TODO Add on the top the possibiltiy to specify a name for the project?
@@ -39,6 +40,10 @@ const CONST = {
     simple_slider_id: "simple_slider_hidden",
     simple_expandable_list_id: "simple_expandable_list_hidden",
 
+    // T: This need to be completed by the id of the controller
+    editor_simulator_phone_frame_id: "editor_simulator_phone_frame_",
+    editor_simulator_phone_frame_class: "editor-simulator-phone-frame",
+
     controller_content_class: "editor-page-controller-content",
     scrollable_container_element_class: "scrollable-container-element",
 
@@ -50,6 +55,7 @@ const CONST = {
 
     save_project_button_id: "save_project",
     export_html_button_id: "export_html",
+    update_simulator_button_id: "update_simulator",
 }
 
 const DRAG_TYPE = {
@@ -473,11 +479,11 @@ class PROJECT {
 
     // T: TODO This is temporary, we will decide in the future how to export
     // the project so that can be runned.
-    static export()
+    static export(minimized)
     {
         const controllers = this.CURRENT_PROJ.controllers;
-        let html_text = "<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"UTF-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover\"><title>BombTest</title><script src=\"eruda.js\"></script><link rel=\"stylesheet\" href=\"test_perfect_placement.css\"></head><body><div class=\"controller-viewport\">";
-        let css_text = "body,html{width:100%;height:100%}.controller-viewport{position:fixed;inset:0;width:100dvw;height:100dvh;overflow:hidden;touch-action:none;box-sizing:border-box;padding-top:env(safe-area-inset-top,0);padding-bottom:env(safe-area-inset-bottom,0);padding-left:env(safe-area-inset-left,0);padding-right:env(safe-area-inset-right,0);background-color:#00f}.control-element{position:absolute;width:auto;aspect-ratio:1/1;background-color:brown}#el{left:8%;top:50%;height:20vmin}";
+        let html_text = "<!DOCTYPE html>\n<html lang=\"en\"><head><meta charset=\"UTF-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover\"><title>BombTest</title><script src=\"eruda.js\"></script><link rel=\"stylesheet\" href=\"test_perfect_placement.css\"></head><body><div class=\"controller-viewport\">";
+        let css_text = "body,html{width:100%;height:100%}.controller-viewport{position:fixed;inset:0;width:100dvw;height:100dvh;overflow:hidden;touch-action:none;box-sizing:border-box;padding-top:env(safe-area-inset-top,0);padding-bottom:env(safe-area-inset-bottom,0);padding-left:env(safe-area-inset-left,0);padding-right:env(safe-area-inset-right,0);background-color:#00f}.control-element{position:absolute;width:auto;aspect-ratio:1/1;background-color:brown}\n";
 
         for(const [controller_name, controller] of Object.entries(controllers))
         {
@@ -497,10 +503,26 @@ class PROJECT {
                     console.log(`element_name=${element_name}`);
                     console.log(element);
 
-                    let html_element = `<div class=\"control-element\" id=\"${element_name}\"></div>`;
+                    let html_element;
                     // let css_element = `#${element_name}{left:;top:;height:vmin;}`;
                     // let css_element = `#${element_name}{left:8%;top:50%;height:20vmin;}`;
-                    let css_element = `#${element_name}{left:${element.fields.x.value}%;top:${element.fields.y.value}%;height:20vmin;}`;
+                    let css_element;
+
+                    if (minimized)
+                    {
+                        html_element = `<div class=\"control-element\" id=\"${element_name}\"></div>`;
+                        // let css_element = `#${element_name}{left:;top:;height:vmin;}`;
+                        // let css_element = `#${element_name}{left:8%;top:50%;height:20vmin;}`;
+                        css_element = `#${element_name}{left:${element.fields.x.value}%;top:${element.fields.y.value}%;height:20vmin;}`;
+                    }
+                    else
+                    {
+                        html_element = `<div class=\"control-element\" id=\"${element_name}\"></div>`;
+                        // let css_element = `#${element_name}{left:;top:;height:vmin;}`;
+                        // let css_element = `#${element_name}{left:8%;top:50%;height:20vmin;}`;
+                        css_element = `\n#${element_name}\n{\n\tleft:${element.fields.x.value}%;\n\ttop:${element.fields.y.value}%;\n\theight:20vmin;\n}\n`;
+                    }
+
 
                     html_text += html_element;
                     css_text += css_element;
@@ -1077,6 +1099,12 @@ function setup_editor_page(editor_page)
     {
         setup_base_buttons(editor_page_buttons.children);
     }
+
+    const phone_frame = editor_page.querySelector("." + CONST.editor_simulator_phone_frame_class);
+    if (phone_frame != null)
+    {
+        phone_frame.id = CONST.editor_simulator_phone_frame_id + editor_page.id;
+    }
 }
 
 function create_editor_page(page_id)
@@ -1214,18 +1242,14 @@ function generate_ui(controller_id, group_id, el_id, type_element, section)
             });
 
             input.addEventListener("pointerdown", (event) => {
-                // T: DEBUG
-                console.log("down slider");
-
                 event.stopPropagation();
                 html_element.draggable = false;
                 section.draggable = false;
             });
 
+            // T: OPT Try to solve the problem that we are adding a new listener
+            // each time we are creating a slider.
             window.addEventListener("pointerup", (event) => {
-                // T: DEBUG
-                console.log("up slider");
-
                 html_element.draggable = true;
                 section.draggable = true;
             });
@@ -1433,6 +1457,30 @@ function new_radio_buttons_section(event)
     new_element(PROJECT.TYPES.RADIO_BUTTON, event);
 }
 
+// T: OPT This function is very very slow, we can easily make something better...
+function render_simulator_phone()
+{
+    const iframe_content = PROJECT.export(false);
+
+    // T: TODO The fixed id of the controller is only temporary...
+    const iframe = document.getElementById(CONST.editor_simulator_phone_frame_id + "controller_0");
+
+    // T: DEBUG
+    // console.log(CONST.editor_simulator_phone_frame_id + UI.current_page.id);
+    console.log(iframe);
+
+    const html_text = iframe_content[0];
+    const css_text  = iframe_content[1];
+
+    const full_document = html_text.replace(
+        "</head>",
+        `<style>\n${css_text}\n</style>\n</head>`
+    );
+
+    // 3. Directly update the iframe content
+    iframe.srcdoc = full_document;
+}
+
 function save_project(event)
 {
     // T: DEBUG
@@ -1449,7 +1497,7 @@ function save_project(event)
 
     const a = document.createElement("a");
     a.href = url;
-    a.download = "test.json";
+    a.download = "project.json";
 
     document.body.appendChild(a);
     a.click();
@@ -1463,9 +1511,13 @@ function export_html(event)
     // T: DEBUG
     console.log("export_html");
 
-    const exported_project = PROJECT.export();
+    const exported_project = PROJECT.export(false);
     const html_text     = exported_project[0];
     const css_text      = exported_project[1];
+
+
+
+    render_simulator_phone(exported_project);
 
 
 
@@ -1543,6 +1595,8 @@ function setup_ui()
     save_project_button.addEventListener("click", save_project);
     const export_html_button    = document.getElementById(CONST.export_html_button_id);
     export_html_button.addEventListener("click", export_html);
+    const update_simulator_button = document.getElementById(CONST.update_simulator_button_id);
+    update_simulator_button.addEventListener("click", render_simulator_phone);
 }
 
 
