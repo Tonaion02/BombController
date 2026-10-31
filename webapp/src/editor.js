@@ -265,10 +265,10 @@ class PROJECT {
 
             fields:
             {
-                up:                 { type: this.TYPES_FIELD.SIMPLE_TEXT,       value: "up_id" },
-                right:              { type: this.TYPES_FIELD.SIMPLE_TEXT,       value: "right_id" },
-                down:               { type: this.TYPES_FIELD.SIMPLE_TEXT,       value: "down_id" },
-                left:               { type: this.TYPES_FIELD.SIMPLE_TEXT,       value: "left_id" },
+                up:                 { type: this.TYPES_FIELD.SIMPLE_TEXT,       value: "up_id", text_displayed: "▲" },
+                right:              { type: this.TYPES_FIELD.SIMPLE_TEXT,       value: "right_id", text_displayed: "▶" },
+                down:               { type: this.TYPES_FIELD.SIMPLE_TEXT,       value: "down_id", text_displayed: "▼" },
+                left:               { type: this.TYPES_FIELD.SIMPLE_TEXT,       value: "left_id", text_displayed: "◀" },
             }
         };
 
@@ -504,8 +504,6 @@ class PROJECT {
                     console.log(element);
 
                     let html_element;
-                    // let css_element = `#${element_name}{left:;top:;height:vmin;}`;
-                    // let css_element = `#${element_name}{left:8%;top:50%;height:20vmin;}`;
                     let css_element;
 
                     if (minimized)
@@ -1197,7 +1195,15 @@ function generate_ui(controller_id, group_id, el_id, type_element, section)
             const span = html_field.children[0];
             const text_field = html_field.children[1];
 
-            span.textContent = field_name;
+            if (Object.hasOwn(field, "text_displayed"))
+            {
+                span.textContent = field.text_displayed;
+            }
+            else
+            {
+                span.textContent = field_name;
+            }
+
             text_field.value = field.value;
 
             text_field.addEventListener("change", (event) => {
@@ -1514,10 +1520,6 @@ function export_html(event)
     const exported_project = PROJECT.export(false);
     const html_text     = exported_project[0];
     const css_text      = exported_project[1];
-
-
-
-    render_simulator_phone(exported_project);
 
 
 
