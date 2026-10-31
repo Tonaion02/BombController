@@ -486,7 +486,39 @@ class PROJECT {
     {
         const controllers = this.CURRENT_PROJ.controllers;
         let html_text = "<!DOCTYPE html>\n<html lang=\"en\"><head><meta charset=\"UTF-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover\"><title>BombTest</title><script src=\"eruda.js\"></script><link rel=\"stylesheet\" href=\"test_perfect_placement.css\"></head><body><div class=\"controller-viewport\">";
-        let css_text = "body,html{width:100%;height:100%}.controller-viewport{position:fixed;inset:0;width:100dvw;height:100dvh;overflow:hidden;touch-action:none;box-sizing:border-box;padding-top:env(safe-area-inset-top,0);padding-bottom:env(safe-area-inset-bottom,0);padding-left:env(safe-area-inset-left,0);padding-right:env(safe-area-inset-right,0);background-color:#00f}.control-element{position:absolute;width:auto;aspect-ratio:1/1;background-color:brown}\n";
+        // let css_text = "body,html{width:100%;height:100%}.controller-viewport{position:fixed;inset:0;width:100dvw;height:100dvh;overflow:hidden;touch-action:none;box-sizing:border-box;padding-top:env(safe-area-inset-top,0);padding-bottom:env(safe-area-inset-bottom,0);padding-left:env(safe-area-inset-left,0);padding-right:env(safe-area-inset-right,0);background-color:#00f}.control-element{position:absolute;width:auto;aspect-ratio:1/1;background-color:brown}\n";
+        let css_text = `
+            body, html {
+                width: 100%;
+                height: 100%;
+                margin: 0;
+                padding: 0;
+                background-color: #000000; /* Hardware bezel area behind safe inset */
+            }
+
+            .controller-viewport {
+                position: absolute;
+                /* Evaluates to hardware safe areas on mobile devices, */
+                /* and falls back to min margins in the editor iframe */
+                top: max(12px, env(safe-area-inset-top));
+                bottom: max(12px, env(safe-area-inset-bottom));
+                left: max(24px, env(safe-area-inset-left));
+                right: max(24px, env(safe-area-inset-right));
+
+                overflow: hidden;
+                touch-action: none;
+                box-sizing: border-box;
+                background-color: #0000ff;
+            }
+
+            .control-element {
+                position: absolute;
+                width: auto;
+                aspect-ratio: 1 / 1;
+                background-color: brown;
+            }
+        `.replace(/\s+/g, " ");
+
 
         for(const [controller_name, controller] of Object.entries(controllers))
         {
