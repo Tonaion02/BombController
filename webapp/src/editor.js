@@ -54,6 +54,8 @@ const CONST = {
     section_content_class: "editor-page-section-content",
 
     save_project_button_id: "save_project",
+    import_project_button_id: "import_project",
+    import_project_input_id: "import_project_input",
     export_html_button_id: "export_html",
     update_simulator_button_id: "update_simulator",
 }
@@ -533,6 +535,17 @@ class PROJECT {
 
         return [html_text, css_text];
     }
+
+    static import_project(project_json)
+    {
+        // T: DEBUG
+        console.log(project_json);
+
+        this.CURRENT_PROJ = JSON.parse(project_json);
+
+        // T: DEBUG
+        console.log(this.CURRENT_PROJ);
+    }
 }
 
 // T: TODO Only for debugging
@@ -722,22 +735,28 @@ function on_drag_over_tab(event)
     console.log(`x: ${x}`);
 }
 
-// T: TODO In this case we will add a new potential controller to the project.
-function new_tab(event)
+// T: TODO Rename this function
+function create_tab2(controller_id)
 {
-    // T: DEBUG
-    console.log("new tab pressed.");
-
     const tab_header_div = document.getElementById(CONST.tab_header_id);
     const new_tab = tab_header_div.children[0].cloneNode(true);
     new_tab.classList.remove("selected");
     const new_button = tab_header_div.children[tab_header_div.children.length - 1];
     tab_header_div.insertBefore(new_tab, new_button);
 
+    create_tab(new_tab, controller_id);
+    create_editor_page(controller_id);
+}
+
+// T: TODO In this case we will add a new potential controller to the project.
+function new_tab(event)
+{
+    // T: DEBUG
+    console.log("new tab pressed.");
+
     const new_controller_id = PROJECT.new_controller();
 
-    create_tab(new_tab, new_controller_id);
-    create_editor_page(new_controller_id);
+    create_tab2(new_controller_id);
 }
 
 function on_section_header(event)
@@ -1120,13 +1139,12 @@ function create_editor_page(page_id)
 }
 
 // T: TODO Add a boolean that control if a close button will be added to the section or not.
-function create_section(setup_buttons)
+function create_section(setup_buttons, new_section_id)
 {
     const editor_page_section = document.getElementById(CONST.section_hidden_id);
     const section_to_copy = editor_page_section;
     const new_section = section_to_copy.cloneNode(false);
 
-    const new_section_id = PROJECT.new_group(UI.current_page.id);
     new_section.id = new_section_id;
 
     const new_section_header = section_to_copy.children[0].cloneNode(true);
@@ -1158,6 +1176,12 @@ function create_section(setup_buttons)
     return new_section;
 }
 
+function new_section(setup_buttons)
+{
+    const new_section_id = PROJECT.new_group(UI.current_page.id);
+    create_section(setup_buttons, new_section_id);
+}
+
 // T: TODO This is a temporary function that will be deleted in the future...
 function next_section()
 {
@@ -1165,7 +1189,7 @@ function next_section()
     return "section_" + UI.next_section;
 }
 
-function generate_ui(controller_id, group_id, el_id, type_element, section)
+function create_element(controller_id, group_id, el_id, type_element, section)
 {
     const html_element = document.getElementById("generic_element_hidden").cloneNode(true);
 
@@ -1342,36 +1366,88 @@ function generate_ui(controller_id, group_id, el_id, type_element, section)
     return html_element;
 }
 
+// T: This is the function that is used to generate from the UI
+// T: TODO Probably this function have a lot of duplicate code, and we can solve this...
+function generate_ui_from_project()
+{
+    const project = PROJECT.CURRENT_PROJ;
+
+    for(const [controller_id, controller] of Object.entries(project.controllers))
+    {
+        // T: DEBUG
+        console.log(controller_id);
+        console.log(controller);
+
+        create_tab2(controller_id);
+
+        const controller_html = document.getElementById(controller_id);
+
+        // T: DEBUG
+        console.log(controller_html);
+
+        const controller_content = controller_html.querySelector("." + CONST.controller_content_class);
+
+        for(const group_id of controller.groups_order)
+        {
+            // T: DEBUG
+            console.log(group_id);
+
+            const group = controller.groups[group_id];
+
+            // T: DEBUG
+            console.log(group);
+
+            const section = create_section(true, group_id);
+            section.children[0].children[1].textContent = group_id;
+
+            const section_content = section.children[1];
+
+            for(const el_id of group.elems_order)
+            {
+                const el = group.elems[el_id];
+
+                // T: DEBUG
+                console.log(el);
+
+                const element = create_element(controller_id, group_id, el_id, el.type, section);
+                section_content.appendChild(element);
+            }
+
+            controller_content.appendChild(section);
+        }
+    }
+}
+
 function new_element_new_section(type_el)
 {
-    const new_section = create_section(true);
-    new_section.children[0].children[1].textContent = next_section();
-    const new_section_content = new_section.children[1];
+    const section = new_section(true);
+    section.children[0].children[1].textContent = next_section();
+    const section_content = section.children[1];
 
     let new_el_id = null;
     if (type_el == PROJECT.TYPES.BUTTON)
     {
-        new_el_id = PROJECT.new_button(UI.current_page.id, new_section.id);
+        new_el_id = PROJECT.new_button(UI.current_page.id, section.id);
     }
     else if (type_el == PROJECT.TYPES.SLIDER)
     {
-        new_el_id = PROJECT.new_slider(UI.current_page.id, new_section.id);        
+        new_el_id = PROJECT.new_slider(UI.current_page.id, section.id);        
     }
     else if (type_el == PROJECT.TYPES.CHECKBOX)
     {
-        new_el_id = PROJECT.new_checkbox(UI.current_page.id, new_section.id);        
+        new_el_id = PROJECT.new_checkbox(UI.current_page.id, section.id);        
     }
     else if (type_el == PROJECT.TYPES.RADIO_BUTTON)
     {
-        new_el_id = PROJECT.new_radio_buttons(UI.current_page.id, new_section.id);
+        new_el_id = PROJECT.new_radio_buttons(UI.current_page.id, section.id);
     }
     else if (type_el == PROJECT.TYPES.ANALOG_STICK)
     {
-        new_el_id = PROJECT.new_analog_stick(UI.current_page.id, new_section.id);
+        new_el_id = PROJECT.new_analog_stick(UI.current_page.id, section.id);
     }
     else if (type_el == PROJECT.TYPES.DPAD)
     {
-        new_el_id = PROJECT.new_dpad(UI.current_page.id, new_section.id);
+        new_el_id = PROJECT.new_dpad(UI.current_page.id, section.id);
     }
     // T: TODO Missing radio buttons
     else
@@ -1380,12 +1456,12 @@ function new_element_new_section(type_el)
         console.log("Not handled type_el", type_el);
     }
 
-    const new_html_el = generate_ui(UI.current_page.id, new_section.id, new_el_id, type_el, new_section);
+    const new_html_el = create_element(UI.current_page.id, section.id, new_el_id, type_el, section);
 
-    new_section_content.appendChild(new_html_el);
+    section_content.appendChild(new_html_el);
 
     const controller_content = UI.current_page.querySelector("." + CONST.controller_content_class);
-    controller_content.appendChild(new_section);
+    controller_content.appendChild(section);
 }
 
 // T: This is used to add more option to radio buttons
@@ -1438,7 +1514,7 @@ function new_element(type_el, event)
         console.log("Not handled type_el", type_el);
     }
 
-    const new_html_el = generate_ui(UI.current_page.id, section.id, new_el_id, type_el, section);
+    const new_html_el = create_element(UI.current_page.id, section.id, new_el_id, type_el, section);
 
     current_section_content.appendChild(new_html_el);
 }
@@ -1542,6 +1618,53 @@ function save_project(event)
     URL.revokeObjectURL(url);
 }
 
+async function import_project(event)
+{
+    // T: DEBUG
+    console.log("import_project");
+
+    const file = event.target.files[0];
+
+    try
+    {
+        const json_text = await file.text();
+
+        // T: TODO Reset the editor (START)
+        const tab_header_div = document.getElementById(CONST.tab_header_id);
+        for(const tab of tab_header_div.children)
+        {
+            if (tab.id != CONST.new_tab_id && tab.dataset.page_id != "page_0")
+            {
+                tab.remove();
+            }
+        }
+
+        const pages_div = document.getElementById(CONST.pages_div_id);
+        for (const page of pages_div.children)
+        {
+            // T: Don't remove the begin section
+            if(page.id != "page_0" && page.id != "page_hidden")
+            {
+                page.remove();
+            }
+        }
+        // T: TODO Reset the editor (END)
+
+        PROJECT.import_project(json_text);
+
+        generate_ui_from_project();
+    }
+    catch(error)
+    {
+        // T: Error
+        console.error("Error reading or parsing JSON file:", error);
+    }
+    finally
+    {
+
+    }
+}
+
 function export_html(event)
 {
     // T: DEBUG
@@ -1625,6 +1748,14 @@ function setup_ui()
 
     const save_project_button   = document.getElementById(CONST.save_project_button_id);
     save_project_button.addEventListener("click", save_project);
+
+    const import_project_button = document.getElementById(CONST.import_project_button_id);
+    const import_project_input = document.getElementById(CONST.import_project_input_id);
+    import_project_button.addEventListener("click", () => {
+        import_project_input.click();
+    });
+    import_project_input.addEventListener("change", import_project);
+
     const export_html_button    = document.getElementById(CONST.export_html_button_id);
     export_html_button.addEventListener("click", export_html);
     const update_simulator_button = document.getElementById(CONST.update_simulator_button_id);
