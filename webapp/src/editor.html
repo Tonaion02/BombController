@@ -6,8 +6,6 @@
 
         <title>BombEditor</title>
 
-        <script src="eruda.js"></script>
-
         <link rel="stylesheet" href="editor.css">
         <link rel="stylesheet" href="editor_good.css">
         <!-- <link rel="stylesheet" href="debug_style.css"> -->
@@ -81,7 +79,7 @@
 
         <div id="tab-header">
             <!-- T: Probably this can become directly a tab that can't be closed, for options etc... -->
-            <div class="tab controller-tab selected" draggable="true" data-page_id="page_0">
+            <div class="tab controller-tab selected" draggable="true" title="Begin page" data-page_id="page_0">
                 <span class="tab-title">Begin</span>
                 <span class="close-tab">&times;</span>
             </div>
@@ -129,8 +127,10 @@
                     </div>
                     <div class="editor-simulator">
                         <div class="editor-simulator-phone">
-                            <div class="editor-simulator-phone-frame-container">
-                                <iframe class="editor-simulator-phone-frame" src="test_perfect_placement.html"></iframe>
+                            <div class="editor-simulator-phone-frame-borders">
+                                <div class="editor-simulator-phone-frame-container">
+                                    <iframe class="editor-simulator-phone-frame" src="test_perfect_placement.html"></iframe>
+                                </div>
                             </div>
                         </div>
                     </div>

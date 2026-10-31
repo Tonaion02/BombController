@@ -1,13 +1,8 @@
-// T: TODO Fix how phone is displayed in the simulator.
 // T: TODO Investigate the incorrect use of "for" property of label
 // T: TODO Remove animations from highligh side
 // T: TODO Add on the top the possibiltiy to specify a name for the project?
-// T: TODO Add a real beginning section
+// T: TODO Write a real beginning section
 // T: TODO Add a section where you can manage projects, files...
-// T: TODO I think it's necessary to add a transition for the section when it's closed and when it's opened.
-// T: TODO Add an image of an analog stick in sections dedicated to it
-// T: TODO Probably it's better to put scrolling on y-axis in Controller Content, so the rest of the 
-// UI will be remain fixed where it is.
 // T: TODO I think that is necessary to substitute some target.closest with currentTarget... search for them
 
 import { Vector2 } from './vector2.js';
@@ -484,8 +479,10 @@ class PROJECT {
     // the project so that can be runned.
     static export(minimized)
     {
+        const files = [];
+
         const controllers = this.CURRENT_PROJ.controllers;
-        let html_text = "<!DOCTYPE html>\n<html lang=\"en\"><head><meta charset=\"UTF-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover\"><title>BombTest</title><script src=\"eruda.js\"></script><link rel=\"stylesheet\" href=\"test_perfect_placement.css\"></head><body><div class=\"controller-viewport\">";
+        // let html_text = "<!DOCTYPE html>\n<html lang=\"en\"><head><meta charset=\"UTF-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover\"><title>BombTest</title><script src=\"eruda.js\"></script><link rel=\"stylesheet\" href=\"test_perfect_placement.css\"></head><body><div class=\"controller-viewport\">";
         // let css_text = "body,html{width:100%;height:100%}.controller-viewport{position:fixed;inset:0;width:100dvw;height:100dvh;overflow:hidden;touch-action:none;box-sizing:border-box;padding-top:env(safe-area-inset-top,0);padding-bottom:env(safe-area-inset-bottom,0);padding-left:env(safe-area-inset-left,0);padding-right:env(safe-area-inset-right,0);background-color:#00f}.control-element{position:absolute;width:auto;aspect-ratio:1/1;background-color:brown}\n";
         let css_text = `
             body, html {
@@ -496,21 +493,18 @@ class PROJECT {
                 background-color: #000000; /* Hardware bezel area behind safe inset */
             }
 
+            /* 1. Fullscreen container (background bleeds edge-to-edge) */
             .controller-viewport {
                 position: absolute;
-                /* Evaluates to hardware safe areas on mobile devices, */
-                /* and falls back to min margins in the editor iframe */
-                top: max(12px, env(safe-area-inset-top));
-                bottom: max(12px, env(safe-area-inset-bottom));
-                left: max(24px, env(safe-area-inset-left));
-                right: max(24px, env(safe-area-inset-right));
-
+                inset: 0;
+                width: 100%;
+                height: 100%;
+                background-color: #0000ff; /* Fills screen completely with no black borders */
                 overflow: hidden;
                 touch-action: none;
-                box-sizing: border-box;
-                background-color: #0000ff;
             }
 
+            /* 2. Controls calculate positions inside safe boundaries */
             .control-element {
                 position: absolute;
                 width: auto;
@@ -519,12 +513,16 @@ class PROJECT {
             }
         `.replace(/\s+/g, " ");
 
-
         for(const [controller_name, controller] of Object.entries(controllers))
         {
+            let html_text = `<!DOCTYPE html>\n<html lang=\"en\"><head><meta charset=\"UTF-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover\"><title>BombTest</title><script src=\"eruda.js\"></script><link rel=\"stylesheet\" href=\"${controller_name}.css\"></head><body><div class=\"controller-viewport\">`;
+
             // T: DEBUG
             console.log(`controller_name=${controller_name}`);
             console.log(controller);
+
+            let html_file = html_text;
+            let css_file = css_text;
 
             for(const [group_name, group] of Object.entries(controller.groups))
             {
@@ -557,15 +555,17 @@ class PROJECT {
                     }
 
 
-                    html_text += html_element;
-                    css_text += css_element;
+                    html_file += html_element;
+                    css_file += css_element;
                 }
             }
+
+            html_file += "</div></body></html>";
+
+            files.push([controller_name, html_file, css_file]);
         }
 
-        html_text += "</div></body></html>";
-
-        return [html_text, css_text];
+        return files;
     }
 
     static import_project(project_json)
@@ -773,6 +773,11 @@ function create_tab2(controller_id)
     const tab_header_div = document.getElementById(CONST.tab_header_id);
     const new_tab = tab_header_div.children[0].cloneNode(true);
     new_tab.classList.remove("selected");
+
+    // T: TODO Probably there is the necessity to pass also the title of the tab...
+    new_tab.children[0].textContent = controller_id;
+    new_tab.title = controller_id;
+
     const new_button = tab_header_div.children[tab_header_div.children.length - 1];
     tab_header_div.insertBefore(new_tab, new_button);
 
@@ -1604,28 +1609,35 @@ function new_radio_buttons_section(event)
     new_element(PROJECT.TYPES.RADIO_BUTTON, event);
 }
 
-// T: OPT This function is very very slow, we can easily make something better...
+// T: OPT This function is really slow. Pratically it need to re-write the entirety
+// of html and css files for the virtual controller, then the result is charged 
+// in the Iframe, and this is done even if we changed a little detail of the controller.
+// We need to evaluate how much is slow, and how much is difficult to optimize this function.
+// Probably, only updating the edited virtual controllers is enough to not create problems
+// for performances.
 function render_simulator_phone()
 {
-    const iframe_content = PROJECT.export(false);
+    const iframes_content = PROJECT.export(false);
 
-    // T: TODO The fixed id of the controller is only temporary...
-    const iframe = document.getElementById(CONST.editor_simulator_phone_frame_id + "controller_0");
+    for (const iframe_content of iframes_content)
+    {
+        const controller_id = iframe_content[0];
+        const html_file = iframe_content[1];
+        const css_file = iframe_content[2];
 
-    // T: DEBUG
-    // console.log(CONST.editor_simulator_phone_frame_id + UI.current_page.id);
-    console.log(iframe);
+        const iframe = document.getElementById(CONST.editor_simulator_phone_frame_id + controller_id);
 
-    const html_text = iframe_content[0];
-    const css_text  = iframe_content[1];
+        // T: DEBUG
+        console.log(iframe);
 
-    const full_document = html_text.replace(
-        "</head>",
-        `<style>\n${css_text}\n</style>\n</head>`
-    );
+        const full_doc = html_file.replace(
+            "</head>",
+            `<style>\n${css_file}\n</style>\n</head>`
+        );
 
-    // 3. Directly update the iframe content
-    iframe.srcdoc = full_document;
+        // T: Directly update the iframe content
+        iframe.srcdoc = full_doc;
+    }
 }
 
 function save_project(event)
@@ -1664,26 +1676,30 @@ async function import_project(event)
     {
         const json_text = await file.text();
 
-        // T: TODO Reset the editor (START)
+        // T: Reset the editor (START)
         const tab_header_div = document.getElementById(CONST.tab_header_id);
+        const tabs_to_remove = [];
+
         for(const tab of tab_header_div.children)
         {
             if (tab.id != CONST.new_tab_id && tab.dataset.page_id != "page_0")
             {
-                tab.remove();
+                tabs_to_remove.push(tab);
             }
         }
 
-        const pages_div = document.getElementById(CONST.pages_div_id);
-        for (const page of pages_div.children)
+        // T: DEBUG
+        console.log(tabs_to_remove);
+
+        for (const tab_to_remove of tabs_to_remove)
         {
-            // T: Don't remove the begin section
-            if(page.id != "page_0" && page.id != "page_hidden")
-            {
-                page.remove();
-            }
+            const page_to_remove = document.getElementById(tab_to_remove.dataset.page_id);
+
+            page_to_remove.remove();
+
+            tab_to_remove.remove();
         }
-        // T: TODO Reset the editor (END)
+        // T: Reset the editor (END)
 
         PROJECT.import_project(json_text);
 
@@ -1706,40 +1722,44 @@ function export_html(event)
     console.log("export_html");
 
     const exported_project = PROJECT.export(false);
-    const html_text     = exported_project[0];
-    const css_text      = exported_project[1];
+
+    for(const exported_controller of exported_project)
+    {
+        const controller_id = exported_controller[0];
+        const html_text = exported_controller[1];
+        const css_text = exported_controller[2];
+
+
+        const blob = new Blob([html_text], { type: "text/html;charset=utf-8" });
+
+        const url = URL.createObjectURL(blob);
+
+        let a = document.createElement("a");
+        a.href = url;
+        a.download = `${controller_id}.html`;
+
+        document.body.appendChild(a);
+        a.click();
+
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
 
 
 
-    const blob = new Blob([html_text], { type: "text/html;charset=utf-8" });
+        const blob2 = new Blob([css_text], { type: "text/css;charset=utf-8" });
 
-    const url = URL.createObjectURL(blob);
+        const url2 = URL.createObjectURL(blob2);
 
-    let a = document.createElement("a");
-    a.href = url;
-    a.download = "test_perfect_placement.html";
+        a = document.createElement("a");
+        a.href = url2;
+        a.download = `${controller_id}.css`;
 
-    document.body.appendChild(a);
-    a.click();
+        document.body.appendChild(a);
+        a.click();
 
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
-
-
-
-    const blob2 = new Blob([css_text], { type: "text/css;charset=utf-8" });
-
-    const url2 = URL.createObjectURL(blob2);
-
-    a = document.createElement("a");
-    a.href = url2;
-    a.download = "test_perfect_placement.css";
-
-    document.body.appendChild(a);
-    a.click();
-
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+    }
 }
 
 function setup_ui()
