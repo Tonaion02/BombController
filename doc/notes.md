@@ -203,20 +203,6 @@
 | RojX | https://rojx.io/blog | This give the possibility to create the controller that you want, with a real good editor. The inputs are then directly mapped to a xbox-controller. From what I've understood this will have a price and it's not open-source. |
 | Netflix gamepad? | https://help.netflix.com/en/node/602905750076006 |  |
 
-## Configuration
-
-First of all, you need to choose the right scene. So, choose between scenes the 'SampleScene'.
-
-Then you can setup some things:
-
-0.0.0.0         ip of WebSocketServer Unity
-8080            port of WebSocketServer Unity
-(ip of the pc)  ip address of WebServer
-8081            port of WebServer
-link webapp     http://172.16.15.186:8081/src/index.html
-
-It's necessary that all devices are connected to the same network and that where the server is hosted there is the option Private Network set in Network configuration of Windows 11.
-
 ## Retrieving angles from devices
 
 Through **deviceorientation** event in Javascript is possible to retrieve angles of rotation of the device.
@@ -233,6 +219,10 @@ source = camera.pos + dp
 Vector3 direction = Vector3.Forward * camera.rotation * recenterQuat * phoneQuat 
 Physics.Raycast(source, direction, out hit) // sul coordsarea
 virtualPoint = hit
+
+## Editor for virtual controllers
+
+
 
 ## WebRTC Experiment
 
@@ -264,3 +254,15 @@ npx cloudflared tunnel --url http://localhost:8081
 
 # Start the game on pc and connect to the webapp with another device
 ```
+
+The experiment born from the fact that isn't possible to use WebSocket and HTTP in a secure context without using their secure version, and so without having a certificates.
+
+Rely on tunneling for all the communication isn't a good practice, because we are probably generating too much delay for each message(Little reminder that the virtual controllers will be used in games, so we want to limitate the latency).
+
+WebRTC seems(at least in part) to bypass these problems. WebRTC give us the possibility to open a peer-to-peer connection to exchange messages, where we can exchange messages without relygin on tunneling or owning a certificate.
+
+Pratically, the idea is that we can first create the connection between the clients relying on another secure channel, and then we can continue to exchange messaging on the created connection.
+
+So the idea is that we can rely on tunneling to provide with HTTPS the webapp, then we can use the tunneling to exchange with WebSocket(Secure version of them, wss) the information to open the connection and then we will have an opened connection that we can use to exchange messages.
+
+For now the experiment seems to be a little success, the tunneling doesn't seems to be too slow. At the same time, we are always relying, even if only in a little part on tunneling. So we are relying on the fact that we have connection to the extern of the network. So this method doesn't necessarily substitute the other methods, they are only two different methods.

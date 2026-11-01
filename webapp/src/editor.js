@@ -177,13 +177,13 @@ class PROJECT {
                 "text displayed":   { type: this.TYPES_FIELD.SIMPLE_TEXT, value: "new_button" },
 
                 x:                  { type: this.TYPES_FIELD.SIMPLE_SLIDER, value: "0", min: "0", max: "100" },
-                y:                  { type: this.TYPES_FIELD.SIMPLE_SLIDER, value: "0", min: "0", max: "101" },
+                y:                  { type: this.TYPES_FIELD.SIMPLE_SLIDER, value: "0", min: "0", max: "100" },
                 size:               { type: this.TYPES_FIELD.SIMPLE_SLIDER, value: "20", min: "0", max: "100" },
             },
 
             properties:
             {
-
+                "title element":    "Button",
             },
         };
 
@@ -211,12 +211,13 @@ class PROJECT {
                 sync:               { type: this.TYPES_FIELD.SIMPLE_CHECKBOX,   value: "true" },
 
                 x:                  { type: this.TYPES_FIELD.SIMPLE_SLIDER, value: "0", min: "0", max: "100" },
-                y:                  { type: this.TYPES_FIELD.SIMPLE_SLIDER, value: "0", min: "0", max: "101" },
+                y:                  { type: this.TYPES_FIELD.SIMPLE_SLIDER, value: "0", min: "0", max: "100" },
                 size:               { type: this.TYPES_FIELD.SIMPLE_SLIDER, value: "20", min: "0", max: "100" },
             },
 
             properties:
             {
+                "title element":    "Slider",
                 "aspect-ratio":     "2/1",
             },
         };
@@ -243,13 +244,13 @@ class PROJECT {
                 sync:               { type: this.TYPES_FIELD.SIMPLE_CHECKBOX,   value: "true" },
 
                 x:                  { type: this.TYPES_FIELD.SIMPLE_SLIDER, value: "0", min: "0", max: "100" },
-                y:                  { type: this.TYPES_FIELD.SIMPLE_SLIDER, value: "0", min: "0", max: "101" },
+                y:                  { type: this.TYPES_FIELD.SIMPLE_SLIDER, value: "0", min: "0", max: "100" },
                 size:               { type: this.TYPES_FIELD.SIMPLE_SLIDER, value: "20", min: "0", max: "100" },
             },
 
             properties:
             {
-
+                "title element":    "Checkbox",
             },
         };
 
@@ -272,13 +273,13 @@ class PROJECT {
                 id:                 { type: this.TYPES_FIELD.SIMPLE_TEXT,       value: "new_slider_id" },
 
                 x:                  { type: this.TYPES_FIELD.SIMPLE_SLIDER, value: "0", min: "0", max: "100" },
-                y:                  { type: this.TYPES_FIELD.SIMPLE_SLIDER, value: "0", min: "0", max: "101" },
+                y:                  { type: this.TYPES_FIELD.SIMPLE_SLIDER, value: "0", min: "0", max: "100" },
                 size:               { type: this.TYPES_FIELD.SIMPLE_SLIDER, value: "20", min: "0", max: "100" },
             },
 
             properties:
             {
-
+                "title element":    "Analog stick",
             },
         };
 
@@ -304,13 +305,13 @@ class PROJECT {
                 left:               { type: this.TYPES_FIELD.SIMPLE_TEXT,       value: "left_id", text_displayed: "◀" },
 
                 x:                  { type: this.TYPES_FIELD.SIMPLE_SLIDER, value: "0", min: "0", max: "100" },
-                y:                  { type: this.TYPES_FIELD.SIMPLE_SLIDER, value: "0", min: "0", max: "101" },
+                y:                  { type: this.TYPES_FIELD.SIMPLE_SLIDER, value: "0", min: "0", max: "100" },
                 size:               { type: this.TYPES_FIELD.SIMPLE_SLIDER, value: "20", min: "0", max: "100" },
             },
 
             properties:
             {
-
+                "title element":    "Dpad",
             },
         };
 
@@ -335,13 +336,13 @@ class PROJECT {
                 options:            { type: this.TYPES_FIELD.SIMPLE_EXPANDABLE_LIST, value: [ "option_1", "option_2" ] },
 
                 x:                  { type: this.TYPES_FIELD.SIMPLE_SLIDER, value: "0", min: "0", max: "100" },
-                y:                  { type: this.TYPES_FIELD.SIMPLE_SLIDER, value: "0", min: "0", max: "101" },
+                y:                  { type: this.TYPES_FIELD.SIMPLE_SLIDER, value: "0", min: "0", max: "100" },
                 size:               { type: this.TYPES_FIELD.SIMPLE_SLIDER, value: "20", min: "0", max: "100" },
             },
 
             properties:
             {
-
+                "title element":    "Radio buttons",
             },
         };
 
@@ -560,8 +561,8 @@ class PROJECT {
             .controller-viewport {
                 position: absolute;
                 inset: 0;
-                width: 100%;
-                height: 100%;
+                width: 100svw;
+                height: 100svh;
                 background-color: #0000ff; /* Fills screen completely with no black borders */
                 overflow: hidden;
                 touch-action: none;
@@ -615,13 +616,13 @@ class PROJECT {
                     {
                         html_element = `<div class=\"control-element\" id=\"${element_name}\"></div>`;
                         // css_element = `#${element_name}{left:${element.fields.x.value}%;top:${element.fields.y.value}%;height:20vmin;}`;
-                        css_element = `#${element_name}{left:${element.fields.x.value}%;top:${element.fields.y.value}%;height:${element.fields.size.value}vmin;aspect-ratio:${aspect_ratio};}`;
+                        css_element = `#${element_name}{left:${element.fields.x.value}%;top:${element.fields.y.value}%;height:${element.fields.size.value}svmin;aspect-ratio:${aspect_ratio};}`;
                     }
                     else
                     {
                         html_element = `<div class=\"control-element\" id=\"${element_name}\"></div>`;
                         // css_element = `\n#${element_name}\n{\n\tleft:${element.fields.x.value}%;\n\ttop:${element.fields.y.value}%;\n\theight:20vmin;\n}\n`;
-                        css_element = `\n#${element_name}\n{\n\tleft:${element.fields.x.value}%;\n\ttop:${element.fields.y.value}%;\n\theight:${element.fields.size.value}vmin;\naspect-ratio:${aspect_ratio};\n}\n`;
+                        css_element = `\n#${element_name}\n{\n\tleft:${element.fields.x.value}%;\n\ttop:${element.fields.y.value}%;\n\theight:${element.fields.size.value}svmin;\naspect-ratio:${aspect_ratio};\n}\n`;
                     }
 
                     html_file += html_element;
@@ -635,6 +636,90 @@ class PROJECT {
         }
 
         return files;
+    }
+
+    static export_controller(controller_name)
+    {
+        // let html_text = `<!DOCTYPE html>\n<html lang=\"en\"><head><meta charset=\"UTF-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover\"><title>BombTest</title><script src=\"eruda.js\"></script><script src=\"test_interact.js\"></script><link rel=\"stylesheet\" href=\"${controller_name}.css\"></head><body><div class=\"controller-viewport\">`;
+        let html_text = "";
+        let css_text = `
+            body, html {
+                width: 100%;
+                height: 100%;
+                margin: 0;
+                padding: 0;
+                background-color: #000000; /* Hardware bezel area behind safe inset */
+            }
+
+            /* 1. Fullscreen container (background bleeds edge-to-edge) */
+            .controller-viewport {
+                position: absolute;
+                inset: 0;
+                width: 100svw;
+                height: 100svh;
+                background-color: #0000ff; /* Fills screen completely with no black borders */
+                overflow: hidden;
+                touch-action: none;
+            }
+
+            /* 2. Controls calculate positions inside safe boundaries */
+            .control-element {
+                position: absolute;
+                width: auto;
+                background-color: brown;
+            }
+        `.replace(/\s+/g, " ");
+
+        const controller = this.CURRENT_PROJ.controllers[controller_name];
+        let minimized = false;
+
+        // T: DEBUG
+        console.log(controller);
+
+        for(const [group_name, group] of Object.entries(controller.groups))
+        {
+            // T: DEBUG
+            console.log(`group_name=${group_name}`);
+            console.log(group);
+
+            for(const [element_name, element] of Object.entries(group.elems))
+            {
+                // T: DEBUG
+                console.log(`element_name=${element_name}`);
+                console.log(element);
+
+                let html_element;
+                let css_element;
+
+                let aspect_ratio = "1/1";
+                if (Object.hasOwn(element.properties, "aspect-ratio"))
+                {
+                    // T: DEBUG
+                    console.log("different aspect-ratio");
+
+                    aspect_ratio = element.properties["aspect-ratio"];
+                }
+
+
+                if (minimized)
+                {
+                    html_element = `<div class=\"control-element\" id=\"${element_name}\"></div>`;
+                    // css_element = `#${element_name}{left:${element.fields.x.value}%;top:${element.fields.y.value}%;height:20vmin;}`;
+                    css_element = `#${element_name}{left:${element.fields.x.value}%;top:${element.fields.y.value}%;height:${element.fields.size.value}svmin;aspect-ratio:${aspect_ratio};}`;
+                }
+                else
+                {
+                    html_element = `<div class=\"control-element\" id=\"${element_name}\"></div>`;
+                    // css_element = `\n#${element_name}\n{\n\tleft:${element.fields.x.value}%;\n\ttop:${element.fields.y.value}%;\n\theight:20vmin;\n}\n`;
+                    css_element = `\n#${element_name}\n{\n\tleft:${element.fields.x.value}%;\n\ttop:${element.fields.y.value}%;\n\theight:${element.fields.size.value}svmin;\naspect-ratio:${aspect_ratio};\n}\n`;
+                }
+
+                html_text += html_element;
+                css_text += css_element;
+            }
+        }
+
+        return [html_text, css_text];
     }
 
     static import_project(project_json)
@@ -1225,9 +1310,18 @@ function setup_editor_page(editor_page)
     }
 
     const phone_frame = editor_page.querySelector("." + CONST.editor_simulator_phone_frame_class);
-    if (phone_frame != null)
+    // T: TODO This check will probably be eliminated in the future, it is here only because I will
+    // have some pages in some tabs that aren't 
+    if (editor_page.id != "page_hidden" && phone_frame != null)
     {
         phone_frame.id = CONST.editor_simulator_phone_frame_id + editor_page.id;
+
+        const phone_frame_doc = phone_frame.contentDocument;
+
+        // T: DEBUG
+        console.log(phone_frame_doc);
+
+        setup_simulator_phone(editor_page.id);
     }
 }
 
@@ -1319,43 +1413,10 @@ function create_element(controller_id, group_id, el_id, type_element, section)
 
         html_element.remove();
 
-        // T: OPT It's necessary to optimize this function
-        render_simulator_phone();
+        update_simulator_phone(controller_id);
     }
 
     cross_generic_element.addEventListener("click", on_cross_generic_element);
-
-    // T: TODO Probably all of this can be solved adding a field directly to the element in the JSON (START)
-    if (type_element == PROJECT.TYPES.BUTTON)
-    {
-        title_text_generic_element.textContent = "Button";
-    }
-    else if (type_element == PROJECT.TYPES.SLIDER)
-    {
-        title_text_generic_element.textContent = "Slider";
-    }
-    else if (type_element == PROJECT.TYPES.CHECKBOX)
-    {
-        title_text_generic_element.textContent = "Checkbox";
-    }
-    else if (type_element == PROJECT.TYPES.RADIO_BUTTON)
-    {
-        title_text_generic_element.textContent = "Radio button";
-    }
-    else if (type_element == PROJECT.TYPES.DPAD)
-    {
-        title_text_generic_element.textContent = "Dpad";
-    }
-    else if (type_element == PROJECT.TYPES.ANALOG_STICK)
-    {
-        title_text_generic_element.textContent = "Analog stick";
-    }
-    else
-    {
-        // T: DEBUG
-        console.log("Not handled type_element: ", type_element);
-    }
-    // T: TODO Probably all of this can be solved adding a field directly to the element in the JSON (END)
     // T: Append title and cross to the generic element (END)
 
     const controller = PROJECT.CURRENT_PROJ.controllers[controller_id];
@@ -1397,8 +1458,7 @@ function create_element(controller_id, group_id, el_id, type_element, section)
             text_field.addEventListener("change", (event) => {
                 PROJECT.update(controller_id, group_id, el_id);
 
-                // T: OPT It's necessary to optimize this function
-                render_simulator_phone();
+                update_simulator_phone(controller_id);
             });
         }
         else if (field.type == PROJECT.TYPES_FIELD.SIMPLE_CHECKBOX)
@@ -1425,8 +1485,7 @@ function create_element(controller_id, group_id, el_id, type_element, section)
             input.addEventListener("change", (event) => {
                 PROJECT.update(controller_id, group_id, el_id);
 
-                // T: OPT It's necessary to optimize this function
-                render_simulator_phone();
+                update_simulator_phone(controller_id);
             });
         }
         // T: TODO Add the possibility to specify for the slider all the other properties: min, max, etc.
@@ -1479,16 +1538,12 @@ function create_element(controller_id, group_id, el_id, type_element, section)
             });
             // T: Prevent dragging of section and element (END)
 
-            // T: TODO Make more dynamic changing of the value on the left side of the slider.
-            // Currently, only when you finish to drag the slider, the value is updated. This is
-            // very good for updating the project, but it's not really good visually.
-            input.addEventListener("change", (event) => {
+            input.addEventListener("input", (event) => {
                 span_value.textContent = input.value;
 
                 PROJECT.update(controller_id, group_id, el_id);
 
-                // T: OPT It's necessary to optimize this function
-                render_simulator_phone();
+                update_simulator_phone(controller_id);
             });
         }
         // T: TODO I need to re-made that... now it's too simple...
@@ -1511,8 +1566,7 @@ function create_element(controller_id, group_id, el_id, type_element, section)
             more_option.addEventListener("click", (event) => {
                 PROJECT.update(controller_id, group_id, el_id);
 
-                // T: OPT It's necessary to optimize this function
-                render_simulator_phone();
+                update_simulator_phone(controller_id);
             });
         }
         else
@@ -1538,11 +1592,20 @@ function create_element(controller_id, group_id, el_id, type_element, section)
         html_element.addEventListener("dragleave", on_drag_leave_container_element);        
     }
 
+    // T: Assign the title to the element (START)
+    // T: This is the default value to not get an empty title.
+    let title_generic_element_text_content = "Title generic element";
+    if (Object.hasOwn(element.properties, "title element"))
+    {
+        title_generic_element_text_content = element.properties["title element"];
+    }
+    title_text_generic_element.textContent = title_generic_element_text_content;
+    // T: Assign the title to the element (END)
+
     return html_element;
 }
 
-// T: This is the function that is used to generate from the UI
-// T: TODO Probably this function have a lot of duplicate code, and we can solve this...
+// T: This is the function that is used to generate the UI from the JSON that represent the project.
 function generate_ui_from_project()
 {
     const project = PROJECT.CURRENT_PROJ;
@@ -1640,8 +1703,7 @@ function new_element_new_section(type_el)
     const controller_content = UI.current_page.querySelector("." + CONST.controller_content_class);
     controller_content.appendChild(section);
 
-    // T: OPT It's necessary to optimize this function
-    render_simulator_phone();
+    update_simulator_phone(UI.current_page.id);
 }
 
 // T: This is used to add more option to radio buttons
@@ -1698,8 +1760,7 @@ function new_element(type_el, event)
 
     current_section_content.appendChild(new_html_el);
 
-    // T: OPT It's necessary to optimize this function
-    render_simulator_phone();
+    update_simulator_phone(UI.current_page.id);
 }
 
 function new_button(event)
@@ -1783,10 +1844,53 @@ function render_simulator_phone()
     }
 }
 
-// function update_simulator_phone(controller_id)
-// {
+// T: This function is necessary only because we aren't rebuilding from zero the entire
+// Iframe each time we update it, so we expect that something is already settled down.
+// T: TODO Note that 
+function setup_simulator_phone(controller_id)
+{
+    // T: DEBUG
+    console.log(CONST.editor_simulator_phone_frame_id + controller_id);
 
-// }
+    const iframe = document.getElementById(CONST.editor_simulator_phone_frame_id + controller_id);
+    
+    let html = `<!DOCTYPE html>\n<html lang=\"en\"><head><meta charset=\"UTF-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover\"><title>BombTest</title><script src=\"eruda.js\"></script><script src=\"test_interact.js\"></script><link rel=\"stylesheet\" href=\"${controller_id}.css\"><style id="dynamic-styles"></style></head><body><div class=\"controller-viewport\">`;
+    html += "</div></body></html>";
+
+    iframe.srcdoc = html;
+}
+
+// T: OPT This function is probably already faster then render_simulator_phone. In this case,
+// we aren't updating the srcdoc, we are only updating the content of the html page.
+// This is probably much faster becasue simply we aren't re-creating from zero the
+// the Iframe that is probably the part that cost more.
+// Also, this is more granular because we are updating only a single controller at time,
+// and not all the controllers.
+function update_simulator_phone(controller_id)
+{
+    const files = PROJECT.export_controller(controller_id);
+    const html_file = files[0];
+    const css_file = files[1];
+
+    // T: DEBUG
+    console.log(html_file);
+    console.log(css_file);
+
+    const iframe = document.getElementById(CONST.editor_simulator_phone_frame_id + controller_id);
+    const iframe_doc = iframe.contentDocument;
+    const viewport = iframe_doc.querySelector("." + "controller-viewport");
+
+    // T: DEBUG
+    console.log(viewport);
+
+    viewport.innerHTML = html_file;
+
+    const style_tag = iframe_doc.getElementById("dynamic-styles");
+    style_tag.textContent = css_file;
+
+    // T: DEBUG
+    console.log(style_tag);
+}
 
 function save_project(event)
 {
