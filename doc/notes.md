@@ -4,7 +4,7 @@
 
 - [x] Find a basic library for math js(at least vectors...)
 
-- [ ] Understand how is possible to ask for permissions for NATS, Cloudflare and static WebServer.
+- [ ] Understand how is possible to ask for permissions for NATS, Cloudflare and static WebServer on Windows.
 
 - Unity:
     - [x] Support an event that is generated when a new connection si created.
@@ -106,11 +106,31 @@
             - [x] Implement dragging for sections.
             - [x] Implement dragging for elements in the same section.
             - [x] Implement dragging for elements in different sections.
-            - [ ] Implement serialization of Editor's state in an object.
-            - [ ] Implement the synchronization of the generated object in local(indexDB).
-            - [ ] Start thinking to how to handle the layout in the simplest cases.
+            - [x] Implement serialization of Editor's state in an object.
+            - [x] Implement the export in html and css.
+            - [ ] Support also the creation of the controller for other devices(tablet, Ipad and Desktop).
+            - [ ] Support different orientation of the phone.
+            - [x] Try to import a saved project.
+            - [x] Try to put online this editor(github pages), to test it in multiple situations.
         - Implement the version with perfect percentage placement:
-            - [ ] Start thinking to it?
+            - [x] Investigate on how to realize this version of the editor.
+            - [x] Implement an example in a separate .html and .css.
+            - [x] Embed a phone simulator in the editor.
+            - [ ] Store in the indexDB the last project that you are working on.
+            - Add to the editor a section where you can manage projects and controllers:
+                - [ ] Add a side page of the editor where you can handle this.
+                - [ ] Add the possibility to visualize the project(visualize controllers, their elements and etc.).
+            - Better phone simulator:
+                - [ ] Implement in it the possibility to choose between different aspect ratios.
+                - [ ] Implement in it the possibility to choose between different model of phones.
+                - [ ] Mime real dimension of phones from reality in the simulator.
+                - [ ] Make this phone simulator a device simulator with the possibility to show how fits on different devices.
+                - [ ] Support editing in the editor.
+        - Obtain a better style for the web editor:
+            - [ ] Retrieve what is possible from generated example.
+            - [ ] Obtain a base good coloring for the editor.
+            - [ ] Shape buttons and all the sections in a better way.
+            - [ ] Find a good palette of colors.
 
 - Experimenting:
     - WebRTC:

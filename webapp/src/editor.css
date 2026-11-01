@@ -333,6 +333,27 @@ body {
 .scrollable-container-element.top_highligth {
     border-top: 4px solid green;
 }
+
+.cross-scrollable-container-element {
+    display: none;
+}
+
+.scrollable-container-element:hover .cross-scrollable-container-element {
+    display: inline-block;
+}
+
+.cross-scrollable-container-element:hover {
+    display: inline-block;
+    background-color: #043686;
+}
+
+.scrollable-container-element-title {
+
+}
+
+.scrollable-container-element-title-text {
+
+}
 /* T: Editor Pages (END) */
 
 
