@@ -130,9 +130,18 @@
                         </div>
                     </div>
                     <div class="editor-simulator">
+                        <div class="editor-simulator-aspect-ratio-selector">
+                            <label class="label-aspect-ratio-selector">Aspect Ratio</label>
+                            <select class="aspect-ratio-selector" name="aspect-ratio" data-aspect_ratio="aspect-ratio-18-9">
+                                <option class="aspect-ratio-option" value="aspect-ratio-18-9"selected>18:9(Pixel 2 XL, Redmi Note 5)</option>
+                                <option class="aspect-ratio-option" value="aspect-ratio-IPhoneSE">16:9(IPhoneSE)</option>
+                                <option class="aspect-ratio-option" value="aspect-ratio-19_5-9">19.5:9(iPhone 12-16)</option>
+                                <option class="aspect-ratio-option" value="aspect-ratio-20-9">20:9(S20)</option>
+                            </select>
+                        </div>
                         <div class="editor-simulator-phone">
                             <div class="editor-simulator-phone-frame-borders">
-                                <div class="editor-simulator-phone-frame-container">
+                                <div class="editor-simulator-phone-frame-container aspect-ratio-18-9">
                                     <iframe class="editor-simulator-phone-frame" src="test_perfect_placement.html"></iframe>
                                 </div>
                             </div>

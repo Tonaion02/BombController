@@ -188,6 +188,9 @@ body {
 
     width: 50%;
     height: 100%;
+
+    position: relative;
+
     background-color: #043686;
 }
 
@@ -217,8 +220,8 @@ body {
 }
 
 .editor-simulator-phone-frame-container {
-    width: 640px;
-    height: 320px;
+    /* width: 640px;
+    height: 320px; */
     flex-shrink: 0;
 
     /* Flexbox centering trick: centers when large enough, stays at (0,0) when overflowing */
@@ -231,11 +234,41 @@ body {
     overflow: hidden;    /* Clips screen corners */
 }
 
+.editor-simulator-phone-frame-container.aspect-ratio-18-9 {
+    width: 640px;
+    height: 320px;
+}
+
+/* T: This is the 16:9 aspect-ratio */
+.editor-simulator-phone-frame-container.aspect-ratio-IPhoneSE {
+    width: 667px;
+    height: 375px;
+}
+
+.editor-simulator-phone-frame-container.aspect-ratio-19_5-9 {
+    width: 844px;
+    height: 390px;
+}
+
+.editor-simulator-phone-frame-container.aspect-ratio-20-9 {
+    width: 915px;
+    height: 412px;
+}
+
 .editor-simulator-phone-frame-container iframe {
     width: 100%;
     height: 100%;
     border: none;
     display: block;
+}
+
+.editor-simulator-aspect-ratio-selector {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    z-index: 10;
+
+    color: #000000;
 }
 /* T: Simulator in the editor (END) */
 

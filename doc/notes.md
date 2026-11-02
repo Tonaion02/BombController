@@ -108,8 +108,6 @@
             - [x] Implement dragging for elements in different sections.
             - [x] Implement serialization of Editor's state in an object.
             - [x] Implement the export in html and css.
-            - [ ] Support also the creation of the controller for other devices(tablet, Ipad and Desktop).
-            - [ ] Support different orientation of the phone.
             - [x] Try to import a saved project.
             - [x] Try to put online this editor(github pages), to test it in multiple situations.
         - Implement the version with perfect percentage placement:
@@ -124,6 +122,8 @@
                 - [ ] Implement in it the possibility to choose between different aspect ratios.
                 - [ ] Implement in it the possibility to choose between different model of phones.
                 - [ ] Mime real dimension of phones from reality in the simulator.
+                - [ ] Support different aspect-ratios.
+                - [ ] Support different orientation of the phone.
                 - [ ] Make this phone simulator a device simulator with the possibility to show how fits on different devices.
                 - [ ] Support editing in the editor.
         - Obtain a better style for the web editor:
