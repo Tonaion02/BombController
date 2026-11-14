@@ -148,7 +148,6 @@ function process_msg(msg)
 
 
 
-
 // T: On pointerdown
 function react_pointer_down(event)
 {

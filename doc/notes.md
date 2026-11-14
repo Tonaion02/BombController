@@ -115,17 +115,20 @@
             - [x] Implement an example in a separate .html and .css.
             - [x] Embed a phone simulator in the editor.
             - [ ] Store in the indexDB the last project that you are working on.
+            - [x] Implement classical elements of controller in the editor.
+            - [ ] Export with perfect placement and classical elements on a real phone.
+            - [ ] Start thinking on how to add new elements to the editor.
             - Add to the editor a section where you can manage projects and controllers:
                 - [ ] Add a side page of the editor where you can handle this.
                 - [ ] Add the possibility to visualize the project(visualize controllers, their elements and etc.).
             - Better phone simulator:
-                - [ ] Implement in it the possibility to choose between different aspect ratios.
+                - [x] Implement in it the possibility to choose between different aspect ratios of devices.
                 - [ ] Implement in it the possibility to choose between different model of phones.
-                - [ ] Mime real dimension of phones from reality in the simulator.
-                - [ ] Support different aspect-ratios.
+                - [x] Mime real dimension of phones from reality in the simulator.
+                - [x] Support different aspect-ratios.
                 - [ ] Support different orientation of the phone.
-                - [ ] Make this phone simulator a device simulator with the possibility to show how fits on different devices.
-                - [ ] Support editing in the editor.
+                - [x] Make this phone simulator a device simulator with the possibility to show how fits on different devices.
+                - [ ] Support editing in the simulator.
         - Obtain a better style for the web editor:
             - [ ] Retrieve what is possible from generated example.
             - [ ] Obtain a base good coloring for the editor.
