@@ -36,7 +36,10 @@ html, body {
     min-height: 0;
     user-select: none;
     -webkit-user-select: none;
+
     background-color: brown;
+    background-clip: padding-box;
+    border: 2px dashed rgba(255, 255, 255, 0.45);
 }
 
 /* 1. BUTTON (Container query on .style-btn so .btn-label scales with button height) */
@@ -59,6 +62,7 @@ html, body {
     box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
     cursor: pointer;
     touch-action: none;
+    -webkit-tap-highlight-color: transparent;
 }
 
 .btn-label {
@@ -72,7 +76,6 @@ html, body {
     pointer-events: none;
 }
 
-.style-btn:active,
 .style-btn.is-pressed {
     background-color: #1d4ed8;
     transform: translateY(2px);
@@ -321,20 +324,65 @@ html, body {
     min-height: 0;
     border-radius: 50%;
     background-color: #1e1e24;
-    border: 2px solid #3a3a42;
     position: relative;
     touch-action: none;
 }
 
 .analog-stick-knob {
-    width: 60%;
-    height: 60%;
+    width: 86%;
+    height: 86%;
     border-radius: 50%;
-    top: 20%;
-    left: 20%;
+    top: 7%;
+    left: 7%;
     position: relative;
     pointer-events: none;
     touch-action: none;
     background-color: #3b82f6;
     box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5);
+}
+
+/* 7. FULLSCREEN & ORIENTATION OVERLAYS */
+.screen-guard-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background-color: rgba(18, 18, 20, 0.95);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    text-align: center;
+    padding: 24px;
+    color: #ffffff;
+}
+
+.screen-guard-overlay.hidden {
+    display: none;
+}
+
+.start-fullscreen-btn {
+    padding: 16px 32px;
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: #ffffff;
+    background-color: #3b82f6;
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+}
+
+.start-fullscreen-btn:active {
+    background-color: #1d4ed8;
+    transform: scale(0.98);
+}
+
+.rotate-icon {
+    font-size: 2.5rem;
+}
+
+.rotate-text {
+    font-size: 1.2rem;
+    font-weight: 600;
 }

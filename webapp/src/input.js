@@ -208,6 +208,7 @@ export function clear_button_dpad_pressed(dpad, event)
 // T: ANALOG STICK CODE (START)
 
 // T: DEBUG (purely for debug purpose)
+// T: TODO I think that once I've introduced the perfect placement of elements.
 export function debug_draw_vec2d_knob(knob_vec)
 {
     const debug_vec2d_knob_line = document.getElementsByClassName("debug-overlay-vector2d-line-display")[0];
@@ -241,22 +242,18 @@ export function debug_draw_vec2d_knob(knob_vec)
 // T: TODO Make it variable the displacement that is added to the position
 export function move_knob(analog_stick, new_pos)
 {
-    // T: Retrieve the rect that is the bounding box of the base analog-stick
-    const rect = analog_stick.getBoundingClientRect();
-
     const knob_analog_stick = analog_stick.children[0];
 
     // T: This is the basic displacement of the analog stick web element
-    const knob_analog_stick_displ = new Vector2(10, 10);
+    const knob_analog_stick_displ = new Vector2(7, 7);
 
     const pos = new_pos.clone();
 
-    pos.x = pos.x * (rect.width / 2) + knob_analog_stick_displ.x;
-    pos.y = pos.y * (rect.height / 2) + knob_analog_stick_displ.y;
+    pos.x = pos.x * (100 / 2) + knob_analog_stick_displ.x;
+    pos.y = pos.y * (100 / 2) + knob_analog_stick_displ.y;
 
-    // T: TODO Probably it's necessary to add the difference between 
-    knob_analog_stick.style.left = `${pos.x}px`;
-    knob_analog_stick.style.top = `${pos.y}px`;
+    knob_analog_stick.style.left = `${pos.x}%`;
+    knob_analog_stick.style.top = `${pos.y}%`;
 }
 
 // T: This function return a vector v that represent the position of the analog stick.
@@ -279,13 +276,6 @@ export function retrieve_coords_analog_stick(analog_stick, event)
     // T: TODO Decide the precision of the coordinates
     delta.x = delta.x / (rect.width / 2);
     delta.y = delta.y / (rect.height / 2);
-
-    if (input_data.phone_orientation == "landscape")
-    {
-        const t = delta.x;
-        delta.x = - delta.y;
-        delta.y = t;
-    }
 
     return delta;
 }

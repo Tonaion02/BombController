@@ -1,18 +1,33 @@
 <!DOCTYPE html>
-<html lang="en">
+    <html lang="en">
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 
+        <meta name="mobile-web-app-capable" content="yes">
+        <meta name="apple-mobile-web-app-capable" content="yes">
+        <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
         <title>BombController</title>
+        <link rel="stylesheet" href="controller_base.css">
+        <style id="dynamic-styles"></style>
 
+        <!-- DEBUG -->
         <script src="eruda.js"></script>
-
-        <link rel="stylesheet" href="style.css">
-        <link rel="stylesheet" href="debug_style.css">
+        <!-- <script src="test_interact.js"></script> -->
     </head>
-
     <body>
+        <!-- Tap to enter fullscreen + landscape -->
+        <div id="fullscreen-overlay" class="screen-guard-overlay hidden">
+            <button id="start-fullscreen-btn" class="start-fullscreen-btn">Tap to Start Controller</button>
+        </div>
+
+        <!-- Shown when device is held in portrait -->
+        <div id="rotate-overlay" class="screen-guard-overlay hidden">
+            <div class="rotate-icon">📱↻</div>
+            <div class="rotate-text">Rotate your phone to landscape</div>
+        </div>
+
         <div class="debug-overlay debug-overlay-hidden">
             <div class="debug-overlay-top-left">
                 <div id="debug-overlay-x" class="debug-overlay-write">x:</div>
@@ -37,10 +52,7 @@
             <div class="center-message success-text hidden">Connected</div>
         </div>
 
-
-
-        <!-- T: Virtual orientation lock container -->
-        <div id="controller-root">
+        <div class="controller-viewport">
 
         </div>
 

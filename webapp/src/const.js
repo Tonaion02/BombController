@@ -31,5 +31,7 @@ export const CONST = Object.freeze({
     remote_vibrate_category: "remote_vibrate",
     change_controller_category: "change_controller",
 
-    controller_root_div_id: "controller-root"
+    controller_root_div_id: "controller-root",
+    controller_viewport_class: "controller-viewport",
+    dyncamic_style_tag_id: "dynamic-styles",
 });
