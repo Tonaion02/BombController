@@ -37,9 +37,18 @@ html, body {
     user-select: none;
     -webkit-user-select: none;
 
-    background-color: brown;
-    background-clip: padding-box;
-    border: 2px dashed rgba(255, 255, 255, 0.45);
+    background-color: rgba(165, 42, 42, 0.3);
+}
+
+/* T: This css class will be used to indicate what are the elements that are selected in the UI */
+/* T: Probably it's possible to move this out from this file */
+.control-element.editor-selected {
+    outline: 2px dashed rgba(255, 255, 255, 0.45);
+    outline-offset: -2px;
+}
+
+.hidden {
+    display: none;
 }
 
 /* 1. BUTTON (Container query on .style-btn so .btn-label scales with button height) */

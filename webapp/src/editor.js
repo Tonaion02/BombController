@@ -44,6 +44,7 @@ const CONST =
 
     checkbox_device_orientation_id: "device_orientation_",
     checkbox_device_motion_id: "device_motion_",
+    checkbox_orientation_id: "orientation_",
 
     simple_textbox_id: "simple_textbox_hidden",
     simple_checkbox_id: "simple_checkbox_hidden",
@@ -58,6 +59,7 @@ const CONST =
     aspect_ratio_selector_class: "aspect-ratio-selector",
     phone_frame_controller_viewport_class: "controller-viewport",
     phone_frame_controller_dynamic_styles_id: "dynamic-styles",
+    phone_frame_controller_orientation: "portrait",
 
     controller_content_class: "editor-page-controller-content",
     scrollable_container_element_class: "scrollable-container-element",
@@ -84,6 +86,9 @@ const DRAG_TYPE = {
 const UI = {
     selected_tab: null,
     current_page: null,
+
+    // T: TODO This will be used in a near future to remember what are the elements that are selected
+    selected_elements: [],
 
     // T: TODO Remove it and everything that is related to it because it's useless(probably)
     next_section: 0,
@@ -159,6 +164,7 @@ class PROJECT {
             {
                 device_orientation:     false,
                 device_motion:          false,
+                orientation:            "landscape",
             },
             groups_order: [],
             groups: {},
@@ -628,6 +634,15 @@ class PROJECT {
                 html_text += `<div class="type-device-acceleration hidden"></div>`;
             }
 
+            if (controller.settings.orientation === "landscape")
+            {
+                html_text += `<div class="type-orientation hidden" data-orientation="landscape"></div>`;
+            }
+            else
+            {
+                html_text += `<div class="type-orientation hidden" data-orientation="portrait"></div>`;
+            }
+
             // T: DEBUG
             console.log(`controller_name=${controller_name}`);
             console.log(controller);
@@ -873,6 +888,7 @@ class PROJECT {
 
         return "";
     }
+
     static import_project(project_json)
     {
         // T: DEBUG
@@ -1139,6 +1155,8 @@ function on_cross_section_header(event)
     PROJECT.remove_group(UI.current_page.id, section.id);
 
     section.remove();
+
+    update_simulator_phone(UI.current_page.id);
 }
 
 function on_drag_section(event)
@@ -1490,6 +1508,50 @@ function setup_editor_page_section_controller_settings(editor_page)
         const controller = PROJECT.CURRENT_PROJ.controllers[editor_page.id];
         controller.settings.device_motion = checkbox.checked;
     });
+
+    // const checkbox_orientation = document.getElementById(CONST.checkbox_orientation_id + editor_page.id);
+    // checkbox_orientation.addEventListener("click", (event) =>
+    // {
+    //     const checkbox = checkbox_orientation.children[0];
+    //     const controller = PROJECT.CURRENT_PROJ.controllers[editor_page.id];
+    //     if (checkbox.checked)
+    //     {
+    //         controller.settings.orientation = "portrait";
+    //     }
+    //     else
+    //     {
+    //         controller.settings.orientation = "landscape";
+    //     }
+
+    //     update_simulator_orientation(editor_page.id);
+    // });
+
+    const button_toggle_orientation = document.getElementById(CONST.button_toggle_orientation_id + editor_page.id);
+    button_toggle_orientation.addEventListener("click", (event) =>
+    {
+        const orientation_label = button_toggle_orientation.children[1];
+
+        const controller = PROJECT.CURRENT_PROJ.controllers[editor_page.id];
+
+        if (button_toggle_orientation.dataset.orientation === "landscape")
+        {
+            button_toggle_orientation.dataset.orientation = "portrait";
+            controller.settings.orientation = "portrait";
+            orientation_label.textContent = "Portrait";
+
+            button_toggle_orientation.classList.remove("is-landscape");
+        }
+        else
+        {
+            button_toggle_orientation.dataset.orientation = "landscape";
+            controller.settings.orientation = "landscape";
+            orientation_label.textContent = "Landscape";
+
+            button_toggle_orientation.classList.add("is-landscape");
+        }
+
+        update_simulator_orientation(editor_page.id);
+    });
 }
 
 function setup_editor_page(editor_page)
@@ -1511,10 +1573,17 @@ function setup_editor_page(editor_page)
         // T: NOTE I will assume that the first section is the settings section.
         const settings_section = sections[0];
         const settings_section_content = settings_section.children[1];
+
         const checkbox_device_orientation = settings_section_content.children[0];
         checkbox_device_orientation.id = CONST.checkbox_device_orientation_id + editor_page.id;
+
         const checkbox_device_motion = settings_section_content.children[1];
         checkbox_device_motion.id = CONST.checkbox_device_motion_id + editor_page.id;
+
+        // const checkbox_orientation = settings_section_content.children[2];
+        // checkbox_orientation.id = CONST.checkbox_orientation_id + editor_page.id;
+        const button_toggle_orientation = settings_section_content.children[2];
+        button_toggle_orientation.id = CONST.button_toggle_orientation_id + editor_page.id;
 
         // T: Setup the editor part for the controller settings
         setup_editor_page_section_controller_settings(editor_page);
@@ -1855,6 +1924,42 @@ function generate_ui_from_project()
 
         const controller_content = controller_html.querySelector("." + CONST.controller_content_class);
 
+        // T: Setup the UI based on the settings part of this controller (START)
+        const settings = controller.settings;
+        let checkbox;
+
+        const checkbox_device_motion = document.getElementById(CONST.checkbox_device_motion_id + controller_id);
+        checkbox = checkbox_device_motion.children[0];
+        checkbox.checked = settings.device_motion;
+        
+        const checkbox_device_orientation = document.getElementById(CONST.checkbox_device_orientation_id + controller_id);
+        checkbox = checkbox_device_orientation.children[0];
+        checkbox.checked = settings.device_orientation;
+
+        // const checkbox_orientation = document.getElementById(CONST.checkbox_orientation_id + controller_id);
+        // checkbox = checkbox_orientation.children[0];
+        // if (settings.orientation === "portrait")
+        // {
+        //     checkbox.checked = true;
+        // }
+        // else
+        // {
+        //     checkbox.checked = false;
+        // }
+
+        const button_toggle_orientation = document.getElementById(CONST.button_toggle_orientation_id + editor_page.id);
+        if (settings.orientation === "landscape")
+        {
+            button_toggle_orientation.dataset.orientation = "landscape";
+            button_toggle_orientation.classList.add("is-landscape");
+        }
+        else
+        {
+            button_toggle_orientation.dataset.orientation = "portrait";
+            button_toggle_orientation.classList.remove("is-landscape");
+        }
+        // T: Setup the UI based on the settings part of this controller (END)
+
         for(const group_id of controller.groups_order)
         {
             // T: DEBUG
@@ -2150,6 +2255,29 @@ function update_simulator_phone(controller_id)
 
     // T: DEBUG
     console.log(style_tag);
+}
+
+function update_simulator_orientation(controller_id)
+{
+    // T: Retrieve the orientation of the controller
+    const orientation = PROJECT.CURRENT_PROJ.controllers[controller_id].settings.orientation;
+
+    // T: DEBUG
+    console.log(orientation);
+
+    const frame_container = document.getElementById(CONST.editor_simulator_phone_frame_container_id + controller_id);
+    const frame_borders = frame_container.parentElement;
+
+    if (orientation === "landscape")
+    {
+        frame_container.classList.remove(CONST.phone_frame_controller_orientation);
+        frame_borders.classList.remove(CONST.phone_frame_controller_orientation);
+    }
+    else
+    {
+        frame_container.classList.add(CONST.phone_frame_controller_orientation);
+        frame_borders.classList.add(CONST.phone_frame_controller_orientation);
+    }
 }
 
 function save_project(event)

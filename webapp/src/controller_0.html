@@ -1,17 +1,12 @@
-<div class="control-element" id="el_0">
-                <div id="new_slider_id" class="type-analog-stick analog-stick-base">
-                    <div id="new_slider_id_knob" class="analog-stick-knob"></div>
-                </div>
-            </div><div class="control-element" id="el_1">
+<div class="type-orientation hidden" data-orientation="portrait"></div><div class="control-element" id="el_0">
                 <button id="new_button_id" class="type-btn style-btn">
                     <span class="btn-label">new_button</span>
                 </button>
-            </div><div class="control-element" id="el_2">
-                <div class="dpad">
-                    <button id="up_id" class="dpad-btn up" aria-label="Up">▲</button>
-                    <button id="left_id" class="dpad-btn left" aria-label="Left">◀</button>
-                    <div class="dpad-center"></div>
-                    <button id="right_id" class="dpad-btn right" aria-label="Right">▶</button>
-                    <button id="down_id" class="dpad-btn down" aria-label="Down">▼</button>
+            </div><div class="control-element" id="el_1">
+                <div class="control-slider-box">
+                    <label for="new_slider_id">new_slider: <span id="new_slider_id_sliderDisplay" class="type-slider-label">0</span></label>
+                    <div class="slider-wrapper">
+                        <input type="range" id="new_slider_id" class="type-slider" min="0" max="100" value="0" data-forward="true">
+                    </div>
                 </div>
             </div>

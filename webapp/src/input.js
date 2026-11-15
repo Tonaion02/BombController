@@ -24,9 +24,7 @@ export let input_data =
 
     phone_orientation: null,
 
-    // T: TODO Probably the difference between right and left landscape is useless
-    controller_orientation: "portrait"
-    // controller_orientation: "left_landscape"
+    controller_orientation: "portrait",
 };
 
 // T: This function is used to setup input

@@ -20,6 +20,7 @@ let success_connection_text = null;
 let error_connection_text = null;
 let lost_connection_text = null;
 let listeners_attached = false;
+let desktop = null;
 
 
 
@@ -39,14 +40,23 @@ function is_currently_fullscreen()
 
 function update_orientation_overlay()
 {
-    const rotate_overlay = document.getElementById("rotate-overlay");
+    const rotate_overlay = document.getElementById(CONST.rotate_overlay_id);
     if (! rotate_overlay)
     {
         return;
     }
 
-    const is_portrait = window.innerHeight > window.innerWidth;
-    if (is_portrait)
+    // const is_portrait = window.innerHeight > window.innerWidth;
+    // if (is_portrait)
+    // {
+    //     rotate_overlay.classList.remove("hidden");
+    // }
+    // else
+    // {
+    //     rotate_overlay.classList.add("hidden");
+    // }
+
+    if (input_data.phone_orientation !== input_data.controller_orientation)
     {
         rotate_overlay.classList.remove("hidden");
     }
@@ -56,12 +66,12 @@ function update_orientation_overlay()
     }
 }
 
-async function enter_fullscreen_landscape()
+async function enter_fullscreen()
 {
     const fullscreen_overlay = document.getElementById("fullscreen-overlay");
     const doc_el = document.documentElement;
 
-    // 1. Request Fullscreen (must happen directly inside a click handler)
+    // T: Request Fullscreen (must happen directly inside a click handler) (START)
     try
     {
         if (! is_currently_fullscreen())
@@ -80,21 +90,34 @@ async function enter_fullscreen_landscape()
     {
         console.warn("Fullscreen request failed or unsupported:", err);
     }
+    // T: Request Fullscreen (must happen directly inside a click handler) (END)
 
-    // 2. Lock orientation to landscape (works on Android browsers in fullscreen)
+
+
+    // T: Lock orientation to landscape (works on Android browsers in fullscreen) (START)
     try
     {
         if (screen.orientation && screen.orientation.lock)
         {
-            await screen.orientation.lock("landscape");
+            if (input_data.controller_orientation === "landscape")
+            {
+                await screen.orientation.lock("landscape");
+            }
+            else
+            {
+                await screen.orientation.lock("portrait");
+            }
         }
     }
     catch (err)
     {
         console.warn("Orientation lock unsupported:", err);
     }
+    // T: Lock orientation to landscape (works on Android browsers in fullscreen) (END)
 
-    // 3. Request iOS DeviceOrientation / DeviceMotion permission if needed
+
+
+    // T: Request iOS DeviceOrientation / DeviceMotion permission if needed (START)
     try
     {
         if (typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function")
@@ -110,12 +133,16 @@ async function enter_fullscreen_landscape()
     {
         console.warn("Motion/Orientation permission denied or unavailable:", err);
     }
+    // T: Request iOS DeviceOrientation / DeviceMotion permission if needed (END)
 
-    // 4. Hide the start overlay and verify landscape orientation
+
+
+    // T: Hide the start overlay and verify landscape orientation
     if (fullscreen_overlay)
     {
         fullscreen_overlay.classList.add("hidden");
     }
+
     update_orientation_overlay();
 }
 
@@ -158,7 +185,7 @@ function setup_fullscreen_and_orientation()
         fullscreen_overlay.classList.remove("hidden");
     }
 
-    start_btn.addEventListener("click", enter_fullscreen_landscape);
+    start_btn.addEventListener("click", enter_fullscreen);
 
     document.addEventListener("fullscreenchange", on_fullscreen_change);
     document.addEventListener("webkitfullscreenchange", on_fullscreen_change);
@@ -730,6 +757,8 @@ async function setup_controller(controller_name, target_ip)
         return;
     }
 
+
+
     // T: Sound part
     init_sound_manager();
     fetch_sounds(target_ip);
@@ -741,6 +770,27 @@ async function setup_controller(controller_name, target_ip)
 
     // T: Deactivate vibration for elements of dpad
     deactivate_vibration();
+
+    // T: Retrieve what is the orientation of the controller
+    let div_orientation = document.getElementsByClassName(CONST.type_orientation);
+    if (div_orientation.length > 0)
+    {
+        div_orientation = div_orientation[0];
+        const orientation = div_orientation.dataset.orientation;
+        input_data.controller_orientation = orientation;
+    }
+
+    // T: Setup the rotation overlay (START)
+    const rotate_overlay = document.getElementById(CONST.rotate_overlay_id);
+    if (input_data.controller_orientation === "landscape")
+    {
+        rotate_overlay.children[1].textContent = "Rotate your phone to landscape";
+    }
+    else
+    {
+        rotate_overlay.children[1].textContent = "Rotate your phone to portrait";
+    }
+    // T: Setup the rotation overlay (END)
 
     // T: Attach event listeners to track events generations (START)
     if (! listeners_attached)
@@ -765,6 +815,12 @@ async function setup_controller(controller_name, target_ip)
         window.addEventListener('devicemotion', react_devicemotion);
     }
     // T: Attach event listeners to track events generations (END)
+
+    if (! desktop)
+    {
+        // T: Setup fullscreen prompt & portrait rotation guard
+        setup_fullscreen_and_orientation();
+    }
 }
 
 // T: TODO Retrieve all the elements that represents working analog sticks
@@ -785,7 +841,7 @@ async function on_dom_content_loaded()
     // T: Retrieve from query parameters what is the first controller (START)
     const url_parameter = new URLSearchParams(window.location.search);
 
-    let desktop = false;
+    // let desktop = false;
     if (url_parameter.has('desktop'))
     {
         desktop = url_parameter.get('desktop');
@@ -805,12 +861,6 @@ async function on_dom_content_loaded()
         return;
     }
     // T: Retrieve from query parameters what is the first controller (END)
-
-    if (! desktop)
-    {
-        // T: Setup fullscreen prompt & portrait rotation guard
-        setup_fullscreen_and_orientation();
-    }
 
     // T: Retrieve the ip of host of the webapp
     const target_ip = window.location.hostname;
