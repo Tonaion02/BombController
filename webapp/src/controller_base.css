@@ -1,0 +1,397 @@
+*, *::before, *::after {
+    box-sizing: border-box;
+}
+
+html, body {
+    margin: 0;
+    width: 100%;
+    height: 100%;
+    background-color: #121214;
+    font-family: system-ui, -apple-system, sans-serif;
+    color: #ffffff;
+    overscroll-behavior-y: auto;
+    touch-action: none;
+    overflow: hidden;
+}
+
+/* Safe area container with container queries enabled */
+.controller-viewport {
+    position: fixed;
+    top:    env(safe-area-inset-top, 0px);
+    right:  env(safe-area-inset-right, 0px);
+    bottom: env(safe-area-inset-bottom, 0px);
+    left:   env(safe-area-inset-left, 0px);
+    overflow: hidden;
+    touch-action: none;
+    container-type: size;
+    background-color: #0f0fd1;
+}
+
+/* Positioning wrapper: NO container-type here so width: auto resolves via aspect-ratio */
+.control-element {
+    position: absolute;
+    display: block;
+    width: auto;
+    min-width: 0;
+    min-height: 0;
+    user-select: none;
+    -webkit-user-select: none;
+
+    background-color: rgba(165, 42, 42, 0.3);
+}
+
+/* T: This css class will be used to indicate what are the elements that are selected in the UI */
+/* T: Probably it's possible to move this out from this file */
+.control-element.editor-selected {
+    outline: 2px dashed rgba(255, 255, 255, 0.45);
+    outline-offset: -2px;
+}
+
+.hidden {
+    display: none;
+}
+
+/* 1. BUTTON (Container query on .style-btn so .btn-label scales with button height) */
+.style-btn {
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    min-height: 0;
+    padding: 0 8%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    container-type: size;
+    font-weight: bold;
+    color: #ffffff;
+    background-color: #3b82f6;
+    border: none;
+    border-radius: 12px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+    cursor: pointer;
+    touch-action: none;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.btn-label {
+    display: block;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 36cqh;
+    line-height: 1.15;
+    pointer-events: none;
+}
+
+.style-btn.is-pressed {
+    background-color: #1d4ed8;
+    transform: translateY(2px);
+}
+
+/* 2. SLIDER (Balanced label with standard horizontal range input) */
+.control-slider-box {
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    min-height: 0;
+    padding: 4px 6px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 3px;
+}
+
+.control-slider-box label {
+    font-size: clamp(0.95rem, 5.5cqmin, 1.65rem);
+    font-weight: 600;
+    line-height: 1.2;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.slider-wrapper {
+    width: 100%;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+}
+
+.slider-wrapper input[type="range"] {
+    width: 100%;
+    min-width: 0;
+    height: 16px;
+    margin: 0;
+    accent-color: #22c55e;
+    cursor: pointer;
+    touch-action: none;
+    -webkit-tap-highlight-color: transparent;
+}
+
+/* 3. CHECKBOX / TOGGLE SWITCH (Proportional to 2/1 aspect-ratio) */
+.checkbox-switch {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    min-height: 0;
+    padding: 0 4%;
+    gap: 0;
+    container-type: size;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.checkbox-label {
+    flex-shrink: 0;
+    max-width: 100%;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: 28cqh;
+    font-weight: 600;
+    line-height: 1.15;
+    color: #ffffff;
+    white-space: nowrap;
+}
+
+.checkbox-slider-wrapper {
+    position: relative;
+    display: inline-block;
+    margin-top: 6cqh;
+    width: 80cqh;
+    height: 42cqh;
+    flex-shrink: 0;
+}
+
+.checkbox-switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+.checkbox-slider {
+    position: absolute;
+    cursor: pointer;
+    inset: 0;
+    background-color: #ccc;
+    transition: background-color 0.2s ease-in-out;
+    border-radius: 9999px;
+}
+
+.checkbox-slider::before {
+    position: absolute;
+    content: "";
+    height: 32cqh;
+    width: 32cqh;
+    left: 5cqh;
+    top: 5cqh;
+    background-color: #ffffff;
+    transition: transform 0.2s ease-in-out;
+    border-radius: 50%;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+.checkbox-switch input:checked + .checkbox-slider {
+    background-color: #2196f3;
+}
+
+.checkbox-switch input:checked + .checkbox-slider::before {
+    transform: translateX(38cqh);
+}
+
+/* 4. RADIO GROUP */
+.radio-group {
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 8px;
+}
+
+.radio-option {
+    display: inline-flex;
+    align-items: center;
+    min-width: 0;
+    gap: 10px;
+    cursor: pointer;
+    position: relative;
+    font-size: clamp(0.65rem, 3.2cqmin, 1rem);
+    color: #ffffff;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.radio-option input[type="radio"] {
+    position: absolute;
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+.radio-mark {
+    width: 20px;
+    height: 20px;
+    border: 2px solid #ccc;
+    border-radius: 50%;
+    display: inline-block;
+    position: relative;
+    flex-shrink: 0;
+    transition: border-color 0.2s ease;
+}
+
+.radio-mark::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 10px;
+    height: 10px;
+    background-color: #2196f3;
+    border-radius: 50%;
+    transform: translate(-50%, -50%) scale(0);
+    transition: transform 0.2s ease-in-out;
+}
+
+.radio-option input[type="radio"]:checked + .radio-mark {
+    border-color: #2196f3;
+}
+
+.radio-option input[type="radio"]:checked + .radio-mark::after {
+    transform: translate(-50%, -50%) scale(1);
+}
+
+/* 5. D-PAD (Strict 1:1 circle with zero default button padding) */
+.dpad {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: repeat(3, minmax(0, 1fr));
+    grid-template-areas:
+        ".     up    ."
+        "left center right"
+        ".    down   .";
+    width: 100%;
+    height: 100%;
+    aspect-ratio: 1 / 1;
+    min-width: 0;
+    min-height: 0;
+    background: #1e1e24;
+    padding: 8%;
+    border-radius: 50%;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+    container-type: size;
+    touch-action: none;
+}
+
+.dpad-btn {
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    min-height: 0;
+    padding: 0;
+    line-height: 1;
+    overflow: hidden;
+    background: #3a3a42;
+    color: #f0f0f0;
+    border: none;
+    font-size: 20cqh;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.1s ease;
+    pointer-events: none;
+    touch-action: none;
+}
+
+.dpad-btn:active,
+.dpad-btn.is-pressed {
+    background: #007acc;
+    color: #fff;
+}
+
+.up     { grid-area: up; }
+.left   { grid-area: left; }
+.right  { grid-area: right; }
+.down   { grid-area: down; }
+.dpad-center { grid-area: center; background: #2a2a32; }
+
+/* 6. ANALOG STICK (Strict 1:1 circle) */
+.analog-stick-base {
+    width: 100%;
+    height: 100%;
+    aspect-ratio: 1 / 1;
+    min-width: 0;
+    min-height: 0;
+    border-radius: 50%;
+    background-color: #1e1e24;
+    position: relative;
+    touch-action: none;
+}
+
+.analog-stick-knob {
+    width: 86%;
+    height: 86%;
+    border-radius: 50%;
+    top: 7%;
+    left: 7%;
+    position: relative;
+    pointer-events: none;
+    touch-action: none;
+    background-color: #3b82f6;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5);
+}
+
+/* 7. FULLSCREEN & ORIENTATION OVERLAYS */
+.screen-guard-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background-color: rgba(18, 18, 20, 0.95);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    text-align: center;
+    padding: 24px;
+    color: #ffffff;
+}
+
+.screen-guard-overlay.hidden {
+    display: none;
+}
+
+.start-fullscreen-btn {
+    padding: 16px 32px;
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: #ffffff;
+    background-color: #3b82f6;
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+}
+
+.start-fullscreen-btn:active {
+    background-color: #1d4ed8;
+    transform: scale(0.98);
+}
+
+.rotate-icon {
+    font-size: 2.5rem;
+}
+
+.rotate-text {
+    font-size: 1.2rem;
+    font-weight: 600;
+}

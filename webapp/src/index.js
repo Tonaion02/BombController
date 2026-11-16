@@ -19,10 +19,184 @@ let overlay = null;
 let success_connection_text = null;
 let error_connection_text = null;
 let lost_connection_text = null;
+let listeners_attached = false;
+let desktop = null;
 
 
 
 
+
+// T: Fullscreen & Landscape lock helpers (START)
+function is_fullscreen_supported()
+{
+    const doc_el = document.documentElement;
+    return Boolean(doc_el.requestFullscreen || doc_el.webkitRequestFullscreen);
+}
+
+function is_currently_fullscreen()
+{
+    return Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+}
+
+function update_orientation_overlay()
+{
+    const rotate_overlay = document.getElementById(CONST.rotate_overlay_id);
+    if (! rotate_overlay)
+    {
+        return;
+    }
+
+    // const is_portrait = window.innerHeight > window.innerWidth;
+    // if (is_portrait)
+    // {
+    //     rotate_overlay.classList.remove("hidden");
+    // }
+    // else
+    // {
+    //     rotate_overlay.classList.add("hidden");
+    // }
+
+    if (input_data.phone_orientation !== input_data.controller_orientation)
+    {
+        rotate_overlay.classList.remove("hidden");
+    }
+    else
+    {
+        rotate_overlay.classList.add("hidden");
+    }
+}
+
+async function enter_fullscreen()
+{
+    const fullscreen_overlay = document.getElementById("fullscreen-overlay");
+    const doc_el = document.documentElement;
+
+    // T: Request Fullscreen (must happen directly inside a click handler) (START)
+    try
+    {
+        if (! is_currently_fullscreen())
+        {
+            if (doc_el.requestFullscreen)
+            {
+                await doc_el.requestFullscreen({ navigationUI: "hide" });
+            }
+            else if (doc_el.webkitRequestFullscreen)
+            {
+                await doc_el.webkitRequestFullscreen();
+            }
+        }
+    }
+    catch (err)
+    {
+        console.warn("Fullscreen request failed or unsupported:", err);
+    }
+    // T: Request Fullscreen (must happen directly inside a click handler) (END)
+
+
+
+    // T: Lock orientation to landscape (works on Android browsers in fullscreen) (START)
+    try
+    {
+        if (screen.orientation && screen.orientation.lock)
+        {
+            if (input_data.controller_orientation === "landscape")
+            {
+                await screen.orientation.lock("landscape");
+            }
+            else
+            {
+                await screen.orientation.lock("portrait");
+            }
+        }
+    }
+    catch (err)
+    {
+        console.warn("Orientation lock unsupported:", err);
+    }
+    // T: Lock orientation to landscape (works on Android browsers in fullscreen) (END)
+
+
+
+    // T: Request iOS DeviceOrientation / DeviceMotion permission if needed (START)
+    try
+    {
+        if (typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function")
+        {
+            await DeviceOrientationEvent.requestPermission();
+        }
+        if (typeof DeviceMotionEvent !== "undefined" && typeof DeviceMotionEvent.requestPermission === "function")
+        {
+            await DeviceMotionEvent.requestPermission();
+        }
+    }
+    catch (err)
+    {
+        console.warn("Motion/Orientation permission denied or unavailable:", err);
+    }
+    // T: Request iOS DeviceOrientation / DeviceMotion permission if needed (END)
+
+
+
+    // T: Hide the start overlay and verify landscape orientation
+    if (fullscreen_overlay)
+    {
+        fullscreen_overlay.classList.add("hidden");
+    }
+
+    update_orientation_overlay();
+}
+
+function on_fullscreen_change()
+{
+    const fullscreen_overlay = document.getElementById("fullscreen-overlay");
+    if (! fullscreen_overlay)
+    {
+        return;
+    }
+
+    if (! is_currently_fullscreen())
+    {
+        fullscreen_overlay.classList.remove("hidden");
+    }
+    else
+    {
+        fullscreen_overlay.classList.add("hidden");
+    }
+
+    update_orientation_overlay();
+}
+
+function setup_fullscreen_and_orientation()
+{
+    const fullscreen_overlay = document.getElementById("fullscreen-overlay");
+    const start_btn = document.getElementById("start-fullscreen-btn");
+
+    const is_standalone = window.matchMedia("(display-mode: fullscreen)").matches
+        || window.matchMedia("(display-mode: standalone)").matches
+        || window.navigator.standalone === true;
+
+    if (is_standalone || ! is_fullscreen_supported())
+    {
+        fullscreen_overlay.classList.add("hidden");
+        update_orientation_overlay();
+    }
+    else
+    {
+        fullscreen_overlay.classList.remove("hidden");
+    }
+
+    start_btn.addEventListener("click", enter_fullscreen);
+
+    document.addEventListener("fullscreenchange", on_fullscreen_change);
+    document.addEventListener("webkitfullscreenchange", on_fullscreen_change);
+    window.addEventListener("resize", update_orientation_overlay);
+
+    if (screen.orientation)
+    {
+        screen.orientation.addEventListener("change", on_rotation_change);
+    }
+}
+// T: Fullscreen & Landscape lock helpers (END)
 
 function process_priv_msg(msg)
 {
@@ -143,7 +317,6 @@ function process_msg(msg)
     }
     // T: Dispatch messages on the base of the category (END)
 }
-
 
 
 
@@ -468,7 +641,7 @@ function on_rotation_change(event)
     // T: DEBUG
     console.log(`phone orientation: ${input_data.phone_orientation}`);
 
-    apply_counter_rotation();
+    update_orientation_overlay();
 }
 
 
@@ -479,8 +652,8 @@ function on_rotation_change(event)
 async function change_controller(controller_name)
 {
     // T: Make some cleanup
-    document.removeEventListener('deviceorientation', react_deviceorientation);
-    document.removeEventListener('devicemotion', react_devicemotion);
+    window.removeEventListener('deviceorientation', react_deviceorientation);
+    window.removeEventListener('devicemotion', react_devicemotion);
 
     // T: Retrieve the ip of host of the webapp
     const target_ip = window.location.hostname;
@@ -488,10 +661,8 @@ async function change_controller(controller_name)
     await setup_controller(controller_name, target_ip);
 }
 
-// T: TODO This function is used to setup the controller based on a .html
-// file, probably it's necessary to clear all the previous sounds and
-// retrieve new sounds.
-async function setup_controller(controller_name, target_ip)
+// T: TODO Probably, this will be removed.
+async function setup_controller2(controller_name, target_ip)
 {
     let config_file = null;
     if (controller_name != null)
@@ -551,6 +722,107 @@ async function setup_controller(controller_name, target_ip)
     // T: Attach event listeners to track events generations (END)
 }
 
+// T: TODO This function is used to setup the controller based on a .html
+// file, probably it's necessary to clear all the previous sounds and
+// retrieve new sounds.
+async function setup_controller(controller_name, target_ip)
+{
+    let config_file = null;
+    let css_file = null;
+
+    if (controller_name != null)
+    {
+        // T: Retrieve the .html file that represent the controller
+        config_file = await fetch(controller_name + ".html");
+        config_file = await config_file.text();
+
+        const controller_viewport_div = document.querySelector("." + CONST.controller_viewport_class);
+        controller_viewport_div.innerHTML = config_file;
+
+        // T: Retrive the .css file that represent the placement of each particular element of the controller
+        css_file = await fetch(controller_name + ".css");
+        css_file = await css_file.text();
+
+        // T: Update the style in the tag with the content of the css file
+        const style_tag = document.getElementById(CONST.dyncamic_style_tag_id);
+        style_tag.textContent = css_file;
+
+        // T: DEBUG
+        console.log(config_file);
+    }
+    else // T: TODO Handle this situation in a normal way
+    {
+        // T: DEBUG
+        console.log("Not specified the controller(2)");
+        return;
+    }
+
+
+
+    // T: Sound part
+    init_sound_manager();
+    fetch_sounds(target_ip);
+
+    // T: Apply counter rotation
+    // apply_counter_rotation();
+
+    setup_input();
+
+    // T: Deactivate vibration for elements of dpad
+    deactivate_vibration();
+
+    // T: Retrieve what is the orientation of the controller
+    let div_orientation = document.getElementsByClassName(CONST.type_orientation);
+    if (div_orientation.length > 0)
+    {
+        div_orientation = div_orientation[0];
+        const orientation = div_orientation.dataset.orientation;
+        input_data.controller_orientation = orientation;
+    }
+
+    // T: Setup the rotation overlay (START)
+    const rotate_overlay = document.getElementById(CONST.rotate_overlay_id);
+    if (input_data.controller_orientation === "landscape")
+    {
+        rotate_overlay.children[1].textContent = "Rotate your phone to landscape";
+    }
+    else
+    {
+        rotate_overlay.children[1].textContent = "Rotate your phone to portrait";
+    }
+    // T: Setup the rotation overlay (END)
+
+    // T: Attach event listeners to track events generations (START)
+    if (! listeners_attached)
+    {
+        document.addEventListener('pointerdown', react_pointer_down);
+        document.addEventListener('pointerup', react_pointer_up);
+        document.addEventListener('pointermove', react_pointer_move);
+        document.addEventListener('input', react_input);
+        document.addEventListener('change', react_change);
+        listeners_attached = true;
+    }
+
+    const is_there_device_rotation = document.getElementsByClassName(CONST.type_device_rotation);
+    if(is_there_device_rotation.length > 0)
+    {
+        window.addEventListener('deviceorientation', react_deviceorientation);
+    }
+
+    const is_there_device_acceleration = document.getElementsByClassName(CONST.type_device_acceleration);
+    if (is_there_device_acceleration.length > 0)
+    {
+        window.addEventListener('devicemotion', react_devicemotion);
+    }
+    // T: Attach event listeners to track events generations (END)
+
+    if (! desktop)
+    {
+        // T: Setup fullscreen prompt & portrait rotation guard
+        setup_fullscreen_and_orientation();
+    }
+}
+
 // T: TODO Retrieve all the elements that represents working analog sticks
 async function on_dom_content_loaded()
 {
@@ -565,6 +837,30 @@ async function on_dom_content_loaded()
         // T: DEBUG
         console.log("The context is secure");
     }
+
+    // T: Retrieve from query parameters what is the first controller (START)
+    const url_parameter = new URLSearchParams(window.location.search);
+
+    // let desktop = false;
+    if (url_parameter.has('desktop'))
+    {
+        desktop = url_parameter.get('desktop');
+        desktop = desktop.toLowerCase() === "true";
+        console.log(`desktop: ${desktop}`);
+    }
+
+    let config_file_name = null;
+    if (url_parameter.has('controller'))
+    {
+        config_file_name = url_parameter.get('controller');
+    }
+    else
+    {
+        // T: DEBUG
+        console.log("Not specified the controller(1)");
+        return;
+    }
+    // T: Retrieve from query parameters what is the first controller (END)
 
     // T: Retrieve the ip of host of the webapp
     const target_ip = window.location.hostname;
@@ -586,22 +882,10 @@ async function on_dom_content_loaded()
     error_connection_text = document.getElementsByClassName("error-text")[0];
     lost_connection_text = document.getElementsByClassName("lost-conn-text")[0];
 
-    // T: Retrieve from query parameters what is the first controller (START)
-    const url_parameter = new URLSearchParams(window.location.search);
-
-    let config_file_name = null;
-    if (url_parameter.has('controller'))
+    if (config_file_name != null)
     {
-        config_file_name = url_parameter.get('controller');
         await setup_controller(config_file_name, target_ip);
     }
-    else
-    {
-        // T: DEBUG
-        console.log("Not specified the controller(1)");
-        return;
-    }
-    // T: Retrieve from query parameters what is the first controller (END)    
 
     // T: Connect to the 'server'
     connect_to_unity(target_ip);
@@ -633,7 +917,7 @@ function debug_orientation(alpha, beta, gamma)
     const debug_overlay_z = document.getElementById("debug-overlay-z");
     const debug_overlay_ori = document.getElementById("debug-overlay-ori");
 
-    const screen_orientation = window.screen.orientation.angle;
+    const screen_orientation = window.screen.orientation ? window.screen.orientation.angle : 0;
 
     debug_overlay_x.textContent = `x: ${beta.toFixed(2)}`;
     debug_overlay_y.textContent = `y: ${gamma.toFixed(2)}`;

@@ -20,7 +20,8 @@ import { Vector2 } from './vector2.js';
 
 
 
-const CONST = {
+const CONST =
+{
     tab_header_id: "tab-header",
     new_tab_id: "new-tab",
     tab_controller: "controller-tab",
@@ -41,6 +42,10 @@ const CONST = {
     generic_element_title_id: "title_generic_element_hidden",
     cross_generic_element_id: "cross_generic_element_hidden",
 
+    checkbox_device_orientation_id: "device_orientation_",
+    checkbox_device_motion_id: "device_motion_",
+    checkbox_orientation_id: "orientation_",
+
     simple_textbox_id: "simple_textbox_hidden",
     simple_checkbox_id: "simple_checkbox_hidden",
     simple_slider_id: "simple_slider_hidden",
@@ -54,6 +59,7 @@ const CONST = {
     aspect_ratio_selector_class: "aspect-ratio-selector",
     phone_frame_controller_viewport_class: "controller-viewport",
     phone_frame_controller_dynamic_styles_id: "dynamic-styles",
+    phone_frame_controller_orientation: "portrait",
 
     controller_content_class: "editor-page-controller-content",
     scrollable_container_element_class: "scrollable-container-element",
@@ -80,6 +86,9 @@ const DRAG_TYPE = {
 const UI = {
     selected_tab: null,
     current_page: null,
+
+    // T: TODO This will be used in a near future to remember what are the elements that are selected
+    selected_elements: [],
 
     // T: TODO Remove it and everything that is related to it because it's useless(probably)
     next_section: 0,
@@ -109,18 +118,21 @@ const INPUT_STATE = {
 class PROJECT {
 
     // T: This is the object that represent the project
-    static CURRENT_PROJ = {
+    static CURRENT_PROJ =
+    {
         next_controller_id: 0,
         next_group_id: 0,
         next_element_id: 0,
 
-        controllers: {
+        controllers:
+        {
 
         },
     }
 
     // T: This are all the type of input that can be placed in the editor
-    static TYPES = {
+    static TYPES =
+    {
         BUTTON: "button",
         SLIDER: "slider",
         CHECKBOX: "checkbox",
@@ -132,7 +144,8 @@ class PROJECT {
     // T: Each one of this will represent a specific type of field. Useful to auto-generate the editor on
     // the base of how the project is structured.
     // T: TODO Move out of this class?
-    static TYPES_FIELD = {
+    static TYPES_FIELD = 
+    {
         SIMPLE_TEXT: CONST.simple_textbox_id,
         SIMPLE_CHECKBOX: CONST.simple_checkbox_id,
         SIMPLE_SLIDER: CONST.simple_slider_id,
@@ -144,8 +157,15 @@ class PROJECT {
     static new_controller()
     {
         const controller_id = "controller_" + this.CURRENT_PROJ.next_controller_id;
-        this.CURRENT_PROJ.controllers[controller_id] = {
+        this.CURRENT_PROJ.controllers[controller_id] =
+        {
             controller_name: controller_id,
+            settings: 
+            {
+                device_orientation:     false,
+                device_motion:          false,
+                orientation:            "landscape",
+            },
             groups_order: [],
             groups: {},
         };
@@ -163,7 +183,8 @@ class PROJECT {
     {
         const new_group_id = "group_" + this.CURRENT_PROJ.next_group_id;
         this.CURRENT_PROJ.next_group_id += 1;
-        const new_group = { 
+        const new_group = 
+        {
             elems_order: [], 
             elems: {},
         };
@@ -198,6 +219,7 @@ class PROJECT {
             properties:
             {
                 "title element":    "Button",
+                "aspect-ratio":     "2.5/1",
             },
         };
 
@@ -232,7 +254,7 @@ class PROJECT {
             properties:
             {
                 "title element":    "Slider",
-                "aspect-ratio":     "2/1",
+                "aspect-ratio":     "3/1",
             },
         };
 
@@ -247,7 +269,8 @@ class PROJECT {
 
         const new_group = controller.groups[group_id];
         new_group.elems_order.push(new_el_id);
-        new_group.elems[new_el_id] = {
+        new_group.elems[new_el_id] = 
+        {
             type: this.TYPES.CHECKBOX,
 
             fields:
@@ -265,6 +288,7 @@ class PROJECT {
             properties:
             {
                 "title element":    "Checkbox",
+                "aspect-ratio":     "2/1",
             },
         };
 
@@ -279,7 +303,8 @@ class PROJECT {
         
         const new_group = controller.groups[group_id];
         new_group.elems_order.push(new_el_id);
-        new_group.elems[new_el_id] = {
+        new_group.elems[new_el_id] =
+        {
             type: this.TYPES.ANALOG_STICK,
 
             fields:
@@ -294,6 +319,7 @@ class PROJECT {
             properties:
             {
                 "title element":    "Analog stick",
+                "aspect-ratio":     "1/1",
             },
         };
 
@@ -308,7 +334,8 @@ class PROJECT {
         
         const new_group = controller.groups[group_id];
         new_group.elems_order.push(new_el_id);
-        new_group.elems[new_el_id] = {
+        new_group.elems[new_el_id] = 
+        {
             type: this.TYPES.DPAD,
 
             fields:
@@ -326,6 +353,7 @@ class PROJECT {
             properties:
             {
                 "title element":    "Dpad",
+                "aspect-ratio":     "1/1",
             },
         };
 
@@ -340,7 +368,8 @@ class PROJECT {
         
         const new_group = controller.groups[group_id];
         new_group.elems_order.push(new_el_id);
-        new_group.elems[new_el_id] = {
+        new_group.elems[new_el_id] = 
+        {
             type: this.TYPES.RADIO_BUTTON,
 
             fields:
@@ -357,6 +386,7 @@ class PROJECT {
             properties:
             {
                 "title element":    "Radio buttons",
+                "aspect-ratio":     "1.5/1",
             },
         };
 
@@ -560,38 +590,58 @@ class PROJECT {
         const files = [];
 
         const controllers = this.CURRENT_PROJ.controllers;
-        // let html_text = "<!DOCTYPE html>\n<html lang=\"en\"><head><meta charset=\"UTF-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover\"><title>BombTest</title><script src=\"eruda.js\"></script><link rel=\"stylesheet\" href=\"test_perfect_placement.css\"></head><body><div class=\"controller-viewport\">";
-        let css_text = `
-            html, body {
-                margin: 0;
-                width: 100%;
-                height: 100%;
-                background-color: #00ff00; /* il blu arriva fino ai bordi, sotto notch e home indicator */
-            }
+        let css_text = "";
+        // let css_text = `
+        //     html, body {
+        //         margin: 0;
+        //         width: 100%;
+        //         height: 100%;
+        //         background-color: #00ff00; /* il blu arriva fino ai bordi, sotto notch e home indicator */
+        //     }
 
-            /* Contenitore = solo area sicura */
-            .${CONST.phone_frame_controller_viewport_class} {
-                position: fixed;
-                top:    env(safe-area-inset-top, 0px);
-                right:  env(safe-area-inset-right, 0px);
-                bottom: env(safe-area-inset-bottom, 0px);
-                left:   env(safe-area-inset-left, 0px);
-                overflow: hidden;
-                touch-action: none;
-                container-type: size; /* abilita le unità cqw / cqh / cqmin */
-                background-color: #0000ff;
-            }
+        //     /* Contenitore = solo area sicura */
+        //     .${CONST.phone_frame_controller_viewport_class} {
+        //         position: fixed;
+        //         top:    env(safe-area-inset-top, 0px);
+        //         right:  env(safe-area-inset-right, 0px);
+        //         bottom: env(safe-area-inset-bottom, 0px);
+        //         left:   env(safe-area-inset-left, 0px);
+        //         overflow: hidden;
+        //         touch-action: none;
+        //         container-type: size; /* abilita le unità cqw / cqh / cqmin */
+        //         background-color: #0000ff;
+        //     }
 
-            .control-element {
-                position: absolute;
-                width: auto;
-                background-color: brown;
-            }
-        `.replace(/\s+/g, " ");
+        //     .control-element {
+        //         position: absolute;
+        //         width: auto;
+        //         background-color: brown;
+        //     }
+        // `.replace(/\s+/g, " ");
 
         for(const [controller_name, controller] of Object.entries(controllers))
         {
-            let html_text = `<!DOCTYPE html>\n<html lang=\"en\"><head><meta charset=\"UTF-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover\"><title>BombTest</title><script src=\"eruda.js\"></script><script src=\"test_interact.js\"></script><link rel=\"stylesheet\" href=\"${controller_name}.css\"></head><body><div class=\"${CONST.phone_frame_controller_viewport_class}\">`;
+            // let html_text = `<!DOCTYPE html>\n<html lang=\"en\"><head><meta charset=\"UTF-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover\"><title>BombTest</title><script src=\"eruda.js\"></script><script src=\"test_interact.js\"></script><link rel=\"stylesheet\" href=\"${controller_name}.css\"></head><body><div class=\"${CONST.phone_frame_controller_viewport_class}\">`;
+            let html_text = "";
+
+            if (controller.settings.device_orientation)
+            {
+                html_text += `<div class="type-device-rotation hidden"></div>`;
+            }
+
+            if (controller.settings.device_motion)
+            {
+                html_text += `<div class="type-device-acceleration hidden"></div>`;
+            }
+
+            if (controller.settings.orientation === "landscape")
+            {
+                html_text += `<div class="type-orientation hidden" data-orientation="landscape"></div>`;
+            }
+            else
+            {
+                html_text += `<div class="type-orientation hidden" data-orientation="portrait"></div>`;
+            }
 
             // T: DEBUG
             console.log(`controller_name=${controller_name}`);
@@ -624,15 +674,22 @@ class PROJECT {
                         aspect_ratio = element.properties["aspect-ratio"];
                     }
 
-
                     if (minimized)
                     {
-                        html_element = `<div class=\"control-element\" id=\"${element_name}\"></div>`;
+                        html_element = `<div class=\"control-element\" id=\"${element_name}\">`
+
+                        html_element += PROJECT.export_html_element(element);
+
+                        html_element += `</div>`;
                         css_element = `#${element_name}{left:${element.fields.x.value}%;top:${element.fields.y.value}%;height:${element.fields.size.value}cqmin;aspect-ratio:${aspect_ratio};}`;
                     }
                     else
                     {
-                        html_element = `<div class=\"control-element\" id=\"${element_name}\"></div>`;
+                        html_element = `<div class=\"control-element\" id=\"${element_name}\">`;
+
+                        html_element += PROJECT.export_html_element(element);
+
+                        html_element += `</div>`;
                         css_element = `\n#${element_name}\n{\n\tleft:${element.fields.x.value}%;\n\ttop:${element.fields.y.value}%;\n\theight:${element.fields.size.value}cqmin;\naspect-ratio:${aspect_ratio};\n}\n`;
                     }
 
@@ -641,7 +698,7 @@ class PROJECT {
                 }
             }
 
-            html_file += "</div></body></html>";
+            // html_file += "</div></body></html>";
 
             files.push([controller_name, html_file, css_file]);
         }
@@ -653,32 +710,33 @@ class PROJECT {
     {
         let html_text = "";
 
-        let css_text = `
-            html, body {
-                margin: 0;
-                width: 100%;
-                height: 100%;
-                background-color: #0000ff; /* il blu arriva fino ai bordi, sotto notch e home indicator */
-            }
+        // let css_text = `
+        //     html, body {
+        //         margin: 0;
+        //         width: 100%;
+        //         height: 100%;
+        //         background-color: #0000ff; /* il blu arriva fino ai bordi, sotto notch e home indicator */
+        //     }
 
-            /* Contenitore = solo area sicura */
-            .${CONST.phone_frame_controller_viewport_class} {
-                position: fixed;
-                top:    env(safe-area-inset-top, 0px);
-                right:  env(safe-area-inset-right, 0px);
-                bottom: env(safe-area-inset-bottom, 0px);
-                left:   env(safe-area-inset-left, 0px);
-                overflow: hidden;
-                touch-action: none;
-                container-type: size; /* abilita le unità cqw / cqh / cqmin */
-            }
+        //     /* Contenitore = solo area sicura */
+        //     .${CONST.phone_frame_controller_viewport_class} {
+        //         position: fixed;
+        //         top:    env(safe-area-inset-top, 0px);
+        //         right:  env(safe-area-inset-right, 0px);
+        //         bottom: env(safe-area-inset-bottom, 0px);
+        //         left:   env(safe-area-inset-left, 0px);
+        //         overflow: hidden;
+        //         touch-action: none;
+        //         container-type: size; /* abilita le unità cqw / cqh / cqmin */
+        //     }
 
-            .control-element {
-                position: absolute;
-                width: auto;
-                background-color: brown;
-            }
-        `.replace(/\s+/g, " ");
+        //     .control-element {
+        //         position: absolute;
+        //         width: auto;
+        //         background-color: brown;
+        //     }
+        // `.replace(/\s+/g, " ");
+        let css_text = "";
 
         const controller = this.CURRENT_PROJ.controllers[controller_name];
         let minimized = false;
@@ -710,15 +768,22 @@ class PROJECT {
                     aspect_ratio = element.properties["aspect-ratio"];
                 }
 
-
                 if (minimized)
                 {
-                    html_element = `<div class=\"control-element\" id=\"${element_name}\"></div>`;
+                    html_element = `<div class=\"control-element\" id=\"${element_name}\">`;
+
+                    html_element += PROJECT.export_html_element(element);
+
+                    html_element += `</div>`;
                     css_element = `#${element_name}{left:${element.fields.x.value}%;top:${element.fields.y.value}%;height:${element.fields.size.value}cqmin;aspect-ratio:${aspect_ratio};}`;
                 }
                 else
                 {
-                    html_element = `<div class=\"control-element\" id=\"${element_name}\"></div>`;
+                    html_element = `<div class=\"control-element\" id=\"${element_name}\">`
+
+                    html_element += PROJECT.export_html_element(element);
+
+                    html_element += `</div>`;
                     css_element = `\n#${element_name}\n{\n\tleft:${element.fields.x.value}%;\n\ttop:${element.fields.y.value}%;\n\theight:${element.fields.size.value}cqmin;\naspect-ratio:${aspect_ratio};\n}\n`;
                 }
 
@@ -728,6 +793,100 @@ class PROJECT {
         }
 
         return [html_text, css_text];
+    }
+
+    static export_html_element(element)
+    {
+        const f = element.fields;
+
+        if (element.type === this.TYPES.BUTTON)
+        {
+            const id = f.id.value;
+            const text = f["text displayed"].value;
+            return `
+                <button id="${id}" class="type-btn style-btn">
+                    <span class="btn-label">${text}</span>
+                </button>
+            `;
+        }
+        else if (element.type === this.TYPES.SLIDER)
+        {
+            const id = f.id.value;
+            const label = f["text displayed"].value;
+            const min = f["min value"].value;
+            const max = f["max value"].value;
+            const val = f["default value"].value;
+            const forward = f.sync.value === true || f.sync.value === "true";
+
+            return `
+                <div class="control-slider-box">
+                    <label for="${id}">${label}: <span id="${id}_sliderDisplay" class="type-slider-label">${val}</span></label>
+                    <div class="slider-wrapper">
+                        <input type="range" id="${id}" class="type-slider" min="${min}" max="${max}" value="${val}" data-forward="${forward}">
+                    </div>
+                </div>
+            `;
+        }
+        else if (element.type === this.TYPES.CHECKBOX)
+        {
+            const id = f.id.value;
+            const label = f["text displayed"].value;
+            const checked = (f["default value"].value === true || f["default value"].value === "true") ? "checked" : "";
+            const forward = f.sync.value === true || f.sync.value === "true";
+
+            return `
+                <label class="checkbox-switch">
+                    <span class="checkbox-label">${label}</span>
+                    <span class="checkbox-slider-wrapper">
+                        <input class="type-checkbox" type="checkbox" id="${id}" ${checked} data-forward="${forward}">
+                        <span class="checkbox-slider"></span>
+                    </span>
+                </label>
+            `;
+        }
+        else if (element.type === this.TYPES.RADIO_BUTTON)
+        {
+            const groupId = f.id.value;
+            const groupName = f.name.value;
+            const options = f.options.value;
+
+            let optionsHtml = "";
+            options.forEach((optText, index) => {
+                const checked = index === 0 ? "checked" : "";
+                optionsHtml += `
+                    <label class="radio-option">
+                        <input id="${groupId}_${index}" class="type-radio-button" type="radio" name="${groupName}" value="${optText}" ${checked}>
+                        <span class="radio-mark"></span>
+                        <span class="radio-label">${optText}</span>
+                    </label>
+                `;
+            });
+
+            return `<div id="${groupId}" class="type-radio-group radio-group" data-forward="true">${optionsHtml}</div>`;
+        }
+        else if (element.type === this.TYPES.DPAD)
+        {
+            return `
+                <div class="dpad">
+                    <button id="${f.up.value}" class="dpad-btn up" aria-label="Up">${f.up.text_displayed}</button>
+                    <button id="${f.left.value}" class="dpad-btn left" aria-label="Left">${f.left.text_displayed}</button>
+                    <div class="dpad-center"></div>
+                    <button id="${f.right.value}" class="dpad-btn right" aria-label="Right">${f.right.text_displayed}</button>
+                    <button id="${f.down.value}" class="dpad-btn down" aria-label="Down">${f.down.text_displayed}</button>
+                </div>
+            `;
+        }
+        else if (element.type === this.TYPES.ANALOG_STICK)
+        {
+            const id = f.id.value;
+            return `
+                <div id="${id}" class="type-analog-stick analog-stick-base">
+                    <div id="${id}_knob" class="analog-stick-knob"></div>
+                </div>
+            `;
+        }
+
+        return "";
     }
 
     static import_project(project_json)
@@ -996,6 +1155,8 @@ function on_cross_section_header(event)
     PROJECT.remove_group(UI.current_page.id, section.id);
 
     section.remove();
+
+    update_simulator_phone(UI.current_page.id);
 }
 
 function on_drag_section(event)
@@ -1330,6 +1491,69 @@ function aspect_ratio_option_selection(event)
     editor_simulator_phone_frame_container.classList.add(value_option);
 }
 
+function setup_editor_page_section_controller_settings(editor_page)
+{
+    const checkbox_device_orientation = document.getElementById(CONST.checkbox_device_orientation_id + editor_page.id);
+    checkbox_device_orientation.addEventListener("click", (event) =>
+    {
+        const checkbox = checkbox_device_orientation.children[0];
+        const controller = PROJECT.CURRENT_PROJ.controllers[editor_page.id];
+        controller.settings.device_orientation = checkbox.checked;
+    });
+
+    const checkbox_device_motion = document.getElementById(CONST.checkbox_device_motion_id + editor_page.id);
+    checkbox_device_motion.addEventListener("click", (event) => 
+    {
+        const checkbox = checkbox_device_orientation.children[0];
+        const controller = PROJECT.CURRENT_PROJ.controllers[editor_page.id];
+        controller.settings.device_motion = checkbox.checked;
+    });
+
+    // const checkbox_orientation = document.getElementById(CONST.checkbox_orientation_id + editor_page.id);
+    // checkbox_orientation.addEventListener("click", (event) =>
+    // {
+    //     const checkbox = checkbox_orientation.children[0];
+    //     const controller = PROJECT.CURRENT_PROJ.controllers[editor_page.id];
+    //     if (checkbox.checked)
+    //     {
+    //         controller.settings.orientation = "portrait";
+    //     }
+    //     else
+    //     {
+    //         controller.settings.orientation = "landscape";
+    //     }
+
+    //     update_simulator_orientation(editor_page.id);
+    // });
+
+    const button_toggle_orientation = document.getElementById(CONST.button_toggle_orientation_id + editor_page.id);
+    button_toggle_orientation.addEventListener("click", (event) =>
+    {
+        const orientation_label = button_toggle_orientation.children[1];
+
+        const controller = PROJECT.CURRENT_PROJ.controllers[editor_page.id];
+
+        if (button_toggle_orientation.dataset.orientation === "landscape")
+        {
+            button_toggle_orientation.dataset.orientation = "portrait";
+            controller.settings.orientation = "portrait";
+            orientation_label.textContent = "Portrait";
+
+            button_toggle_orientation.classList.remove("is-landscape");
+        }
+        else
+        {
+            button_toggle_orientation.dataset.orientation = "landscape";
+            controller.settings.orientation = "landscape";
+            orientation_label.textContent = "Landscape";
+
+            button_toggle_orientation.classList.add("is-landscape");
+        }
+
+        update_simulator_orientation(editor_page.id);
+    });
+}
+
 function setup_editor_page(editor_page)
 {
     const sections = editor_page.querySelectorAll(".editor-page-section");
@@ -1342,6 +1566,29 @@ function setup_editor_page(editor_page)
         const editor_section_header = section.children[0];
         editor_section_header.addEventListener("click", on_section_header);
     }
+
+    // T: Setup fo editor page section settings ids (START)
+    if (sections.length > 0)
+    {
+        // T: NOTE I will assume that the first section is the settings section.
+        const settings_section = sections[0];
+        const settings_section_content = settings_section.children[1];
+
+        const checkbox_device_orientation = settings_section_content.children[0];
+        checkbox_device_orientation.id = CONST.checkbox_device_orientation_id + editor_page.id;
+
+        const checkbox_device_motion = settings_section_content.children[1];
+        checkbox_device_motion.id = CONST.checkbox_device_motion_id + editor_page.id;
+
+        // const checkbox_orientation = settings_section_content.children[2];
+        // checkbox_orientation.id = CONST.checkbox_orientation_id + editor_page.id;
+        const button_toggle_orientation = settings_section_content.children[2];
+        button_toggle_orientation.id = CONST.button_toggle_orientation_id + editor_page.id;
+
+        // T: Setup the editor part for the controller settings
+        setup_editor_page_section_controller_settings(editor_page);
+    }
+    // T: Setup fo editor page section settings ids (END)
 
     const editor_page_buttons = editor_page.querySelector(".editor-page-buttons");
 
@@ -1375,7 +1622,6 @@ function setup_editor_page(editor_page)
         aspect_ratio_selector.addEventListener("input", aspect_ratio_option_selection);
         // T: Attach the event listener for selection of aspect-ratio (END)
     }
-
 }
 
 function create_editor_page(page_id)
@@ -1508,7 +1754,7 @@ function create_element(controller_id, group_id, el_id, type_element, section)
 
             text_field.value = field.value;
 
-            text_field.addEventListener("change", (event) => {
+            text_field.addEventListener("input", (event) => {
                 PROJECT.update(controller_id, group_id, el_id);
 
                 update_simulator_phone(controller_id);
@@ -1677,6 +1923,42 @@ function generate_ui_from_project()
         console.log(controller_html);
 
         const controller_content = controller_html.querySelector("." + CONST.controller_content_class);
+
+        // T: Setup the UI based on the settings part of this controller (START)
+        const settings = controller.settings;
+        let checkbox;
+
+        const checkbox_device_motion = document.getElementById(CONST.checkbox_device_motion_id + controller_id);
+        checkbox = checkbox_device_motion.children[0];
+        checkbox.checked = settings.device_motion;
+        
+        const checkbox_device_orientation = document.getElementById(CONST.checkbox_device_orientation_id + controller_id);
+        checkbox = checkbox_device_orientation.children[0];
+        checkbox.checked = settings.device_orientation;
+
+        // const checkbox_orientation = document.getElementById(CONST.checkbox_orientation_id + controller_id);
+        // checkbox = checkbox_orientation.children[0];
+        // if (settings.orientation === "portrait")
+        // {
+        //     checkbox.checked = true;
+        // }
+        // else
+        // {
+        //     checkbox.checked = false;
+        // }
+
+        const button_toggle_orientation = document.getElementById(CONST.button_toggle_orientation_id + editor_page.id);
+        if (settings.orientation === "landscape")
+        {
+            button_toggle_orientation.dataset.orientation = "landscape";
+            button_toggle_orientation.classList.add("is-landscape");
+        }
+        else
+        {
+            button_toggle_orientation.dataset.orientation = "portrait";
+            button_toggle_orientation.classList.remove("is-landscape");
+        }
+        // T: Setup the UI based on the settings part of this controller (END)
 
         for(const group_id of controller.groups_order)
         {
@@ -1898,7 +2180,8 @@ function render_simulator_phone()
 
 // T: This function is necessary only because we aren't rebuilding from zero the entire
 // Iframe each time we update it, so we expect that something is already settled down.
-function setup_simulator_phone(controller_id)
+// T: TODO This is the legacy method of the editor
+function setup_simulator_phone2(controller_id)
 {
     // T: DEBUG
     console.log(CONST.editor_simulator_phone_frame_id + controller_id);
@@ -1907,6 +2190,33 @@ function setup_simulator_phone(controller_id)
 
     let html = `<!DOCTYPE html>\n<html lang=\"en\"><head><meta charset=\"UTF-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover\"><title>BombTest</title><script src=\"eruda.js\"></script><script src=\"test_interact.js\"></script><style id="dynamic-styles"></style></head><body><div class=\"${CONST.phone_frame_controller_viewport_class}\">`;
     html += "</div></body></html>";
+
+    iframe.srcdoc = html;
+
+    iframe.addEventListener("load", () => {
+        update_simulator_phone(controller_id);
+    });
+}
+
+function setup_simulator_phone(controller_id)
+{
+    const iframe = document.getElementById(CONST.editor_simulator_phone_frame_id + controller_id);
+
+    let html = `<!DOCTYPE html>
+    <html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+        <title>BombSimulatorPhone</title>
+        <link rel="stylesheet" href="controller_base.css">
+        <style id="dynamic-styles"></style>
+        <script src="eruda.js"></script>
+        <script src="test_interact.js"></script>
+    </head>
+    <body>
+        <div class="${CONST.phone_frame_controller_viewport_class}"></div>
+    </body>
+    </html>`;
 
     iframe.srcdoc = html;
 
@@ -1945,6 +2255,29 @@ function update_simulator_phone(controller_id)
 
     // T: DEBUG
     console.log(style_tag);
+}
+
+function update_simulator_orientation(controller_id)
+{
+    // T: Retrieve the orientation of the controller
+    const orientation = PROJECT.CURRENT_PROJ.controllers[controller_id].settings.orientation;
+
+    // T: DEBUG
+    console.log(orientation);
+
+    const frame_container = document.getElementById(CONST.editor_simulator_phone_frame_container_id + controller_id);
+    const frame_borders = frame_container.parentElement;
+
+    if (orientation === "landscape")
+    {
+        frame_container.classList.remove(CONST.phone_frame_controller_orientation);
+        frame_borders.classList.remove(CONST.phone_frame_controller_orientation);
+    }
+    else
+    {
+        frame_container.classList.add(CONST.phone_frame_controller_orientation);
+        frame_borders.classList.add(CONST.phone_frame_controller_orientation);
+    }
 }
 
 function save_project(event)

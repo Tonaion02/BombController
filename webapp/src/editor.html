@@ -106,7 +106,7 @@
                             <div class="simple-button">+ d-pad</div>
                         </div>
 
-                        <div class="editor-page-section">
+                        <div class="editor-page-section editor-page-section-controller-settings">
                             <div class="editor-page-section-header open">
                                 <span class="editor-page-section-header-arrow open">▶</span>
                                 <span class="editor-page-section-header-title">Settings</span>
@@ -118,9 +118,27 @@
                                 </div>
 
                                 <div class="simple-checkbox">
-                                    <input type="checkbox" name="device_motion" checked>
+                                    <input type="checkbox" name="device_motion">
                                     <label for="device_motion">capture device motion</label>
                                 </div>
+
+                                <!-- <div class="simple-checkbox">
+                                    <input type="checkbox" name="orientation">
+                                    <label for="orientation">orientation</label>
+                                </div> -->
+
+                                <button id="btn-toggle-orientation" class="orientation-toggle-btn is-landscape" type="button" data-orientation="landscape" aria-label="Controller orientation">
+                                    <svg class="phone-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <!-- Phone outer frame (centered in 24x24 so -90deg rotation never clips) -->
+                                        <rect x="6" y="2" width="12" height="20" rx="2.5" ry="2.5"></rect>
+                                        <!-- Top speaker -->
+                                        <line x1="10.5" y1="5" x2="13.5" y2="5"></line>
+                                        <!-- Bottom home indicator -->
+                                        <line x1="10" y1="19" x2="14" y2="19"></line>
+                                    </svg>
+                                    <span class="orientation-label">Landscape</span>
+                                </button>
+
                             </div>
                         </div>
 
@@ -132,16 +150,16 @@
                     <div class="editor-simulator">
                         <div class="editor-simulator-aspect-ratio-selector">
                             <label class="label-aspect-ratio-selector">Aspect Ratio</label>
-                            <select class="aspect-ratio-selector" name="aspect-ratio" data-aspect_ratio="aspect-ratio-18-9">
-                                <option class="aspect-ratio-option" value="aspect-ratio-18-9"selected>18:9(Pixel 2 XL, Redmi Note 5)</option>
-                                <option class="aspect-ratio-option" value="aspect-ratio-IPhoneSE">16:9(IPhoneSE)</option>
+                            <select class="aspect-ratio-selector" name="aspect-ratio" data-aspect_ratio="aspect-ratio-IPhoneSE">
+                                <option class="aspect-ratio-option" value="aspect-ratio-IPhoneSE"selected>16:9(IPhoneSE)</option>
+                                <option class="aspect-ratio-option" value="aspect-ratio-18-9">18:9(Pixel 2 XL, Redmi Note 5)</option>
                                 <option class="aspect-ratio-option" value="aspect-ratio-19_5-9">19.5:9(iPhone 12-16)</option>
                                 <option class="aspect-ratio-option" value="aspect-ratio-20-9">20:9(S20)</option>
                             </select>
                         </div>
                         <div class="editor-simulator-phone">
                             <div class="editor-simulator-phone-frame-borders">
-                                <div class="editor-simulator-phone-frame-container aspect-ratio-18-9">
+                                <div class="editor-simulator-phone-frame-container aspect-ratio-IPhoneSE">
                                     <iframe class="editor-simulator-phone-frame" src="test_perfect_placement.html"></iframe>
                                 </div>
                             </div>

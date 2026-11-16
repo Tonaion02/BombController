@@ -9,6 +9,7 @@ export const CONST = Object.freeze({
     type_dpad_area: 'dpad',
     type_dpad_btn: 'dpad-btn',
     type_analog_stick: "type-analog-stick",
+    type_orientation: 'type-orientation',
     type_device_rotation: "type-device-rotation",
     type_device_acceleration: "type-device-acceleration",
 
@@ -31,5 +32,9 @@ export const CONST = Object.freeze({
     remote_vibrate_category: "remote_vibrate",
     change_controller_category: "change_controller",
 
-    controller_root_div_id: "controller-root"
+
+    controller_root_div_id: "controller-root",
+    controller_viewport_class: "controller-viewport",
+    dyncamic_style_tag_id: "dynamic-styles",
+    rotate_overlay_id: "rotate-overlay",
 });
