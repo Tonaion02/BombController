@@ -45,8 +45,8 @@
     - [x] Start implementing the analog stick
     - [x] Fix the analog stick
     - [x] Check Touch Events API and Pointer Events API to handle multiple inputs contemporary
-    - [ ] Implement a mechanism that fix the orientation of the webapp(even if you rotate the phone, web-elements doesn't change orientation)
-    - [ ] Implement fixed controller orientation
+    - [x] **Discarded for now** Implement a mechanism that fix the orientation of the webapp(even if you rotate the phone, web-elements doesn't change orientation)
+    - [ ] Implement fixed controller orientation(This means that we set the controller orientation directly from the editor and there is only one for each controller).
     - [ ] Pass to a PWA(Progressive WebApp)
     - [ ] For how message dispatching is handled, it's not possible to receive a message that isn't sent on a specific subject beside input.*.
     - [x] Give the possibility to forward messages of some button click... for multiple reasons.
@@ -110,23 +110,28 @@
             - [x] Implement the export in html and css.
             - [x] Try to import a saved project.
             - [x] Try to put online this editor(github pages), to test it in multiple situations.
-        - Implement the version with perfect percentage placement:
+        - Implement the version with perfect placement:
             - [x] Investigate on how to realize this version of the editor.
             - [x] Implement an example in a separate .html and .css.
             - [x] Embed a phone simulator in the editor.
             - [ ] Store in the indexDB the last project that you are working on.
-            - [x] Implement classical elements of controller in the editor.
-            - [ ] Export with perfect placement and classical elements on a real phone.
-            - [ ] Start thinking on how to add new elements to the editor.
+            - [x] Make the editor "composable"/"generic" as possible. There are basic elements that are offered by the editor that are used to characterize an element of a controller, so it's not necessary in the majority of cases to generate 
+            - [x] Implement the generation of HTML and CSS for classical elements of the Web Controller.
+            - [x] Export with perfect placement and classical elements on a real phone.
+            - [ ] Work on the code to make really easy to add new elements for Web Controllers.
+            - [ ] Work on the code to makre really easy to add new elements for the editor.
+            - [ ] Obtain resizable sections of the editor, in particular the editor for fields of the controller and the phone simulator.
+            - [ ] Investigate what is the easiest way to implement zoom-in and zoom-out for a section of the editor.
+            - [ ] Re-organize the architecture of the editor, now needs to be based on the Command pattern.
+            So basically every action that is taken in the editor will be considered an action, stored in a stack of limited size.
             - Add to the editor a section where you can manage projects and controllers:
                 - [ ] Add a side page of the editor where you can handle this.
                 - [ ] Add the possibility to visualize the project(visualize controllers, their elements and etc.).
             - Better phone simulator:
                 - [x] Implement in it the possibility to choose between different aspect ratios of devices.
-                - [ ] Implement in it the possibility to choose between different model of phones.
                 - [x] Mime real dimension of phones from reality in the simulator.
                 - [x] Support different aspect-ratios.
-                - [ ] Support different orientation of the phone.
+                - [x] Support different orientation of the phone.
                 - [x] Make this phone simulator a device simulator with the possibility to show how fits on different devices.
                 - [ ] Support editing in the simulator.
         - Obtain a better style for the web editor:

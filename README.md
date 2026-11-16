@@ -42,3 +42,11 @@ npm start_secure
 ```
 
 Open the Unity project BombController and start the game. All the other things of setup are done by Unity.
+
+## Export the project like Unity Package
+
+It's possible to export the package like a unity package going directly in the section "Tools" of Unity and selecting "Export NATS Package".
+
+The exported package can directly imported in any Unity Project.
+
+*Temporary: you will need to create two empty objects and put on them the script for ProcessWebSocker and WebSocketHandler*.

@@ -1,12 +1,3 @@
-// T: TODO We have a serious problem with structure of JSON(in particular how elements are placed in that).
-// The current representation is very good to rebuild the UI from the JSON when you import the project,
-// but it's not really good when you try to retrieve an element that isn't in the original group(when we
-// change the group where the element is placed, I can't easily update in which group the element is placed).
-// It's probably better to not insert in the group also the element, but to store elements in a flat
-// hashmap in the controller, so it's really easy once we know the controller_id and the element id to retrieve
-// the element. There is also the possibility to insert in the HTML of the Element the group, but then, each
-// time we change this order we need also to update the HTML in this way. We need to think really good to this.
-
 // T: TODO Investigate the incorrect use of "for" property of label
 // T: TODO Remove animations from highligh side
 // T: TODO Add on the top the possibiltiy to specify a name for the project?
@@ -20,6 +11,7 @@ import { Vector2 } from './vector2.js';
 
 
 
+// T: TODO Re-Organize a little bit constants.
 const CONST =
 {
     tab_header_id: "tab-header",
@@ -42,8 +34,11 @@ const CONST =
     generic_element_title_id: "title_generic_element_hidden",
     cross_generic_element_id: "cross_generic_element_hidden",
 
+    // T: This need to be completed by the id of the controller
     checkbox_device_orientation_id: "device_orientation_",
+    // T: This need to be completed by the id of the controller
     checkbox_device_motion_id: "device_motion_",
+    // T: This need to be completed by the id of the controller
     checkbox_orientation_id: "orientation_",
 
     simple_textbox_id: "simple_textbox_hidden",
@@ -54,6 +49,7 @@ const CONST =
     // T: This need to be completed by the id of the controller
     editor_simulator_phone_frame_id: "editor_simulator_phone_frame_",
     editor_simulator_phone_frame_class: "editor-simulator-phone-frame",
+    // T: This need to be completed by the id of the controller
     editor_simulator_phone_frame_container_id: "editor_simulator_phone_frame_container_",
     editor_simulator_phone_frame_container_class: "editor-simulator-phone-frame-container",
     aspect_ratio_selector_class: "aspect-ratio-selector",
@@ -428,48 +424,25 @@ class PROJECT {
     {
         const controller = this.CURRENT_PROJ.controllers[controller_id];
 
-        // T: DEBUG
-        // console.log(controller.groups_order);
-
         const index_to_move = controller.groups_order.indexOf(group_id_to_move);
         const index_where_to_move = controller.groups_order.indexOf(group_id_where_to_move);
 
         const group_to_remove = controller.groups_order[index_to_move];
         controller.groups_order.splice(index_to_move, 1);
         controller.groups_order.splice(index_where_to_move, 0, group_to_remove);
-
-        // T: DEBUG
-        // console.log(controller.groups_order);
     }
 
     static move_el(controller_id, el_id_to_move, el_id_where_to_move, group_id_from, group_id_to)
     {
         const controller = this.CURRENT_PROJ.controllers[controller_id];
 
-        // T: DEBUG
-        console.log(controller);
-
-        // const index_group_from = controller.groups_order.indexOf(group_id_from);
-        // const index_group_to = controller.groups_order.indexOf(group_id_to);
-
         const group_from = controller.groups[group_id_from];
         const group_to = controller.groups[group_id_to];
-
-        // T: DEBUG
-        console.log(group_from);
-        console.log(group_to);
 
         const index_el_to_move = group_from.elems_order.indexOf(el_id_to_move);
         const index_el_where_to_move = group_to.elems_order.indexOf(el_id_where_to_move);
 
         const el_to_move = group_from.elems[el_id_to_move];
-        const el_where_to_move = group_to.elems[el_id_where_to_move];
-
-        // T: DEBUG
-        // console.log(index_el_to_move);
-        // console.log(index_el_where_to_move);
-        console.log(el_to_move);
-        console.log(el_where_to_move);
 
         group_from.elems_order.splice(index_el_to_move, 1);
         delete group_from.elems[el_id_to_move];
@@ -481,13 +454,7 @@ class PROJECT {
     {
         const controller = this.CURRENT_PROJ.controllers[controller_id];
 
-        // T: DEBUG
-        console.log(controller);
-
         const group = controller.groups[group_id];
-    
-        // T: DEBUG
-        console.log(group);
 
         const index_el_to_move = group.elems_order.indexOf(el_id_to_move);
         const index_el_where_to_move = group.elems_order.indexOf(el_id_where_to_move);
@@ -503,17 +470,17 @@ class PROJECT {
         const controller = this.CURRENT_PROJ.controllers[controller_id];
 
         // T: DEBUG
-        console.log(controller);
+        // console.log(controller);
 
         const group = controller.groups[group_id];
 
         // T: DEBUG
-        console.log(group);
+        // console.log(group);
 
         const element = group.elems[el_id];
 
         // T: DEBUG
-        console.log(element);
+        // console.log(element);
 
         const html_element = document.getElementById(el_id);
 
@@ -591,37 +558,9 @@ class PROJECT {
 
         const controllers = this.CURRENT_PROJ.controllers;
         let css_text = "";
-        // let css_text = `
-        //     html, body {
-        //         margin: 0;
-        //         width: 100%;
-        //         height: 100%;
-        //         background-color: #00ff00; /* il blu arriva fino ai bordi, sotto notch e home indicator */
-        //     }
-
-        //     /* Contenitore = solo area sicura */
-        //     .${CONST.phone_frame_controller_viewport_class} {
-        //         position: fixed;
-        //         top:    env(safe-area-inset-top, 0px);
-        //         right:  env(safe-area-inset-right, 0px);
-        //         bottom: env(safe-area-inset-bottom, 0px);
-        //         left:   env(safe-area-inset-left, 0px);
-        //         overflow: hidden;
-        //         touch-action: none;
-        //         container-type: size; /* abilita le unità cqw / cqh / cqmin */
-        //         background-color: #0000ff;
-        //     }
-
-        //     .control-element {
-        //         position: absolute;
-        //         width: auto;
-        //         background-color: brown;
-        //     }
-        // `.replace(/\s+/g, " ");
 
         for(const [controller_name, controller] of Object.entries(controllers))
         {
-            // let html_text = `<!DOCTYPE html>\n<html lang=\"en\"><head><meta charset=\"UTF-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover\"><title>BombTest</title><script src=\"eruda.js\"></script><script src=\"test_interact.js\"></script><link rel=\"stylesheet\" href=\"${controller_name}.css\"></head><body><div class=\"${CONST.phone_frame_controller_viewport_class}\">`;
             let html_text = "";
 
             if (controller.settings.device_orientation)
@@ -698,8 +637,6 @@ class PROJECT {
                 }
             }
 
-            // html_file += "</div></body></html>";
-
             files.push([controller_name, html_file, css_file]);
         }
 
@@ -709,33 +646,6 @@ class PROJECT {
     static export_controller(controller_name)
     {
         let html_text = "";
-
-        // let css_text = `
-        //     html, body {
-        //         margin: 0;
-        //         width: 100%;
-        //         height: 100%;
-        //         background-color: #0000ff; /* il blu arriva fino ai bordi, sotto notch e home indicator */
-        //     }
-
-        //     /* Contenitore = solo area sicura */
-        //     .${CONST.phone_frame_controller_viewport_class} {
-        //         position: fixed;
-        //         top:    env(safe-area-inset-top, 0px);
-        //         right:  env(safe-area-inset-right, 0px);
-        //         bottom: env(safe-area-inset-bottom, 0px);
-        //         left:   env(safe-area-inset-left, 0px);
-        //         overflow: hidden;
-        //         touch-action: none;
-        //         container-type: size; /* abilita le unità cqw / cqh / cqmin */
-        //     }
-
-        //     .control-element {
-        //         position: absolute;
-        //         width: auto;
-        //         background-color: brown;
-        //     }
-        // `.replace(/\s+/g, " ");
         let css_text = "";
 
         const controller = this.CURRENT_PROJ.controllers[controller_name];
@@ -912,7 +822,7 @@ window.PROJECT = PROJECT;
 function on_click_tab(event)
 {
     // T: DEBUG
-    console.log(event);
+    // console.log(event);
 
     // T: TODO It will be necessary to find another solution to generate
     // only the event for when is clicked the close tab and not the rest
@@ -937,12 +847,12 @@ function on_click_tab(event)
     }
 }
 
-// T: TODO Investigate why when I change the new selected tab, it needs some time
+// T: TODO OPT Investigate why when I change the new selected tab, it needs some time
 // to update in the UI it.
 function on_close_tab(event)
 {
     // T: DEBUG
-    console.log(event);
+    // console.log(event);
 
     const closed_tab = event.target.closest("." + CONST.tab_controller);
     closed_tab.remove();
@@ -964,7 +874,7 @@ function on_close_tab(event)
 function on_drag_tab(event)
 {
     // T: DEBUG
-    console.log(event);
+    // console.log(event);
 
     INPUT_STATE.grabbed_type = DRAG_TYPE.TAB;
 
@@ -982,7 +892,7 @@ function on_drag_tab(event)
 function on_drag_end_tab(event)
 {
     // T: DEBUG
-    console.log(event);
+    // console.log(event);
 
     // T: Filter when the type of the element is dragged 
     if (INPUT_STATE.grabbed_type != DRAG_TYPE.TAB)
@@ -1033,7 +943,7 @@ function on_drag_end_tab(event)
 function on_drag_over_tab(event)
 {
     // T: DEBUG
-    console.log(event);
+    // console.log(event);
 
     // T: Filter when the type of the element is dragged 
     if (INPUT_STATE.grabbed_type != DRAG_TYPE.TAB)
@@ -1083,38 +993,6 @@ function on_drag_over_tab(event)
     {
         last_tab.classList.add("right_highlight_side");
     }
-
-    // T: DEBUG
-    console.log(`x: ${x}`);
-}
-
-// T: TODO Rename this function
-function create_tab2(controller_id)
-{
-    const tab_header_div = document.getElementById(CONST.tab_header_id);
-    const new_tab = tab_header_div.children[0].cloneNode(true);
-    new_tab.classList.remove("selected");
-
-    // T: TODO Probably there is the necessity to pass also the title of the tab...
-    new_tab.children[0].textContent = controller_id;
-    new_tab.title = controller_id;
-
-    const new_button = tab_header_div.children[tab_header_div.children.length - 1];
-    tab_header_div.insertBefore(new_tab, new_button);
-
-    create_tab(new_tab, controller_id);
-    create_editor_page(controller_id);
-}
-
-// T: TODO In this case we will add a new potential controller to the project.
-function new_tab(event)
-{
-    // T: DEBUG
-    console.log("new tab pressed.");
-
-    const new_controller_id = PROJECT.new_controller();
-
-    create_tab2(new_controller_id);
 }
 
 function on_section_header(event)
@@ -1161,9 +1039,6 @@ function on_cross_section_header(event)
 
 function on_drag_section(event)
 {
-    // T: DEBUG
-    console.log(event);
-
     INPUT_STATE.grabbed_type = DRAG_TYPE.SECTION_CONTENT;
 
     const grabbed_section = event.target.closest("." + CONST.section_class);
@@ -1173,9 +1048,6 @@ function on_drag_section(event)
 
 function on_drag_over_section(event)
 {
-    // T: DEBUG
-    // console.log(event);
-
     if (INPUT_STATE.grabbed_type != DRAG_TYPE.SECTION_CONTENT)
     {
         // T: DEBUG
@@ -1189,9 +1061,6 @@ function on_drag_over_section(event)
         event.preventDefault();
     }
 
-    // T: DEBUG
-    console.log("on_drag_over_section");
-
     const controller_content = UI.current_page.querySelector("." + CONST.controller_content_class);
 
     // T: Clear the border highligthing (START)
@@ -1202,9 +1071,6 @@ function on_drag_over_section(event)
     // T: Clear the border highligthing (END)
 
     const section = event.currentTarget;
-
-    // T: DEBUG
-    console.log(section);
 
     section.classList.add("top_highligth");
 }
@@ -1248,9 +1114,6 @@ function on_drag_drop_section(event)
 
 function on_drag_leave_section(event)
 {
-    // T: DEBUG
-    console.log(event);
-
     if (INPUT_STATE.grabbed_type != DRAG_TYPE.SECTION_CONTENT)
     {
         // T: DEBUG
@@ -1281,10 +1144,6 @@ function on_drag_leave_section(event)
 
 function on_drag_container_element(event)
 {
-    // T: DEBUG
-    console.log(event);
-    console.log("on_drag_container_element");
-
     INPUT_STATE.grabbed_type = DRAG_TYPE.CONTAINER_ELEMENT;
 
     const grabbed_container = event.target.closest("." + CONST.scrollable_container_element_class);
@@ -1301,9 +1160,6 @@ function on_drag_container_element(event)
 
 function on_drag_over_container_element(event)
 {
-    // T: DEBUG
-    // console.log(event);
-
     if (INPUT_STATE.grabbed_type != DRAG_TYPE.CONTAINER_ELEMENT)
     {
         // T: DEBUG
@@ -1336,9 +1192,6 @@ function on_drag_over_container_element(event)
 
 function on_drag_drop_container_element(event)
 {
-    // T: DEBUG
-    console.log(event);
-
     if (INPUT_STATE.grabbed_type != DRAG_TYPE.CONTAINER_ELEMENT)
     {
         // T: DEBUG
@@ -1362,11 +1215,6 @@ function on_drag_drop_container_element(event)
 
     section_content.insertBefore(INPUT_STATE.grabbed_container_element, container_element_dropped);
 
-    // T: DEBUG
-    console.log(INPUT_STATE.grabbed_container_element);
-    console.log(container_element_dropped);
-    console.log(section);
-
     const el_id_to_move = INPUT_STATE.grabbed_container_element.id;
     const el_id_where_to_move = container_element_dropped.id;
     const group_id_to = section.id;
@@ -1387,9 +1235,6 @@ function on_drag_drop_container_element(event)
 
 function on_drag_leave_container_element(event)
 {
-    // T: DEBUG
-    console.log("on_drag_leave_container_element");
-
     if (INPUT_STATE.grabbed_type != DRAG_TYPE.CONTAINER_ELEMENT)
     {
         // T: DEBUG
@@ -1416,6 +1261,32 @@ function on_drag_leave_container_element(event)
 
 
 
+
+// T: TODO Rename this function
+function create_tab2(controller_id)
+{
+    const tab_header_div = document.getElementById(CONST.tab_header_id);
+    const new_tab = tab_header_div.children[0].cloneNode(true);
+    new_tab.classList.remove("selected");
+
+    // T: TODO Probably there is the necessity to pass also the title of the tab...
+    new_tab.children[0].textContent = controller_id;
+    new_tab.title = controller_id;
+
+    const new_button = tab_header_div.children[tab_header_div.children.length - 1];
+    tab_header_div.insertBefore(new_tab, new_button);
+
+    create_tab(new_tab, controller_id);
+    create_editor_page(controller_id);
+}
+
+// T: TODO In this case we will add a new potential controller to the project.
+function new_tab(event)
+{
+    const new_controller_id = PROJECT.new_controller();
+
+    create_tab2(new_controller_id);
+}
 
 function create_tab(tab_el, page_id)
 {
@@ -1462,24 +1333,13 @@ function setup_base_buttons_section(buttons)
 // directly to the HTML element selector class.
 function aspect_ratio_option_selection(event)
 {
-    // T: DEBUG
-    console.log("change_aspect_ratio_selection");
-    console.log(event);
-
     const selector = event.target;
     const selected_option = selector.options[selector.selectedIndex];
 
     const current_aspect_ratio_opt = selector.dataset.aspect_ratio;
     const value_option = selected_option.value;
 
-    // T: DEBUG
-    console.log(value_option);
-    console.log(current_aspect_ratio_opt);
-
     const editor_simulator_phone_frame_container = document.getElementById(CONST.editor_simulator_phone_frame_container_id + UI.current_page.id);
-
-    // T: DEBUG
-    console.log(editor_simulator_phone_frame_container);
 
     // T: Remove the precedence aspect-ratio class
     editor_simulator_phone_frame_container.classList.remove(current_aspect_ratio_opt);
@@ -1508,23 +1368,6 @@ function setup_editor_page_section_controller_settings(editor_page)
         const controller = PROJECT.CURRENT_PROJ.controllers[editor_page.id];
         controller.settings.device_motion = checkbox.checked;
     });
-
-    // const checkbox_orientation = document.getElementById(CONST.checkbox_orientation_id + editor_page.id);
-    // checkbox_orientation.addEventListener("click", (event) =>
-    // {
-    //     const checkbox = checkbox_orientation.children[0];
-    //     const controller = PROJECT.CURRENT_PROJ.controllers[editor_page.id];
-    //     if (checkbox.checked)
-    //     {
-    //         controller.settings.orientation = "portrait";
-    //     }
-    //     else
-    //     {
-    //         controller.settings.orientation = "landscape";
-    //     }
-
-    //     update_simulator_orientation(editor_page.id);
-    // });
 
     const button_toggle_orientation = document.getElementById(CONST.button_toggle_orientation_id + editor_page.id);
     button_toggle_orientation.addEventListener("click", (event) =>
@@ -1558,9 +1401,6 @@ function setup_editor_page(editor_page)
 {
     const sections = editor_page.querySelectorAll(".editor-page-section");
 
-    // T: DEBUG
-    console.log(sections);
-
     for (const section of sections)
     {
         const editor_section_header = section.children[0];
@@ -1580,8 +1420,6 @@ function setup_editor_page(editor_page)
         const checkbox_device_motion = settings_section_content.children[1];
         checkbox_device_motion.id = CONST.checkbox_device_motion_id + editor_page.id;
 
-        // const checkbox_orientation = settings_section_content.children[2];
-        // checkbox_orientation.id = CONST.checkbox_orientation_id + editor_page.id;
         const button_toggle_orientation = settings_section_content.children[2];
         button_toggle_orientation.id = CONST.button_toggle_orientation_id + editor_page.id;
 
@@ -1615,9 +1453,6 @@ function setup_editor_page(editor_page)
 
         // T: Attach the event listener for selection of aspect-ratio (START)
         const aspect_ratio_selector = editor_page.querySelector("." + CONST.aspect_ratio_selector_class);
-
-        // T: DEBUG
-        console.log(aspect_ratio_selector);
 
         aspect_ratio_selector.addEventListener("input", aspect_ratio_option_selection);
         // T: Attach the event listener for selection of aspect-ratio (END)
@@ -1654,7 +1489,6 @@ function create_section(setup_buttons, new_section_id)
     close_button.addEventListener("click", on_cross_section_header);
 
     let new_section_content = section_to_copy.children[1].cloneNode(false);
-    console.log(new_section_content);
 
     if (setup_buttons)
     {
@@ -1704,10 +1538,6 @@ function create_element(controller_id, group_id, el_id, type_element, section)
     // T: This function is called each time you click the cross.
     function on_cross_generic_element(event)
     {
-        // T: DEBUG
-        console.log(event);
-        console.log("on_cross_generic_element");
-
         PROJECT.remove_el(controller_id, group_id, el_id);
 
         html_element.remove();
@@ -1724,10 +1554,6 @@ function create_element(controller_id, group_id, el_id, type_element, section)
 
     for (const [field_name, field] of Object.entries(element.fields))
     {
-        // T: DEBUG
-        console.log(`${field_name}=`);
-        console.log(field);
-
         const html_field = document.getElementById(field.type).cloneNode(true);
 
         // T: Add in the generated html of the field the information that will 
@@ -1936,17 +1762,6 @@ function generate_ui_from_project()
         checkbox = checkbox_device_orientation.children[0];
         checkbox.checked = settings.device_orientation;
 
-        // const checkbox_orientation = document.getElementById(CONST.checkbox_orientation_id + controller_id);
-        // checkbox = checkbox_orientation.children[0];
-        // if (settings.orientation === "portrait")
-        // {
-        //     checkbox.checked = true;
-        // }
-        // else
-        // {
-        //     checkbox.checked = false;
-        // }
-
         const button_toggle_orientation = document.getElementById(CONST.button_toggle_orientation_id + editor_page.id);
         if (settings.orientation === "landscape")
         {
@@ -1991,11 +1806,11 @@ function generate_ui_from_project()
     }
 }
 
+// T: TODO More generic code between this method and new_element...
 function new_element_new_section(type_el)
 {
     const section = new_section(true);
-    // T: DEBUG
-    console.log(section);
+
     section.children[0].children[1].textContent = next_section();
     const section_content = section.children[1];
 
@@ -2044,9 +1859,6 @@ function new_element_new_section(type_el)
 // T: It's necessary to generate a new name for the option...
 function new_option_button(event)
 {
-    // T: DEBUG
-    console.log(event);
-
     const buttons_group = event.target.parentElement;
 
     const new_option = buttons_group.children[1].cloneNode(true);
@@ -2147,57 +1959,8 @@ function new_radio_buttons_section(event)
     new_element(PROJECT.TYPES.RADIO_BUTTON, event);
 }
 
-// T: OPT This function is really slow. Pratically it need to re-write the entirety
-// of html and css files for the virtual controller, then the result is charged 
-// in the Iframe, and this is done even if we changed a little detail of the controller.
-// We need to evaluate how much is slow, and how much is difficult to optimize this function.
-// Probably, only updating the edited virtual controllers is enough to not create problems
-// for performances.
-function render_simulator_phone()
-{
-    const iframes_content = PROJECT.export(false);
-
-    for (const iframe_content of iframes_content)
-    {
-        const controller_id = iframe_content[0];
-        const html_file = iframe_content[1];
-        const css_file = iframe_content[2];
-
-        const iframe = document.getElementById(CONST.editor_simulator_phone_frame_id + controller_id);
-
-        // T: DEBUG
-        console.log(iframe);
-
-        const full_doc = html_file.replace(
-            "</head>",
-            `<style>\n${css_file}\n</style>\n</head>`
-        );
-
-        // T: Directly update the iframe content
-        iframe.srcdoc = full_doc;
-    }
-}
-
 // T: This function is necessary only because we aren't rebuilding from zero the entire
 // Iframe each time we update it, so we expect that something is already settled down.
-// T: TODO This is the legacy method of the editor
-function setup_simulator_phone2(controller_id)
-{
-    // T: DEBUG
-    console.log(CONST.editor_simulator_phone_frame_id + controller_id);
-
-    const iframe = document.getElementById(CONST.editor_simulator_phone_frame_id + controller_id);
-
-    let html = `<!DOCTYPE html>\n<html lang=\"en\"><head><meta charset=\"UTF-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover\"><title>BombTest</title><script src=\"eruda.js\"></script><script src=\"test_interact.js\"></script><style id="dynamic-styles"></style></head><body><div class=\"${CONST.phone_frame_controller_viewport_class}\">`;
-    html += "</div></body></html>";
-
-    iframe.srcdoc = html;
-
-    iframe.addEventListener("load", () => {
-        update_simulator_phone(controller_id);
-    });
-}
-
 function setup_simulator_phone(controller_id)
 {
     const iframe = document.getElementById(CONST.editor_simulator_phone_frame_id + controller_id);
@@ -2211,7 +1974,6 @@ function setup_simulator_phone(controller_id)
         <link rel="stylesheet" href="controller_base.css">
         <style id="dynamic-styles"></style>
         <script src="eruda.js"></script>
-        <script src="test_interact.js"></script>
     </head>
     <body>
         <div class="${CONST.phone_frame_controller_viewport_class}"></div>
@@ -2238,15 +2000,15 @@ function update_simulator_phone(controller_id)
     const css_file = files[1];
 
     // T: DEBUG
-    console.log(html_file);
-    console.log(css_file);
+    // console.log(html_file);
+    // console.log(css_file);
 
     const iframe = document.getElementById(CONST.editor_simulator_phone_frame_id + controller_id);
     const iframe_doc = iframe.contentDocument;
     const viewport = iframe_doc.querySelector("." + CONST.phone_frame_controller_viewport_class);
 
     // T: DEBUG
-    console.log(viewport);
+    // console.log(viewport);
 
     viewport.innerHTML = html_file;
 
@@ -2254,16 +2016,13 @@ function update_simulator_phone(controller_id)
     style_tag.textContent = css_file;
 
     // T: DEBUG
-    console.log(style_tag);
+    // console.log(style_tag);
 }
 
 function update_simulator_orientation(controller_id)
 {
     // T: Retrieve the orientation of the controller
     const orientation = PROJECT.CURRENT_PROJ.controllers[controller_id].settings.orientation;
-
-    // T: DEBUG
-    console.log(orientation);
 
     const frame_container = document.getElementById(CONST.editor_simulator_phone_frame_container_id + controller_id);
     const frame_borders = frame_container.parentElement;
@@ -2327,9 +2086,6 @@ async function import_project(event)
                 tabs_to_remove.push(tab);
             }
         }
-
-        // T: DEBUG
-        console.log(tabs_to_remove);
 
         for (const tab_to_remove of tabs_to_remove)
         {
@@ -2414,9 +2170,6 @@ function setup_ui()
 
     for (let tab_el of tab_header_div.children)
     {
-        // T: DEBUG
-        console.log(tab_el);
-
         if (tab_el.id == "new-tab")
         {
             tab_el.addEventListener("pointerdown", new_tab);
@@ -2431,9 +2184,6 @@ function setup_ui()
 
     for (let editor_page of editor_pages_div.children)
     {
-        // T: DEBUG
-        console.log(editor_page);
-
         if (editor_page.id != 0)
         {
             setup_editor_page(editor_page);
@@ -2454,8 +2204,6 @@ function setup_ui()
 
     const export_html_button    = document.getElementById(CONST.export_html_button_id);
     export_html_button.addEventListener("click", export_html);
-    const update_simulator_button = document.getElementById(CONST.update_simulator_button_id);
-    update_simulator_button.addEventListener("click", render_simulator_phone);
 }
 
 
@@ -2471,27 +2219,3 @@ function on_dom_content_loaded()
 }
 
 document.addEventListener("DOMContentLoaded", on_dom_content_loaded);
-
-
-
-
-
-// T: TODO Temporary code (START)
-function debug_content_iframe()
-{
-    const iframe = document.getElementById("editor_simulator_phone_frame_controller_0");
-
-    // T: DEBUG
-    console.log(iframe);
-
-    const iframe_doc = iframe.contentDocument || iframe.contentWindow.document;
-
-    // T: DEBUG
-    console.log(iframe_doc);
-
-    const el = iframe_doc.getElementById("el_0");
-    console.log(el);
-}
-
-window.debug_content_iframe = debug_content_iframe;
-// T: TODO Temporary code (END)
