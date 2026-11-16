@@ -220,8 +220,6 @@ body {
 }
 
 .editor-simulator-phone-frame-container {
-    /* width: 640px;
-    height: 320px; */
     flex-shrink: 0;
 
     /* Flexbox centering trick: centers when large enough, stays at (0,0) when overflowing */
