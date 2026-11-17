@@ -227,13 +227,13 @@ body {
 .editor-simulator-phone-frame-container {
     flex-shrink: 0;
 
-    /* Flexbox centering trick: centers when large enough, stays at (0,0) when overflowing */
+    /* T: Flexbox centering trick: centers when large enough, stays at (0,0) when overflowing */
     margin: auto;
 
     background-color: #000000;
     box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
 
-    /* Clips screen corners */
+    /* T: Clips screen corners */
     overflow: hidden;
 }
 

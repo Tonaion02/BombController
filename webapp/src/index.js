@@ -46,16 +46,6 @@ function update_orientation_overlay()
         return;
     }
 
-    // const is_portrait = window.innerHeight > window.innerWidth;
-    // if (is_portrait)
-    // {
-    //     rotate_overlay.classList.remove("hidden");
-    // }
-    // else
-    // {
-    //     rotate_overlay.classList.add("hidden");
-    // }
-
     if (input_data.phone_orientation !== input_data.controller_orientation)
     {
         rotate_overlay.classList.remove("hidden");

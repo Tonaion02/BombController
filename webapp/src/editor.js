@@ -199,7 +199,8 @@ class PROJECT {
 
         const new_group = controller.groups[group_id];
         new_group.elems_order.push(new_el_id);
-        new_group.elems[new_el_id] = {
+        new_group.elems[new_el_id] =
+        {
             type: this.TYPES.BUTTON,
 
             fields:
@@ -230,7 +231,8 @@ class PROJECT {
 
         const new_group = controller.groups[group_id];
         new_group.elems_order.push(new_el_id);
-        new_group.elems[new_el_id] = {
+        new_group.elems[new_el_id] = 
+        {
             type: this.TYPES.SLIDER,
 
             fields:
@@ -615,20 +617,14 @@ class PROJECT {
 
                     if (minimized)
                     {
-                        html_element = `<div class=\"control-element\" id=\"${element_name}\">`
+                        html_element = PROJECT.export_html_element(element, element_name);
 
-                        html_element += PROJECT.export_html_element(element);
-
-                        html_element += `</div>`;
                         css_element = `#${element_name}{left:${element.fields.x.value}%;top:${element.fields.y.value}%;height:${element.fields.size.value}cqmin;aspect-ratio:${aspect_ratio};}`;
                     }
                     else
                     {
-                        html_element = `<div class=\"control-element\" id=\"${element_name}\">`;
+                        html_element = PROJECT.export_html_element(element, element_name);
 
-                        html_element += PROJECT.export_html_element(element);
-
-                        html_element += `</div>`;
                         css_element = `\n#${element_name}\n{\n\tleft:${element.fields.x.value}%;\n\ttop:${element.fields.y.value}%;\n\theight:${element.fields.size.value}cqmin;\naspect-ratio:${aspect_ratio};\n}\n`;
                     }
 
@@ -680,22 +676,18 @@ class PROJECT {
 
                 if (minimized)
                 {
-                    html_element = `<div class=\"control-element\" id=\"${element_name}\">`;
+                    html_element = PROJECT.export_html_element(element, element_name);
 
-                    html_element += PROJECT.export_html_element(element);
-
-                    html_element += `</div>`;
                     css_element = `#${element_name}{left:${element.fields.x.value}%;top:${element.fields.y.value}%;height:${element.fields.size.value}cqmin;aspect-ratio:${aspect_ratio};}`;
                 }
                 else
                 {
-                    html_element = `<div class=\"control-element\" id=\"${element_name}\">`
+                    html_element = PROJECT.export_html_element(element, element_name);
 
-                    html_element += PROJECT.export_html_element(element);
-
-                    html_element += `</div>`;
                     css_element = `\n#${element_name}\n{\n\tleft:${element.fields.x.value}%;\n\ttop:${element.fields.y.value}%;\n\theight:${element.fields.size.value}cqmin;\naspect-ratio:${aspect_ratio};\n}\n`;
                 }
+
+                console.log(html_element);
 
                 html_text += html_element;
                 css_text += css_element;
@@ -705,19 +697,21 @@ class PROJECT {
         return [html_text, css_text];
     }
 
-    static export_html_element(element)
+    static export_html_element(element, element_name)
     {
         const f = element.fields;
+
+        let html_element = "";
+        html_element += `<div class=\"control-element\" id=\"${element_name}\">`;
 
         if (element.type === this.TYPES.BUTTON)
         {
             const id = f.id.value;
             const text = f["text displayed"].value;
-            return `
-                <button id="${id}" class="type-btn style-btn">
+            html_element += 
+                `<button id="${id}" class="type-btn style-btn">
                     <span class="btn-label">${text}</span>
-                </button>
-            `;
+                </button>`;
         }
         else if (element.type === this.TYPES.SLIDER)
         {
@@ -728,14 +722,13 @@ class PROJECT {
             const val = f["default value"].value;
             const forward = f.sync.value === true || f.sync.value === "true";
 
-            return `
-                <div class="control-slider-box">
+            html_element +=
+                `<div class="control-slider-box">
                     <label for="${id}">${label}: <span id="${id}_sliderDisplay" class="type-slider-label">${val}</span></label>
                     <div class="slider-wrapper">
                         <input type="range" id="${id}" class="type-slider" min="${min}" max="${max}" value="${val}" data-forward="${forward}">
                     </div>
-                </div>
-            `;
+                </div>`;
         }
         else if (element.type === this.TYPES.CHECKBOX)
         {
@@ -744,15 +737,14 @@ class PROJECT {
             const checked = (f["default value"].value === true || f["default value"].value === "true") ? "checked" : "";
             const forward = f.sync.value === true || f.sync.value === "true";
 
-            return `
-                <label class="checkbox-switch">
+            html_element +=
+                `<label class="checkbox-switch">
                     <span class="checkbox-label">${label}</span>
                     <span class="checkbox-slider-wrapper">
                         <input class="type-checkbox" type="checkbox" id="${id}" ${checked} data-forward="${forward}">
                         <span class="checkbox-slider"></span>
                     </span>
-                </label>
-            `;
+                </label>`;
         }
         else if (element.type === this.TYPES.RADIO_BUTTON)
         {
@@ -772,31 +764,31 @@ class PROJECT {
                 `;
             });
 
-            return `<div id="${groupId}" class="type-radio-group radio-group" data-forward="true">${optionsHtml}</div>`;
+            html_element += `<div id="${groupId}" class="type-radio-group radio-group" data-forward="true">${optionsHtml}</div>`;
         }
         else if (element.type === this.TYPES.DPAD)
         {
-            return `
-                <div class="dpad">
+            html_element +=
+                `<div class="dpad">
                     <button id="${f.up.value}" class="dpad-btn up" aria-label="Up">${f.up.text_displayed}</button>
                     <button id="${f.left.value}" class="dpad-btn left" aria-label="Left">${f.left.text_displayed}</button>
                     <div class="dpad-center"></div>
                     <button id="${f.right.value}" class="dpad-btn right" aria-label="Right">${f.right.text_displayed}</button>
                     <button id="${f.down.value}" class="dpad-btn down" aria-label="Down">${f.down.text_displayed}</button>
-                </div>
-            `;
+                </div>`;
         }
         else if (element.type === this.TYPES.ANALOG_STICK)
         {
             const id = f.id.value;
-            return `
-                <div id="${id}" class="type-analog-stick analog-stick-base">
+            html_element +=
+                `<div id="${id}" class="type-analog-stick analog-stick-base">
                     <div id="${id}_knob" class="analog-stick-knob"></div>
-                </div>
-            `;
+                </div>`;
         }
 
-        return "";
+        html_element += `</div>`;
+
+        return html_element;
     }
 
     static import_project(project_json)
@@ -821,9 +813,6 @@ window.PROJECT = PROJECT;
 
 function on_click_tab(event)
 {
-    // T: DEBUG
-    // console.log(event);
-
     // T: TODO It will be necessary to find another solution to generate
     // only the event for when is clicked the close tab and not the rest
     // of the tab.
@@ -851,9 +840,6 @@ function on_click_tab(event)
 // to update in the UI it.
 function on_close_tab(event)
 {
-    // T: DEBUG
-    // console.log(event);
-
     const closed_tab = event.target.closest("." + CONST.tab_controller);
     closed_tab.remove();
 
@@ -873,9 +859,6 @@ function on_close_tab(event)
 
 function on_drag_tab(event)
 {
-    // T: DEBUG
-    // console.log(event);
-
     INPUT_STATE.grabbed_type = DRAG_TYPE.TAB;
 
     const grabbed_tab = event.target.closest("." + CONST.tab_controller);
@@ -884,9 +867,6 @@ function on_drag_tab(event)
     INPUT_STATE.grab_tab_offset = new Vector2(event.clientX - rect.left, event.clientY - rect.top);
 
     INPUT_STATE.grabbed_tab = grabbed_tab;
-
-    // T: DEBUG
-    // console.log(`x: ${INPUT_STATE.grab_tab_offset.x}, y: ${INPUT_STATE.grab_tab_offset.y}`);
 }
 
 function on_drag_end_tab(event)
@@ -1281,7 +1261,7 @@ function create_tab2(controller_id)
 }
 
 // T: TODO In this case we will add a new potential controller to the project.
-function new_tab(event)
+function new_controller(event)
 {
     const new_controller_id = PROJECT.new_controller();
 
@@ -2172,7 +2152,7 @@ function setup_ui()
     {
         if (tab_el.id == "new-tab")
         {
-            tab_el.addEventListener("pointerdown", new_tab);
+            tab_el.addEventListener("pointerdown", new_controller);
         }
         else
         {
@@ -2192,7 +2172,7 @@ function setup_ui()
 
 
 
-    const save_project_button   = document.getElementById(CONST.save_project_button_id);
+    const save_project_button = document.getElementById(CONST.save_project_button_id);
     save_project_button.addEventListener("click", save_project);
 
     const import_project_button = document.getElementById(CONST.import_project_button_id);

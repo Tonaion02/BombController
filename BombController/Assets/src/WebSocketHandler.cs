@@ -66,6 +66,11 @@ public class WebSocketHandler : MonoBehaviour
 
     private void OnEnable()
     {
+        if (instance != this)
+        {
+            return;
+        }
+
         SceneManager.sceneLoaded += on_scene_load;
 
         on_scene_load(SceneManager.GetActiveScene(), LoadSceneMode.Single);
@@ -75,6 +80,11 @@ public class WebSocketHandler : MonoBehaviour
 
     private void OnDisable()
     {
+        if (instance != this)
+        {
+            return;
+        }
+
         SceneManager.sceneLoaded -= on_scene_load;
 
         _ = cleanup_connection();
@@ -108,7 +118,8 @@ public class WebSocketHandler : MonoBehaviour
                 retries++;
 
                 // T: DEBUG
-                Debug.LogWarning($"[NATS Receiver] Waiting for server (Attempt {retries}/10)...");
+                // Debug.LogWarning($"[NATS Receiver] Waiting for server (Attempt {retries}/10)...");
+                Debug.LogWarning($"[NATS Receiver] Waiting for server (Attempt {retries}/10):\n{ex}");
 
                 await Task.Delay(1000);
             }
@@ -244,6 +255,11 @@ public class WebSocketHandler : MonoBehaviour
 
     private async void OnDestroy()
     {
+        if (instance != this)
+        {
+            return;
+        }
+
         await cleanup_connection();
     }
 

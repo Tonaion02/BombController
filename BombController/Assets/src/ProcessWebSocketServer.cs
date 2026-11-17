@@ -17,7 +17,7 @@ public class StartedWebSocketServerEvent {}
 
 public class ProcessWebSocketServer : MonoBehaviour
 {
-    private static ProcessWebSocketServer instance;
+    public static ProcessWebSocketServer instance;
 
     [Header("Executable Configuration")]
     [SerializeField] private string server_executable_name = "nats-server.exe";
@@ -49,6 +49,11 @@ public class ProcessWebSocketServer : MonoBehaviour
 
     private void OnEnable()
     {
+        if (instance != this)
+        {
+            return;
+        }
+
         #if UNITY_EDITOR
             AssemblyReloadEvents.beforeAssemblyReload -= stop_nats_server;
             AssemblyReloadEvents.beforeAssemblyReload += stop_nats_server;
@@ -59,6 +64,11 @@ public class ProcessWebSocketServer : MonoBehaviour
 
     private void OnDisable()
     {
+        if (instance != this)
+        {
+            return;
+        }
+
         #if UNITY_EDITOR
             AssemblyReloadEvents.beforeAssemblyReload -= stop_nats_server;
         #endif
@@ -256,6 +266,11 @@ public class ProcessWebSocketServer : MonoBehaviour
 
     private void OnDestroy()
     {
+        if (instance != this)
+        {
+            return;
+        }
+
         #if UNITY_EDITOR
                 AssemblyReloadEvents.beforeAssemblyReload -= stop_nats_server;
         #endif

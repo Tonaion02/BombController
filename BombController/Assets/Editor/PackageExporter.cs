@@ -19,7 +19,7 @@ public static class PackageExporter
         "Assets/Prefabs"
     };
 
-    [MenuItem("Tools/Export NATS Package")]
+    [MenuItem("Tools/Export Controller Package")]
     public static void export_package()
     {
         string destination_path = Path.Combine(Directory.GetCurrentDirectory(), "..", target_package_name);
