@@ -13,10 +13,8 @@ public static class PackageExporter
 
     private static readonly string[] assets_paths_to_export = new string[]
     {
-        "Assets/src",
-        "Assets/Plugins",
+        "Assets/BombController",
         "Assets/StreamingAssets/WebSocketServer",
-        "Assets/Prefabs"
     };
 
     [MenuItem("Tools/Export Controller Package")]

@@ -14,7 +14,8 @@
 
   <Target Name="OrganizePlugins" AfterTargets="Publish">
     <PropertyGroup>
-      <PluginsDir>$(MSBuildProjectDirectory)\Assets\Plugins</PluginsDir>
+      <!-- <PluginsDir>$(MSBuildProjectDirectory)\Assets\Plugins</PluginsDir> -->
+      <PluginsDir>$(MSBuildProjectDirectory)\Assets\BombController\Plugins</PluginsDir>
     </PropertyGroup>
 
     <ItemGroup>
