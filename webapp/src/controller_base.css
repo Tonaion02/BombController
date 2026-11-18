@@ -36,8 +36,6 @@ html, body {
     min-height: 0;
     user-select: none;
     -webkit-user-select: none;
-
-    background-color: rgba(165, 42, 42, 0.3);
 }
 
 /* T: This css class will be used to indicate what are the elements that are selected in the UI */

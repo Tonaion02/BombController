@@ -191,6 +191,43 @@ class PROJECT {
         return new_group_id;
     }
 
+    static new_element(controller_id, group_id, type_el)
+    {
+        let new_el_id = null;
+
+        if (type_el == PROJECT.TYPES.BUTTON)
+        {
+            new_el_id = PROJECT.new_button(controller_id, group_id);
+        }
+        else if (type_el == PROJECT.TYPES.SLIDER)
+        {
+            new_el_id = PROJECT.new_slider(controller_id, group_id);        
+        }
+        else if (type_el == PROJECT.TYPES.CHECKBOX)
+        {
+            new_el_id = PROJECT.new_checkbox(controller_id, group_id);        
+        }
+        else if (type_el == PROJECT.TYPES.RADIO_BUTTON)
+        {
+            new_el_id = PROJECT.new_radio_buttons(controller_id, group_id);
+        }
+        else if (type_el == PROJECT.TYPES.ANALOG_STICK)
+        {
+            new_el_id = PROJECT.new_analog_stick(controller_id, group_id);
+        }
+        else if (type_el == PROJECT.TYPES.DPAD)
+        {
+            new_el_id = PROJECT.new_dpad(controller_id, group_id);
+        }
+        else
+        {
+            // T: DEBUG
+            console.log("Not handled type_el", type_el);
+        }
+
+        return new_el_id;
+    }
+
     static new_button(controller_id, group_id)
     {
         const controller = this.CURRENT_PROJ.controllers[controller_id];
@@ -276,7 +313,7 @@ class PROJECT {
                 id:                 { type: this.TYPES_FIELD.SIMPLE_TEXT,       value: "new_checkbox_id" },
                 "text displayed":   { type: this.TYPES_FIELD.SIMPLE_TEXT,       value: "new_checkbox" },
                 "default value":    { type: this.TYPES_FIELD.SIMPLE_CHECKBOX,   value: "true" },
-                sync:               { type: this.TYPES_FIELD.SIMPLE_CHECKBOX,   value: "true" },
+                sync:               { type: this.TYPES_FIELD.SIMPLE_CHECKBOX,   value: "false" },
 
                 x:                  { type: this.TYPES_FIELD.SIMPLE_SLIDER, value: "0", min: "0", max: "100" },
                 y:                  { type: this.TYPES_FIELD.SIMPLE_SLIDER, value: "0", min: "0", max: "100" },
@@ -678,7 +715,7 @@ class PROJECT {
                 {
                     html_element = PROJECT.export_html_element(element, element_name);
 
-                    css_element = `#${element_name}{left:${element.fields.x.value}%;top:${element.fields.y.value}%;height:${element.fields.size.value}cqmin;aspect-ratio:${aspect_ratio};}`;
+                    css_element = `#${element_name}{left:${element.fields.x.value}%;top:${element.fields.y.value}%;height:${element.fields.size.value}cqmin;\naspect-ratio:${aspect_ratio};\n}\n`;
                 }
                 else
                 {
@@ -702,7 +739,7 @@ class PROJECT {
         const f = element.fields;
 
         let html_element = "";
-        html_element += `<div class=\"control-element\" id=\"${element_name}\">`;
+        html_element += `\n<div class=\"control-element\" id=\"${element_name}\">\n`;
 
         if (element.type === this.TYPES.BUTTON)
         {
@@ -786,7 +823,7 @@ class PROJECT {
                 </div>`;
         }
 
-        html_element += `</div>`;
+        html_element += `\n</div>\n`;
 
         return html_element;
     }
@@ -810,6 +847,25 @@ window.PROJECT = PROJECT;
 
 
 
+
+// T: Tabs menu part (START)
+function new_controller(event)
+{
+    const new_controller_id = PROJECT.new_controller();
+
+    create_tab2(new_controller_id);
+}
+
+function create_tab(tab_el, page_id)
+{
+    tab_el.dataset.page_id = page_id;
+
+    tab_el.addEventListener("pointerdown", on_click_tab);
+    tab_el.children[1].addEventListener("click", on_close_tab);
+
+    tab_el.addEventListener("dragstart", on_drag_tab);
+    tab_el.addEventListener("dragend", on_drag_end_tab);
+}
 
 function on_click_tab(event)
 {
@@ -974,7 +1030,11 @@ function on_drag_over_tab(event)
         last_tab.classList.add("right_highlight_side");
     }
 }
+// T: Tabs menu part (END)
 
+
+
+// T: Section menu part (START)
 function on_section_header(event)
 {
     // T: DEBUG
@@ -1121,7 +1181,11 @@ function on_drag_leave_section(event)
     }
     // T: Clear the border highligthing (END)
 }
+// T: Section menu part (END)
 
+
+
+// T: Container element menu part (START)
 function on_drag_container_element(event)
 {
     INPUT_STATE.grabbed_type = DRAG_TYPE.CONTAINER_ELEMENT;
@@ -1237,6 +1301,7 @@ function on_drag_leave_container_element(event)
     // T: Stop the propagation of the event
     event.stopPropagation();
 }
+// T: Container element menu part (START)
 
 
 
@@ -1258,25 +1323,6 @@ function create_tab2(controller_id)
 
     create_tab(new_tab, controller_id);
     create_editor_page(controller_id);
-}
-
-// T: TODO In this case we will add a new potential controller to the project.
-function new_controller(event)
-{
-    const new_controller_id = PROJECT.new_controller();
-
-    create_tab2(new_controller_id);
-}
-
-function create_tab(tab_el, page_id)
-{
-    tab_el.dataset.page_id = page_id;
-
-    tab_el.addEventListener("pointerdown", on_click_tab);
-    tab_el.children[1].addEventListener("click", on_close_tab);
-
-    tab_el.addEventListener("dragstart", on_drag_tab);
-    tab_el.addEventListener("dragend", on_drag_end_tab);
 }
 
 function setup_base_buttons(buttons)
@@ -1742,7 +1788,7 @@ function generate_ui_from_project()
         checkbox = checkbox_device_orientation.children[0];
         checkbox.checked = settings.device_orientation;
 
-        const button_toggle_orientation = document.getElementById(CONST.button_toggle_orientation_id + editor_page.id);
+        const button_toggle_orientation = document.getElementById(CONST.button_toggle_orientation_id + controller_id);
         if (settings.orientation === "landscape")
         {
             button_toggle_orientation.dataset.orientation = "landscape";
@@ -1792,47 +1838,30 @@ function new_element_new_section(type_el)
     const section = new_section(true);
 
     section.children[0].children[1].textContent = next_section();
-    const section_content = section.children[1];
-
-    let new_el_id = null;
-    if (type_el == PROJECT.TYPES.BUTTON)
-    {
-        new_el_id = PROJECT.new_button(UI.current_page.id, section.id);
-    }
-    else if (type_el == PROJECT.TYPES.SLIDER)
-    {
-        new_el_id = PROJECT.new_slider(UI.current_page.id, section.id);        
-    }
-    else if (type_el == PROJECT.TYPES.CHECKBOX)
-    {
-        new_el_id = PROJECT.new_checkbox(UI.current_page.id, section.id);        
-    }
-    else if (type_el == PROJECT.TYPES.RADIO_BUTTON)
-    {
-        new_el_id = PROJECT.new_radio_buttons(UI.current_page.id, section.id);
-    }
-    else if (type_el == PROJECT.TYPES.ANALOG_STICK)
-    {
-        new_el_id = PROJECT.new_analog_stick(UI.current_page.id, section.id);
-    }
-    else if (type_el == PROJECT.TYPES.DPAD)
-    {
-        new_el_id = PROJECT.new_dpad(UI.current_page.id, section.id);
-    }
-    else // T: TODO Missing radio buttons
-    {
-        // T: DEBUG
-        console.log("Not handled type_el", type_el);
-    }
-
-    const new_html_el = create_element(UI.current_page.id, section.id, new_el_id, type_el, section);
-
-    section_content.appendChild(new_html_el);
 
     const controller_content = UI.current_page.querySelector("." + CONST.controller_content_class);
     controller_content.appendChild(section);
 
+    new_element_in_section(type_el, section);
+}
+
+function new_element_in_section(type_el, section)
+{
+    const current_section_content = section.querySelector("." + CONST.section_content_class);
+
+    const new_el_id = PROJECT.new_element(UI.current_page.id, section.id, type_el);
+
+    const new_html_el = create_element(UI.current_page.id, section.id, new_el_id, type_el, section);
+
+    current_section_content.appendChild(new_html_el);
+
     update_simulator_phone(UI.current_page.id);
+}
+
+function new_element(type_el, event)
+{
+    const section = event.currentTarget.closest("." + CONST.section_class);
+    new_element_in_section(type_el, section);
 }
 
 // T: This is used to add more option to radio buttons
@@ -1843,50 +1872,6 @@ function new_option_button(event)
 
     const new_option = buttons_group.children[1].cloneNode(true);
     buttons_group.appendChild(new_option);
-}
-
-function new_element(type_el, event)
-{
-    const section = event.currentTarget.closest("." + CONST.section_class);
-    const current_section_content = section.querySelector("." + CONST.section_content_class);
-
-    let new_el_id = null;
-    if (type_el == PROJECT.TYPES.BUTTON)
-    {
-        new_el_id = PROJECT.new_button(UI.current_page.id, section.id);
-    }
-    else if (type_el == PROJECT.TYPES.SLIDER)
-    {
-        new_el_id = PROJECT.new_slider(UI.current_page.id, section.id);        
-    }
-    else if (type_el == PROJECT.TYPES.CHECKBOX)
-    {
-        new_el_id = PROJECT.new_checkbox(UI.current_page.id, section.id);        
-    }
-    else if (type_el == PROJECT.TYPES.RADIO_BUTTON)
-    {
-        new_el_id = PROJECT.new_radio_buttons(UI.current_page.id, section.id);
-    }
-    else if (type_el == PROJECT.TYPES.ANALOG_STICK)
-    {
-        new_el_id = PROJECT.new_analog_stick(UI.current_page.id, section.id);
-    }
-    else if (type_el == PROJECT.TYPES.DPAD)
-    {
-        new_el_id = PROJECT.new_dpad(UI.current_page.id, section.id);
-    }
-    // T: TODO Missing radio buttons
-    else
-    {
-        // T: DEBUG
-        console.log("Not handled type_el", type_el);
-    }
-
-    const new_html_el = create_element(UI.current_page.id, section.id, new_el_id, type_el, section);
-
-    current_section_content.appendChild(new_html_el);
-
-    update_simulator_phone(UI.current_page.id);
 }
 
 function new_button(event)
@@ -1938,6 +1923,10 @@ function new_radio_buttons_section(event)
 {
     new_element(PROJECT.TYPES.RADIO_BUTTON, event);
 }
+
+
+
+// T: Phone simulator UI part (START)
 
 // T: This function is necessary only because we aren't rebuilding from zero the entire
 // Iframe each time we update it, so we expect that something is already settled down.
@@ -1993,7 +1982,12 @@ function update_simulator_phone(controller_id)
     viewport.innerHTML = html_file;
 
     const style_tag = iframe_doc.getElementById(CONST.phone_frame_controller_dynamic_styles_id);
-    style_tag.textContent = css_file;
+    style_tag.textContent = "";
+    style_tag.textContent = 
+    `.control-element {
+        background-color: rgba(165, 42, 42, 0.3);
+    }\n`;
+    style_tag.textContent += css_file;
 
     // T: DEBUG
     // console.log(style_tag);
@@ -2018,6 +2012,10 @@ function update_simulator_orientation(controller_id)
         frame_borders.classList.add(CONST.phone_frame_controller_orientation);
     }
 }
+
+// T: Phone simulator UI part (END)
+
+
 
 function save_project(event)
 {

@@ -170,7 +170,7 @@
 | SWS(Static Web Server) | https://static-web-server.net/v3/download-install | It's a web server based on Rust |
 | On position calculated with acceleration | https://gist.github.com/micahstubbs/0d7ac58c57c9cd663de5ae136e8bc405 |  |
 | On WebRTC protocol | https://webrtc.org/ |  |
-|  |  |  |
+| Library to create analog sticks? | https://yoannmoi.net/nipplejs/ |  |
 |  |  |  |
 |  |  |  |
 
@@ -199,6 +199,15 @@
 |  |  |  |
 |  |  |  |
 
+For styles:
+
+| Ref. Dependencies | Link | notes |
+|-----|------|-------|
+|  | https://uiverse.io/ |  |
+|  | https://codepen.io/ |  |
+|  |  |  |
+|  |  |  |
+
 ## Eventual competitors
 
 | Ref | Link | notes |
@@ -210,6 +219,15 @@
 | Open Stage Control | https://framagit.org/jean-emmanuel/open-stage-control | Thereotically it's really good, pratically it seems that is really clunky. |
 | RojX | https://rojx.io/blog | This give the possibility to create the controller that you want, with a real good editor. The inputs are then directly mapped to a xbox-controller. From what I've understood this will have a price and it's not open-source. |
 | Netflix gamepad? | https://help.netflix.com/en/node/602905750076006 |  |
+|  |  |  |
+|  |  |  |
+|  | https://www.airconsole.com/ |  |
+|  | https://jackbox.tv/ |  |
+|  |  |  |
+|  |  |  |
+|  |  |  |
+
+
 
 ## Retrieving angles from devices
 
