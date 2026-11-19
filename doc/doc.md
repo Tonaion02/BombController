@@ -1,22 +1,15 @@
 # DOCUMENTATION
 
-This is the documentation of BombController.
+BombController is a framework that give you the possibility to build the virtual controller that you desire.
 
-This is a framework that give you everything you need to build controllers for your games developed in Unity.
+The documentation is divided in the following sections:
+- Get Started
 
 # Get Started
 
-## Simple UI
+We provide some examples in the repository, that are useful to understand rapidly what is easy to implement using BombController.
 
-## Slider
-
-## Analog Stick
-
-## Dpad
-
-## Rotation of device
-
-# Examples
+## Examples
 
 There are some scenes in the project BombController that are realized like example of what can you easily realize with this unitypackage.
 

@@ -46,7 +46,7 @@
     - [x] Fix the analog stick
     - [x] Check Touch Events API and Pointer Events API to handle multiple inputs contemporary
     - [x] **Discarded for now** Implement a mechanism that fix the orientation of the webapp(even if you rotate the phone, web-elements doesn't change orientation)
-    - [ ] Implement fixed controller orientation(This means that we set the controller orientation directly from the editor and there is only one for each controller).
+    - [x] Implement fixed controller orientation(This means that we set the controller orientation directly from the editor and there is only one for each controller).
     - [ ] Pass to a PWA(Progressive WebApp)
     - [ ] For how message dispatching is handled, it's not possible to receive a message that isn't sent on a specific subject beside input.*.
     - [x] Give the possibility to forward messages of some button click... for multiple reasons.
@@ -56,9 +56,9 @@
     - [x] Implement UI radio buttons.
     - [x] Implement UI checkbox/toggleswitch.
     - Implement multi-stage controllers:
-        - [ ] Implement first versions of this mechanism
+        - [x] Implement first versions of this mechanism
         - [x] Build dynamically the controller from a .html file.
-        - [ ] Change controller from an event in Unity.
+        - [x] Change controller from an event in Unity.
         - [ ] Probably it's necessary to block everything during the period where the controller is loading the new layout.
     - Implement vibrations:
         - [x] Understand how we can make vibrate a device from browser.
@@ -119,7 +119,7 @@
             - [x] Implement the generation of HTML and CSS for classical elements of the Web Controller.
             - [x] Export with perfect placement and classical elements on a real phone.
             - [ ] Work on the code to make really easy to add new elements for Web Controllers.
-            - [ ] Work on the code to makre really easy to add new elements for the editor.
+            - [ ] Work on the code to make really easy to add new elements for the editor.
             - [ ] Obtain resizable sections of the editor, in particular the editor for fields of the controller and the phone simulator.
             - [ ] Investigate what is the easiest way to implement zoom-in and zoom-out for a section of the editor.
             - [ ] Re-organize the architecture of the editor, now needs to be based on the Command pattern.
@@ -133,7 +133,7 @@
                 - [x] Support different aspect-ratios.
                 - [x] Support different orientation of the phone.
                 - [x] Make this phone simulator a device simulator with the possibility to show how fits on different devices.
-                - [ ] Support editing in the simulator.
+                - [ ] Support editing in the phone simulator.
         - Obtain a better style for the web editor:
             - [ ] Retrieve what is possible from generated example.
             - [ ] Obtain a base good coloring for the editor.
@@ -157,6 +157,15 @@
 - Exporting:
     - [x] Try to export like unitypackage
     - [ ] During exporting, give the possibility to minify javascript and other files that are retrieved from the webapp.
+
+## Reminder of commits
+
+| Commit description | Commit hash |
+|-----|------|
+| - Commit before *pride* web controller element | 6d86dfcc2dde2c0dcabe2dace4e804128001d3e2 |
+|  |  |  |
+|  |  |  |
+|  |  |  |
 
 ## LINKS AND REFERENCES
 
@@ -207,6 +216,9 @@ For styles:
 |  | https://codepen.io/ |  |
 |  |  |  |
 |  |  |  |
+|  |  |  |
+|  |  |  |
+|  |  |  |
 
 ## Eventual competitors
 
@@ -227,8 +239,6 @@ For styles:
 |  |  |  |
 |  |  |  |
 
-
-
 ## Retrieving angles from devices
 
 Through **deviceorientation** event in Javascript is possible to retrieve angles of rotation of the device.
@@ -245,10 +255,6 @@ source = camera.pos + dp
 Vector3 direction = Vector3.Forward * camera.rotation * recenterQuat * phoneQuat 
 Physics.Raycast(source, direction, out hit) // sul coordsarea
 virtualPoint = hit
-
-## Editor for virtual controllers
-
-
 
 ## WebRTC Experiment
 

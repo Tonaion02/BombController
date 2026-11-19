@@ -45,6 +45,7 @@ const CONST =
     simple_checkbox_id: "simple_checkbox_hidden",
     simple_slider_id: "simple_slider_hidden",
     simple_expandable_list_id: "simple_expandable_list_hidden",
+    simple_textbox_class: "simple-textbox",
 
     // T: This need to be completed by the id of the controller
     editor_simulator_phone_frame_id: "editor_simulator_phone_frame_",
@@ -88,6 +89,7 @@ const UI = {
 
     // T: TODO Remove it and everything that is related to it because it's useless(probably)
     next_section: 0,
+    next_option_id: 0,
 }
 
 const INPUT_STATE = {
@@ -344,7 +346,7 @@ class PROJECT {
 
             fields:
             {
-                id:                 { type: this.TYPES_FIELD.SIMPLE_TEXT,       value: "new_slider_id" },
+                id:                 { type: this.TYPES_FIELD.SIMPLE_TEXT,       value: "new_analog_stick_id" },
 
                 x:                  { type: this.TYPES_FIELD.SIMPLE_SLIDER, value: "0", min: "0", max: "100" },
                 y:                  { type: this.TYPES_FIELD.SIMPLE_SLIDER, value: "0", min: "0", max: "100" },
@@ -411,7 +413,7 @@ class PROJECT {
             {
                 id:                 { type: this.TYPES_FIELD.SIMPLE_TEXT, value: "new_radio_button_id" },
                 name:               { type: this.TYPES_FIELD.SIMPLE_TEXT, value: "new_radio_button" },
-                options:            { type: this.TYPES_FIELD.SIMPLE_EXPANDABLE_LIST, value: [ "option_1", "option_2" ] },
+                options:            { type: this.TYPES_FIELD.SIMPLE_EXPANDABLE_LIST, value: [ "option_0", "option_1" ] },
 
                 x:                  { type: this.TYPES_FIELD.SIMPLE_SLIDER, value: "0", min: "0", max: "100" },
                 y:                  { type: this.TYPES_FIELD.SIMPLE_SLIDER, value: "0", min: "0", max: "100" },
@@ -421,7 +423,7 @@ class PROJECT {
             properties:
             {
                 "title element":    "Radio buttons",
-                "aspect-ratio":     "1.5/1",
+                "aspect-ratio":     "1.3/1",
             },
         };
 
@@ -560,18 +562,19 @@ class PROJECT {
             }
             else if (html_field.dataset.type == PROJECT.TYPES_FIELD.SIMPLE_EXPANDABLE_LIST)
             {
+                // T: OPT This can be optimized at various levels. For example it's at 
+                // least possible to retrieve directly from the html the fields. We 
+                // can also update in a more smart way the expandable list without 
+                // recreating it from zero.
+
                 element.fields[field_name].value = [];
 
-                let index = 0;
-                for (const html_field_2 of html_field.children)
-                {
-                    if (index > 0)
-                    {
-                        const option = html_field_2.children[1].value;
-                        element.fields[field_name].value.push(option);
-                    }
+                const options_text_field = html_field.querySelectorAll("." + CONST.simple_textbox_class);
 
-                    index += 1;
+                for(const option_text_field of options_text_field)
+                {
+                    const option = option_text_field.children[1].value;
+                    element.fields[field_name].value.push(option);
                 }
             }
             else
@@ -761,7 +764,7 @@ class PROJECT {
 
             html_element +=
                 `<div class="control-slider-box">
-                    <label for="${id}">${label}: <span id="${id}_sliderDisplay" class="type-slider-label">${val}</span></label>
+                    <label for="${id}">${label} <span id="${id}_sliderDisplay" class="type-slider-label">${val}</span></label>
                     <div class="slider-wrapper">
                         <input type="range" id="${id}" class="type-slider" min="${min}" max="${max}" value="${val}" data-forward="${forward}">
                     </div>
@@ -771,7 +774,9 @@ class PROJECT {
         {
             const id = f.id.value;
             const label = f["text displayed"].value;
+            // T: TODO Why this double check on string and also boolean?
             const checked = (f["default value"].value === true || f["default value"].value === "true") ? "checked" : "";
+            // T: TODO Why this double check on string and also boolean?
             const forward = f.sync.value === true || f.sync.value === "true";
 
             html_element +=
@@ -1268,7 +1273,7 @@ function on_drag_drop_container_element(event)
     {
         PROJECT.move_el_same_section(UI.current_page.id, el_id_to_move, el_id_where_to_move, group_id_from);
     }
-    else // T: INPUT_STATE.grabbed_section != section
+    else
     {
         PROJECT.move_el(UI.current_page.id, el_id_to_move, el_id_where_to_move, group_id_from, group_id_to);
     }
@@ -1549,6 +1554,8 @@ function next_section()
     return "section_" + UI.next_section;
 }
 
+
+
 function create_element(controller_id, group_id, el_id, type_element, section)
 {
     const html_element = document.getElementById("generic_element_hidden").cloneNode(true);
@@ -1670,12 +1677,14 @@ function create_element(controller_id, group_id, el_id, type_element, section)
             // T: Prevent dragging of section and element (START)
             // T: These listeners are used to block the dragging of element and section
             // where the slider is contained and when the slider is dragged around.
-            input.addEventListener("dragstart", (event) => {
+            input.addEventListener("dragstart", (event) => 
+            {
                 event.preventDefault();
                 event.stopPropagation();
             });
 
-            input.addEventListener("pointerdown", (event) => {
+            input.addEventListener("pointerdown", (event) => 
+            {
                 event.stopPropagation();
                 html_element.draggable = false;
                 section.draggable = false;
@@ -1683,13 +1692,15 @@ function create_element(controller_id, group_id, el_id, type_element, section)
 
             // T: OPT Try to solve the problem that we are adding a new listener
             // each time we are creating a slider.
-            window.addEventListener("pointerup", (event) => {
+            window.addEventListener("pointerup", (event) => 
+            {
                 html_element.draggable = true;
                 section.draggable = true;
             });
             // T: Prevent dragging of section and element (END)
 
-            input.addEventListener("input", (event) => {
+            input.addEventListener("input", (event) => 
+            {
                 span_value.textContent = input.value;
 
                 PROJECT.update(controller_id, group_id, el_id);
@@ -1697,28 +1708,61 @@ function create_element(controller_id, group_id, el_id, type_element, section)
                 update_simulator_phone(controller_id);
             });
         }
-        // T: TODO I need to re-made that... now it's too simple...
         // T: TODO It's necessary to add a cross to delete an option...
         else if (field.type == PROJECT.TYPES_FIELD.SIMPLE_EXPANDABLE_LIST)
         {
-            const simple_textbox = document.getElementById(PROJECT.TYPES_FIELD.SIMPLE_TEXT);
+            // T: TODO Make the id of the option local(this means that the id is valid only for that radio buttons)
+            function new_option_field(option_name, option_value)
+            {
+                const simple_textbox = document.getElementById(PROJECT.TYPES_FIELD.SIMPLE_TEXT);
+                const option = simple_textbox.cloneNode(true);
+
+                option.dataset.id = UI.next_option_id;
+                UI.next_option_id++;
+
+                option.children[0].textContent = option_name;
+                option.children[1].value = option_value;
+
+                // T: Insert the input listener for changing the name of the option (START)
+                const option_text_field = option.children[1];
+
+                function change_option_text_content(event)
+                {
+                    PROJECT.update(controller_id, group_id, el_id);
+
+                    update_simulator_phone(controller_id);
+                }
+
+                option_text_field.addEventListener("input", change_option_text_content);
+                // T: Insert the input listener for changing the name of the option (END)
+
+                return option;
+            }
 
             for (const value of field.value)
             {
-                const option = simple_textbox.cloneNode(true);
-                option.children[0].textContent = "option: ";
-                option.children[1].value = value;
+                const option = new_option_field(`option_${UI.next_option_id}:`, value);
 
                 html_field.appendChild(option);
             }
 
-            const more_option = html_field.children[0];
-            more_option.addEventListener("click", new_option_button);
-            more_option.addEventListener("click", (event) => {
+            // T: This is used to add more option to radio buttons
+            // T: TODO It's necessary to generate a new name for the option...
+            function new_option_button(event)
+            {
+                const buttons_group = event.target.parentElement;
+
+                const new_option = new_option_field(`option_${UI.next_option_id}:`, `option_${UI.next_option_id}`);
+
+                buttons_group.appendChild(new_option);
+
                 PROJECT.update(controller_id, group_id, el_id);
 
                 update_simulator_phone(controller_id);
-            });
+            }
+
+            const more_option = html_field.children[0];
+            more_option.addEventListener("click", new_option_button);
         }
         else
         {
@@ -1862,16 +1906,6 @@ function new_element(type_el, event)
 {
     const section = event.currentTarget.closest("." + CONST.section_class);
     new_element_in_section(type_el, section);
-}
-
-// T: This is used to add more option to radio buttons
-// T: It's necessary to generate a new name for the option...
-function new_option_button(event)
-{
-    const buttons_group = event.target.parentElement;
-
-    const new_option = buttons_group.children[1].cloneNode(true);
-    buttons_group.appendChild(new_option);
 }
 
 function new_button(event)

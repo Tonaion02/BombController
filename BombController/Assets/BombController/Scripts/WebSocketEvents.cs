@@ -43,7 +43,7 @@ public class SliderMovedEvent : BaseEvent
 [Serializable]
 public class AnalogStickMoveEvent : BaseEvent
 {
-    Vector2 vec;
+    public Vector2 vec;
 }
 
 [Serializable]
