@@ -76,12 +76,12 @@ async function infinite_connect_try()
 
         CONN_DATA.client_id = CONN_DATA.connection.info.client_id;
 
-        // T: Establish a Unity connection
-        await establish_unity_connection(CONN_DATA.client_id);
-
         CONN_DATA.sub = CONN_DATA.connection.subscribe(CONST.input_receive_subject);
         // T: Subscribe to the private hub
         CONN_DATA.priv_sub = CONN_DATA.connection.subscribe(CONST.input_priv_receive_subject + CONN_DATA.client_id + ".>");
+
+        // T: Establish a Unity connection
+        await establish_unity_connection(CONN_DATA.client_id);
     }
     catch(ex)
     {
@@ -116,14 +116,13 @@ async function monitor_connection_status()
             // T: TODO Here there is a little bit of duplicated code
             CONN_DATA.client_id = CONN_DATA.connection.info.client_id;
 
-            // T: Establish a Unity connection
-            await establish_unity_connection(CONN_DATA.client_id);
-
             // T: Receive messages and process them (START)
             CONN_DATA.sub = CONN_DATA.connection.subscribe(CONST.input_receive_subject);
             // T: Subscribe to the private hub
             CONN_DATA.priv_sub = CONN_DATA.connection.subscribe(CONST.input_priv_receive_subject + CONN_DATA.client_id);
 
+            // T: Establish a Unity connection
+            await establish_unity_connection(CONN_DATA.client_id);
 
             // T: Here we will try to establish-connection with controller another time (END)
             // T: TODO Duplicated code (END)

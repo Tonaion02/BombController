@@ -816,6 +816,9 @@ async function setup_controller(controller_name, target_ip)
 // T: TODO Retrieve all the elements that represents working analog sticks
 async function on_dom_content_loaded()
 {
+    // T: DEBUG
+    eruda.init();
+
     if (! window.isSecureContext)
     {
         // T: Fatal Error
@@ -848,7 +851,7 @@ async function on_dom_content_loaded()
     {
         // T: DEBUG
         console.log("Not specified the controller(1)");
-        return;
+        // return;
     }
     // T: Retrieve from query parameters what is the first controller (END)
 
@@ -860,9 +863,6 @@ async function on_dom_content_loaded()
     // T: Setup the callback for messages that are received
     CONN_DATA.process_msg = process_msg;
     CONN_DATA.process_priv_msg = process_priv_msg;
-
-    // T: DEBUG
-    eruda.init();
 
     // T: DEBUG
     // activate_debug_overlay();

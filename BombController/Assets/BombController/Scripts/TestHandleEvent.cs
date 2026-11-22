@@ -194,7 +194,6 @@ public class TestHandleEvent : MonoBehaviour
     public void test_priv_msg()
     {
         ChangeControllerEvent change_controller_event = new ChangeControllerEvent();
-        // change_controller_event.controller_name = "config2.html";
         change_controller_event.controller_name = controller_name;
 
         WebSocketHandler.instance.send_priv_msg(priv_client_id, "change_controller", JsonUtility.ToJson(change_controller_event));
