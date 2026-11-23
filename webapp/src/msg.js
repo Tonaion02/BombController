@@ -50,7 +50,7 @@ export async function connect_to_unity(host_ip)
         monitor_connection_status();
 
         // T: DEBUG
-        console.log(`Connected to Unity via NATS! client_id: ${CONN_DATA.client_id}`);
+        // console.log(`Connected to Unity via NATS! client_id: ${CONN_DATA.client_id}`);
     }
     catch (err)
     {
@@ -117,12 +117,22 @@ async function monitor_connection_status()
             CONN_DATA.client_id = CONN_DATA.connection.info.client_id;
 
             // T: Receive messages and process them (START)
-            CONN_DATA.sub = CONN_DATA.connection.subscribe(CONST.input_receive_subject);
+            // T: This seems to be useless
+            // CONN_DATA.sub = CONN_DATA.connection.subscribe(CONST.input_receive_subject);
+            
             // T: Subscribe to the private hub
-            CONN_DATA.priv_sub = CONN_DATA.connection.subscribe(CONST.input_priv_receive_subject + CONN_DATA.client_id);
+            CONN_DATA.priv_sub = CONN_DATA.connection.subscribe(CONST.input_priv_receive_subject + CONN_DATA.client_id + ".>");
+
+            // T: TODO Move this out in a another fuction
+            (async () => {
+                for await (const priv_msg of CONN_DATA.priv_sub)
+                {
+                    CONN_DATA.process_priv_msg(priv_msg);
+                }
+            })();
 
             // T: Establish a Unity connection
-            await establish_unity_connection(CONN_DATA.client_id);
+            establish_unity_connection(CONN_DATA.client_id);
 
             // T: Here we will try to establish-connection with controller another time (END)
             // T: TODO Duplicated code (END)
@@ -138,8 +148,6 @@ async function monitor_connection_status()
             // T: ERROR
             console.error(`[Web App] NATS Error: ${status.data}`);
 
-            infinite_connect_try();
-
             // T: TODO It's probably necessary to reset the controller's status
         break;
         }
@@ -148,21 +156,57 @@ async function monitor_connection_status()
 
 // T: This is the function that is used to establish a connection with Unity.
 // T: TODO This can be probably used to exchange some basic informations between client and Unity.
-export async function establish_unity_connection(client_id)
+// export async function establish_unity_connection(client_id)
+// {
+//     try
+//     {
+//         const req = client_id;
+
+//         // T: DEBUG
+//         console.log(`attempt connection: ${client_id}`);
+
+//         // T: TODO Regulate better the timeout...
+//         await CONN_DATA.connection.request(CONST.connection_subject, CONN_DATA.string_codec.encode(req), { timeout: 3000 });
+
+//         return;
+//     }
+//     catch(err)
+//     {
+//         // T: Error
+//         console.error("No answer for establishing connection with Unity", err);
+//     }
+// }
+export async function establish_unity_connection(client_id, infinite_connect_try = true)
 {
-    try
-    {
-        const req = client_id;
+    const payload = CONN_DATA.string_codec.encode(String(client_id));
 
-        // T: TODO Regulate better the timeout...
-        await CONN_DATA.connection.request(CONST.connection_subject, CONN_DATA.string_codec.encode(req), { timeout: 3000 });
-
-        return;
-    }
-    catch(err)
+    while (true)
     {
-        // T: Error
-        console.error("No answer for establishing connection with Unity", err);
+        // T: Stop if infinite retry is disabled, socket closed, or a newer client_id replaced this one
+        if (!infinite_connect_try || CONN_DATA.connection.isClosed() || CONN_DATA.client_id !== client_id)
+        {
+            return;
+        }
+
+        try
+        {
+            // T: DEBUG
+            console.log(`attempt connection: ${client_id}`);
+
+            await CONN_DATA.connection.request(CONST.connection_subject, payload, { timeout: 3000 });
+
+            // T: DEBUG
+            console.log(`Connected to Unity via NATS! client_id: ${CONN_DATA.client_id}`);
+
+            return;
+        }
+        catch (err)
+        {
+            // T: WARNING
+            console.warn("Unity not ready yet...", err.message);
+
+            await new Promise((resolve) => setTimeout(resolve, 500));
+        }
     }
 }
 
