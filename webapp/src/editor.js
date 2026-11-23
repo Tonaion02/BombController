@@ -181,9 +181,9 @@ class PROJECT {
     {
         const new_group_id = "group_" + this.CURRENT_PROJ.next_group_id;
         this.CURRENT_PROJ.next_group_id += 1;
-        const new_group = 
+        const new_group =
         {
-            elems_order: [], 
+            elems_order: [],
             elems: {},
         };
         const controller = this.CURRENT_PROJ.controllers[controller_id];
