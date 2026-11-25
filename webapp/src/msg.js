@@ -32,6 +32,7 @@ export async function connect_to_unity(host_ip)
     await establish_unity_connection();
 }
 
+// T: TODO Add mechanism of auto reconnection.
 async function establish_unity_connection()
 {
     // T: TODO Check if it is necessary
@@ -44,66 +45,81 @@ async function establish_unity_connection()
 
     try
     {
-        // T: Cleanup eventual previous connections (START)
-        if (CONN_DATA.connection != null)
+        while (true)
         {
-            await CONN_DATA.connection.close();
-            CONN_DATA.connection = null;
+            try
+            {
+                // T: Cleanup eventual previous connections (START)
+                if (CONN_DATA.connection != null)
+                {
+                    await CONN_DATA.connection.close();
+                    CONN_DATA.connection = null;
+                }
+
+                CONN_DATA.sub = null;
+                CONN_DATA.priv_sub = null;
+                // T: Cleanup eventual previous connections (END)
+
+
+
+                // T: Connect to the WebSocket Server of Unity
+                CONN_DATA.connection = await connect({
+                    servers: [CONN_DATA.server_host],
+                    reconnect: false,                   // T: Disable the default reconnection mechanism.
+                    timeout: 2000,
+                    pingInterval: 500,                  // T: Probe the server every 3 seconds.
+                    maxPingOut: 2,                      // T: Fail after 2 consecutive PONGs.
+                });
+
+                CONN_DATA.client_id = CONN_DATA.connection.info.client_id;
+
+                // T: Subscribe to the right topics (START)
+                CONN_DATA.sub = CONN_DATA.connection.subscribe(CONST.input_receive_subject);
+
+                CONN_DATA.priv_sub = CONN_DATA.connection.subscribe(CONST.input_priv_receive_subject + CONN_DATA.client_id + ".>");
+                // T: Subscribe to the right topics (END)
+
+                // T: Receive messages and process them (START)
+                // T: TODO Move this out in a another fuction
+                (async () => {
+                    for await (const msg of CONN_DATA.sub)
+                    {
+                        CONN_DATA.process_msg(msg);
+                    }
+                })();
+
+                // T: TODO Move this out in a another fuction
+                (async () => {
+                    for await (const priv_msg of CONN_DATA.priv_sub)
+                    {
+                        CONN_DATA.process_priv_msg(priv_msg);
+                    }
+                })();
+                // T: Receive messages and process them (END)
+
+
+
+                // T: This is necessary because give us the guarantee that Unity is already connected and ready to answer (START)
+                const payload = CONN_DATA.string_codec.encode(String(CONN_DATA.client_id));
+                await CONN_DATA.connection.request(CONST.connection_subject, payload, { timeout: 3000 });
+                // T: This is necessary because give us the guarantee that Unity is already connected and ready to answer (END)
+
+                // T: DEBUG
+                console.log("Succseffuly connected!");
+
+                monitor_connection();
+
+                break;
+            }
+            catch (err)
+            {
+                // T: DEBUG
+                console.log(err);
+                console.log("[Web App] Connection failed, retrying in 200ms...");
+
+                await new Promise((resolve) => setTimeout(resolve, 200));
+            }
         }
-
-        CONN_DATA.sub = null;
-        CONN_DATA.priv_sub = null;
-        // T: Cleanup eventual previous connections (END)
-
-
-
-        // T: Connect to the WebSocket Server of Unity
-        CONN_DATA.connection = await connect({
-            servers: [CONN_DATA.server_host],
-            reconnect: false,                   // T: Disable the default reconnection mechanism.
-            pingInterval: 3000,                 // T: Probe the server every 3 seconds.
-            maxPingOut: 2,                      // T: Fail after 2 consecutive PONGs.
-        });
-
-        CONN_DATA.client_id = CONN_DATA.connection.info.client_id;
-
-        // T: Subscribe to the right topics (START)
-        CONN_DATA.sub = CONN_DATA.connection.subscribe(CONST.input_receive_subject);
-
-        CONN_DATA.priv_sub = CONN_DATA.connection.subscribe(CONST.input_priv_receive_subject + CONN_DATA.client_id + ".>");
-        // T: Subscribe to the right topics (END)
-
-        // T: Receive messages and process them (START)
-        // T: TODO Move this out in a another fuction
-        (async () => {
-            for await (const msg of CONN_DATA.sub)
-            {
-                CONN_DATA.process_msg(msg);
-            }
-        })();
-
-        // T: TODO Move this out in a another fuction
-        (async () => {
-            for await (const priv_msg of CONN_DATA.priv_sub)
-            {
-                CONN_DATA.process_priv_msg(priv_msg);
-            }
-        })();
-        // T: Receive messages and process them (END)
-
-
-
-        // T: This is necessary because give us the guarantee that Unity is already connected and ready to answer (START)
-        const payload = CONN_DATA.string_codec.encode(String(CONN_DATA.client_id));
-        await CONN_DATA.connection.request(CONST.connection_subject, payload, { timeout: 3000 });
-        // T: This is necessary because give us the guarantee that Unity is already connected and ready to answer (END)
-
-        monitor_connection();
-    }
-    catch (err)
-    {
-        // T: DEBUG
-        console.log(err);
     }
     finally
     {
@@ -126,6 +142,9 @@ async function monitor_connection()
                 console.log(`[Web App] NATS Connection error: ${status.data}`);
 
                 // T: TODO Signal outside of this module the error so we can do something of it...
+                
+                await establish_unity_connection();
+                return;
             break;
         }
     }
