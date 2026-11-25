@@ -18,13 +18,60 @@ export const CONN_DATA = {
     process_priv_msg: null,
 };
 
+let is_connecting = false;
+
+
+
+
+
+// T: This is only called from outside the module
 export async function connect_to_unity(host_ip)
 {
+    CONN_DATA.server_host = `wss://${host_ip}:8080`;
+
+    await establish_unity_connection();
+}
+
+async function establish_unity_connection()
+{
+    // T: TODO Check if it is necessary
+    if(is_connecting)
+    {
+        return;
+    }
+
+    is_connecting = true;
+
     try
     {
-        CONN_DATA.server_host = `wss://${host_ip}:8080`;
+        // T: Cleanup eventual previous connections (START)
+        if (CONN_DATA.connection != null)
+        {
+            await CONN_DATA.connection.close();
+            CONN_DATA.connection = null;
+        }
 
-        await infinite_connect_try();
+        CONN_DATA.sub = null;
+        CONN_DATA.priv_sub = null;
+        // T: Cleanup eventual previous connections (END)
+
+
+
+        // T: Connect to the WebSocket Server of Unity
+        CONN_DATA.connection = await connect({
+            servers: [CONN_DATA.server_host],
+            reconnect: false,                   // T: Disable the default reconnection mechanism.
+            pingInterval: 3000,                 // T: Probe the server every 3 seconds.
+            maxPingOut: 2,                      // T: Fail after 2 consecutive PONGs.
+        });
+
+        CONN_DATA.client_id = CONN_DATA.connection.info.client_id;
+
+        // T: Subscribe to the right topics (START)
+        CONN_DATA.sub = CONN_DATA.connection.subscribe(CONST.input_receive_subject);
+
+        CONN_DATA.priv_sub = CONN_DATA.connection.subscribe(CONST.input_priv_receive_subject + CONN_DATA.client_id + ".>");
+        // T: Subscribe to the right topics (END)
 
         // T: Receive messages and process them (START)
         // T: TODO Move this out in a another fuction
@@ -44,170 +91,46 @@ export async function connect_to_unity(host_ip)
         })();
         // T: Receive messages and process them (END)
 
-        // T: This is an async function that is used to monitor the status
-        // of the connection, and to adapt the behaviour of the application
-        // on the base of it.
-        monitor_connection_status();
 
-        // T: DEBUG
-        // console.log(`Connected to Unity via NATS! client_id: ${CONN_DATA.client_id}`);
+
+        // T: This is necessary because give us the guarantee that Unity is already connected and ready to answer (START)
+        const payload = CONN_DATA.string_codec.encode(String(CONN_DATA.client_id));
+        await CONN_DATA.connection.request(CONST.connection_subject, payload, { timeout: 3000 });
+        // T: This is necessary because give us the guarantee that Unity is already connected and ready to answer (END)
+
+        monitor_connection();
     }
     catch (err)
     {
-        // T: TODO probably it's necessary to fall-back to a logic of re-connection?
-
-        // T: ERROR
-        console.error("Connection to Unity failed:", err);
+        // T: DEBUG
+        console.log(err);
+    }
+    finally
+    {
+        is_connecting = false;
     }
 }
 
-async function infinite_connect_try()
-{
-    try
-    {
-        // T: Connect to the WebSocket Server of Unity
-        CONN_DATA.connection = await connect({
-            servers: [CONN_DATA.server_host],
-            maxReconnectAttempts: -1,       // T: Keep attempting reconnection indefinitely
-            reconnectTimeWait: 500,
-            pingInterval: 3000,             // T: Probe the server every 3 seconds
-            maxPingOut: 2,                  // T: Fail after 2 consecutive PONGs
-        });
-
-        CONN_DATA.client_id = CONN_DATA.connection.info.client_id;
-
-        CONN_DATA.sub = CONN_DATA.connection.subscribe(CONST.input_receive_subject);
-        // T: Subscribe to the private hub
-        CONN_DATA.priv_sub = CONN_DATA.connection.subscribe(CONST.input_priv_receive_subject + CONN_DATA.client_id + ".>");
-
-        // T: Establish a Unity connection
-        await establish_unity_connection(CONN_DATA.client_id);
-    }
-    catch(ex)
-    {
-        // T: ERROR
-        console.error("[Web App] Error during connection to NATS: ", ex);
-
-        await infinite_connect_try();
-    }
-}
-
-// T: This function is used to monitor the status of the connection.
-// The function try the reconnection in the case in which the connection is interrupted.
-async function monitor_connection_status()
+// T: This method is useful to trigger a reconnection, in the case the connection drops.
+async function monitor_connection()
 {
     for await (const status of CONN_DATA.connection.status())
     {
         switch (status.type)
         {
-        case Events.Disconnect:
-        case "disconnect":
-            // T: DEBUG
-            console.warn("[Web App] Lost connection to NATS server.");
-        break;
+            case Events.Disconnect:
+            case "disconnect":
+            case Events.Error:
+            case "error":
+                // T: DEBUG
+                console.log(`[Web App] NATS Connection error: ${status.data}`);
 
-        case Events.Reconnect:
-        case "reconnect":
-            // T: DEBUG
-            console.log(`[Web App] Reconnected to NATS server`);
-
-            // T: TODO Duplicated code (START)
-            // T: Here we will try to establish-connection with controller another time (START)
-            // T: TODO Here there is a little bit of duplicated code
-            CONN_DATA.client_id = CONN_DATA.connection.info.client_id;
-
-            // T: Receive messages and process them (START)
-            // T: This seems to be useless
-            // CONN_DATA.sub = CONN_DATA.connection.subscribe(CONST.input_receive_subject);
-            
-            // T: Subscribe to the private hub
-            CONN_DATA.priv_sub = CONN_DATA.connection.subscribe(CONST.input_priv_receive_subject + CONN_DATA.client_id + ".>");
-
-            // T: TODO Move this out in a another fuction
-            (async () => {
-                for await (const priv_msg of CONN_DATA.priv_sub)
-                {
-                    CONN_DATA.process_priv_msg(priv_msg);
-                }
-            })();
-
-            // T: Establish a Unity connection
-            establish_unity_connection(CONN_DATA.client_id);
-
-            // T: Here we will try to establish-connection with controller another time (END)
-            // T: TODO Duplicated code (END)
-
-            // T: DEBUG
-            console.log(`[Web App] Reconnected to Unity with client_id: ${CONN_DATA.client_id}`);
-
-            // T: TODO It's probably necessary to reset the controller's status
-        break;
-
-        case Events.Error:
-        case "error":
-            // T: ERROR
-            console.error(`[Web App] NATS Error: ${status.data}`);
-
-            // T: TODO It's probably necessary to reset the controller's status
-        break;
+                // T: TODO Signal outside of this module the error so we can do something of it...
+            break;
         }
     }
-}
 
-// T: This is the function that is used to establish a connection with Unity.
-// T: TODO This can be probably used to exchange some basic informations between client and Unity.
-// export async function establish_unity_connection(client_id)
-// {
-//     try
-//     {
-//         const req = client_id;
-
-//         // T: DEBUG
-//         console.log(`attempt connection: ${client_id}`);
-
-//         // T: TODO Regulate better the timeout...
-//         await CONN_DATA.connection.request(CONST.connection_subject, CONN_DATA.string_codec.encode(req), { timeout: 3000 });
-
-//         return;
-//     }
-//     catch(err)
-//     {
-//         // T: Error
-//         console.error("No answer for establishing connection with Unity", err);
-//     }
-// }
-export async function establish_unity_connection(client_id, infinite_connect_try = true)
-{
-    const payload = CONN_DATA.string_codec.encode(String(client_id));
-
-    while (true)
-    {
-        // T: Stop if infinite retry is disabled, socket closed, or a newer client_id replaced this one
-        if (!infinite_connect_try || CONN_DATA.connection.isClosed() || CONN_DATA.client_id !== client_id)
-        {
-            return;
-        }
-
-        try
-        {
-            // T: DEBUG
-            console.log(`attempt connection: ${client_id}`);
-
-            await CONN_DATA.connection.request(CONST.connection_subject, payload, { timeout: 3000 });
-
-            // T: DEBUG
-            console.log(`Connected to Unity via NATS! client_id: ${CONN_DATA.client_id}`);
-
-            return;
-        }
-        catch (err)
-        {
-            // T: WARNING
-            console.warn("Unity not ready yet...", err.message);
-
-            await new Promise((resolve) => setTimeout(resolve, 500));
-        }
-    }
+    await establish_unity_connection();
 }
 
 export function send_msg(action, value)
