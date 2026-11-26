@@ -57,6 +57,9 @@ export async function connect_to_unity(host_ip)
 {
     CONN_DATA.server_host = `wss://${host_ip}:8080`;
 
+    // T: Setup string_codec
+    CONN_DATA.string_codec = StringCodec();
+
     await establish_unity_connection();
 }
 

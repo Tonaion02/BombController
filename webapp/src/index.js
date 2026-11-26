@@ -817,7 +817,7 @@ async function setup_controller(controller_name, target_ip)
 async function on_dom_content_loaded()
 {
     // T: DEBUG
-    eruda.init();
+    // eruda.init();
 
     if (! window.isSecureContext)
     {
@@ -857,9 +857,6 @@ async function on_dom_content_loaded()
     // T: Retrieve the ip of host of the webapp
     const target_ip = window.location.hostname;
 
-    // T: Setup string_codec
-    // T: TODO Move in connect_to_unity...
-    CONN_DATA.string_codec = StringCodec();
     // T: Setup the callback for messages that are received
     CONN_DATA.process_msg = process_msg;
     CONN_DATA.process_priv_msg = process_priv_msg;

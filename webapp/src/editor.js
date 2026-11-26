@@ -14,6 +14,8 @@ import { Vector2 } from './vector2.js';
 // T: TODO Re-Organize a little bit constants.
 const CONST =
 {
+    editor_version: "1.0.0",
+
     tab_header_id: "tab-header",
     new_tab_id: "new-tab",
     tab_controller: "controller-tab",
@@ -843,6 +845,12 @@ class PROJECT {
         // T: DEBUG
         console.log(this.CURRENT_PROJ);
     }
+
+
+
+    // T: Experimenting with exporting and importing in an archive (START)
+
+    // T: Experimenting with exporting and importing in an archive (END)
 }
 
 // T: TODO Only for debugging
@@ -2051,23 +2059,29 @@ function update_simulator_orientation(controller_id)
 
 
 
-function save_project(event)
+
+
+// T: TODO Add the possibility to save also the multimedia content here
+async function save_project(event)
 {
     // T: DEBUG
-    console.log("save_project");
+    console.log("save_project_archive");
 
     const json = PROJECT.export_json();
 
-    // T: DEBUG
-    console.log(json);
+    let zip = new JSZip();
 
-    const blob = new Blob([json], { type: "application/json" });
+    zip.file("project.json", json);
+
+    zip.folder("assets");
+
+    const blob = await zip.generateAsync({type:"blob"})
 
     const url = URL.createObjectURL(blob);
 
     const a = document.createElement("a");
     a.href = url;
-    a.download = "project.json";
+    a.download = "project.bomb";
 
     document.body.appendChild(a);
     a.click();
@@ -2076,16 +2090,24 @@ function save_project(event)
     URL.revokeObjectURL(url);
 }
 
+// T: TODO Add the import of multimedia content from here
 async function import_project(event)
 {
     // T: DEBUG
-    console.log("import_project");
+    console.log("import_project_archive");
 
-    const file = event.target.files[0];
+    const zip_file = event.target.files[0];
+
+    const zip = new JSZip();
 
     try
     {
-        const json_text = await file.text();
+        const content = await zip.loadAsync(zip_file);
+
+        // T: DEBUG
+        console.log("Exctracted content");
+
+        const json_text = await content.file("project.json").async("string");
 
         // T: Reset the editor (START)
         const tab_header_div = document.getElementById(CONST.tab_header_id);
@@ -2112,6 +2134,10 @@ async function import_project(event)
         PROJECT.import_project(json_text);
 
         generate_ui_from_project();
+
+
+        // T: DEBUG
+        console.log(json_text);
     }
     catch(error)
     {
@@ -2214,7 +2240,7 @@ function setup_ui()
     });
     import_project_input.addEventListener("change", import_project);
 
-    const export_html_button    = document.getElementById(CONST.export_html_button_id);
+    const export_html_button = document.getElementById(CONST.export_html_button_id);
     export_html_button.addEventListener("click", export_html);
 }
 
