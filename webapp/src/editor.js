@@ -15,6 +15,7 @@ import { Vector2 } from './vector2.js';
 const CONST =
 {
     editor_version: "1.0.0",
+    indexedDB_name: "BombEditor_autosave",
 
     tab_header_id: "tab-header",
     new_tab_id: "new-tab",
@@ -105,11 +106,19 @@ const INPUT_STATE = {
     grabbed_type: null,
 }
 
+const storage =
+{
+    local_storage_connection: null,
+    loaded_project: null,
+    is_saving: false,
+}
+
 
 
 
 
 // T: This is the part of the code that interact with the project (START)
+// T: TODO Add the possibility to import-export zipped archive version of the project.
 // T: TODO Note that in this part group is the correspondent of a section, it is obvious that is necessary
 // that names become equals.
 // T: TODO This class express the structure of the project and also the structure of the element
@@ -120,6 +129,10 @@ class PROJECT {
     // T: This is the object that represent the project
     static CURRENT_PROJ =
     {
+        project_version: CONST.editor_version,
+
+        dirty: false,
+
         next_controller_id: 0,
         next_group_id: 0,
         next_element_id: 0,
@@ -588,15 +601,55 @@ class PROJECT {
         }
     }
 
-    // T: TODO Temporary function to export in JSON the object.
-    static export_json()
+    
+
+    // T: TODO Add the import of multimedia content here
+    static async import(project_archive)
     {
-        return JSON.stringify(this.CURRENT_PROJ);
+        const zip = new JSZip();
+
+        try
+        {
+            const content = await zip.loadAsync(project_archive);
+
+            const json_text = await content.file("project.json").async("string");
+
+            // T: DEBUG
+            console.log(json_text);
+
+            this.CURRENT_PROJ = JSON.parse(json_text);
+
+            // T: DEBUG
+            console.log(this.CURRENT_PROJ);
+        }
+        catch(error)
+        {
+            // T: Error
+            console.error("Error reading or parsing JSON file:", error);
+        }
+    }
+
+    // T: TODO Temporary function to export in JSON the object.
+    static async export()
+    {
+        const json = JSON.stringify(this.CURRENT_PROJ);
+
+        // T: DEBUG
+        console.log(json);
+
+        let zip = new JSZip();
+
+        zip.file("project.json", json);
+
+        zip.folder("assets");
+
+        const blob = await zip.generateAsync({type:"blob"})
+        return blob;
     }
 
     // T: TODO This is temporary, we will decide in the future how to export
     // the project so that can be runned.
-    static export(minimized)
+    static export_html(minimized)
     {
         const files = [];
 
@@ -681,7 +734,8 @@ class PROJECT {
         return files;
     }
 
-    static export_controller(controller_name)
+    // T: This is used to export a single controller like html so it's possible to make a granular update
+    static export_html_controller(controller_name)
     {
         let html_text = "";
         let css_text = "";
@@ -834,23 +888,6 @@ class PROJECT {
 
         return html_element;
     }
-
-    static import_project(project_json)
-    {
-        // T: DEBUG
-        console.log(project_json);
-
-        this.CURRENT_PROJ = JSON.parse(project_json);
-
-        // T: DEBUG
-        console.log(this.CURRENT_PROJ);
-    }
-
-
-
-    // T: Experimenting with exporting and importing in an archive (START)
-
-    // T: Experimenting with exporting and importing in an archive (END)
 }
 
 // T: TODO Only for debugging
@@ -2006,7 +2043,7 @@ function setup_simulator_phone(controller_id)
 // and not all the controllers.
 function update_simulator_phone(controller_id)
 {
-    const files = PROJECT.export_controller(controller_id);
+    const files = PROJECT.export_html_controller(controller_id);
     const html_file = files[0];
     const css_file = files[1];
 
@@ -2025,7 +2062,7 @@ function update_simulator_phone(controller_id)
 
     const style_tag = iframe_doc.getElementById(CONST.phone_frame_controller_dynamic_styles_id);
     style_tag.textContent = "";
-    style_tag.textContent = 
+    style_tag.textContent += 
     `.control-element {
         background-color: rgba(165, 42, 42, 0.3);
     }\n`;
@@ -2061,53 +2098,11 @@ function update_simulator_orientation(controller_id)
 
 
 
-// T: TODO Add the possibility to save also the multimedia content here
-async function save_project(event)
+async function import_project(zip_file)
 {
-    // T: DEBUG
-    console.log("save_project_archive");
-
-    const json = PROJECT.export_json();
-
-    let zip = new JSZip();
-
-    zip.file("project.json", json);
-
-    zip.folder("assets");
-
-    const blob = await zip.generateAsync({type:"blob"})
-
-    const url = URL.createObjectURL(blob);
-
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = "project.bomb";
-
-    document.body.appendChild(a);
-    a.click();
-
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
-}
-
-// T: TODO Add the import of multimedia content from here
-async function import_project(event)
-{
-    // T: DEBUG
-    console.log("import_project_archive");
-
-    const zip_file = event.target.files[0];
-
-    const zip = new JSZip();
-
     try
     {
-        const content = await zip.loadAsync(zip_file);
-
-        // T: DEBUG
-        console.log("Exctracted content");
-
-        const json_text = await content.file("project.json").async("string");
+        await PROJECT.import(zip_file);
 
         // T: Reset the editor (START)
         const tab_header_div = document.getElementById(CONST.tab_header_id);
@@ -2131,13 +2126,7 @@ async function import_project(event)
         }
         // T: Reset the editor (END)
 
-        PROJECT.import_project(json_text);
-
         generate_ui_from_project();
-
-
-        // T: DEBUG
-        console.log(json_text);
     }
     catch(error)
     {
@@ -2150,12 +2139,43 @@ async function import_project(event)
     }
 }
 
+async function import_project_button_func(event)
+{
+    // T: DEBUG
+    console.log("import_project");
+
+    const zip_file = event.target.files[0];
+
+    import_project(zip_file);
+}
+
+// T: TODO Add the possibility to save also the multimedia content here
+async function save_project(event)
+{
+    // T: DEBUG
+    console.log("save_project");
+
+    const blob = await PROJECT.export();
+
+    const url = URL.createObjectURL(blob);
+
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "project.bomb";
+
+    document.body.appendChild(a);
+    a.click();
+
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+}
+
 function export_html(event)
 {
     // T: DEBUG
     console.log("export_html");
 
-    const exported_project = PROJECT.export(false);
+    const exported_project = PROJECT.export_html(false);
 
     for(const exported_controller of exported_project)
     {
@@ -2238,18 +2258,167 @@ function setup_ui()
     import_project_button.addEventListener("click", () => {
         import_project_input.click();
     });
-    import_project_input.addEventListener("change", import_project);
+    import_project_input.addEventListener("change", import_project_button_func);
 
     const export_html_button = document.getElementById(CONST.export_html_button_id);
     export_html_button.addEventListener("click", export_html);
+
+
+
+    // T: if there is an old project stored, load it.
+    if (storage.loaded_project != null)
+    {
+        import_project(storage.loaded_project);
+    }
 }
 
 
 
 
 
-function on_dom_content_loaded()
+// T: These are all the necessary callbacks for open db of IndexedDB (START)
+function start_archive_storage()
 {
+    return new Promise((resolve, reject) =>
+    {
+        const db_open_req = window.indexedDB.open(CONST.indexedDB_name);
+
+        db_open_req.onerror = (event) => reject(event.target.result);
+        db_open_req.onsuccess = (event) => resolve(event.target.result);
+
+        db_open_req.onupgradeneeded = (event) =>
+        {
+            // T: DEBUG
+            console.log("on upgrade executed");
+
+            const db = event.target.result;
+
+            db.createObjectStore("autosave");
+        }
+    });
+}
+
+// T: TODO Give the possibility to save multiple projects in this storage space
+async function open_archive_storage()
+{
+    const db = await start_archive_storage();
+
+    // T: DEBUG
+    console.log(db);
+
+    storage.local_storage_connection = db;
+
+    storage.loaded_project = await read_project();
+}
+
+function read_project()
+{
+    // T: DEBUG
+    console.log("Read the project");
+
+    const db = storage.local_storage_connection;
+
+    return new Promise((resolve, reject) => 
+    {
+        const tx = db.transaction("autosave", "readonly");
+        const store = tx.objectStore("autosave");
+        const request = store.get("autosave_zip");
+
+        request.onsuccess = () =>
+        {
+            resolve(request.result ?? null);
+        };
+
+        request.onerror = () =>
+        {
+            reject(request.error);
+        };
+    });
+}
+
+function store_project(zip_file)
+{
+    storage.is_saving = true;
+
+    // T: DEBUG
+    console.log("Store the project");
+
+    const db = storage.local_storage_connection;
+
+    return new Promise((resolve, reject) => 
+    {
+        const tx = db.transaction("autosave", "readwrite");
+        const store = tx.objectStore("autosave");
+
+        store.put(zip_file, "autosave_zip");
+
+        tx.oncomplete = () =>
+        {
+            storage.is_saving = false;
+            resolve();
+        };
+
+        tx.onerror = () =>
+        {
+            reject(tx.error);
+        }
+
+        tx.onabort = () =>
+        {
+            reject(tx.error);
+        }
+    });
+}
+
+// T: TODO This can be probably coalasced with open_archive_storage
+function setup_storage_save()
+{
+    // T: from time to time the project is saved
+    setInterval(async () => {
+        const blob = await PROJECT.export();
+        await store_project(blob);
+    }, 30000);
+
+    // T: When the tab is closed the project is saved
+    window.addEventListener("beforeunload",async (event) => {
+        if (storage.is_saving || PROJECT.CURRENT_PROJ.dirty)
+        {
+            event.preventDefault();
+            event.returnValue = "";
+
+            const blob = await PROJECT.export();
+            await store_project(blob);
+        }
+    });
+}
+
+// T: Code to clean up database and make possible to make some tests (START)
+function clear_db()
+{
+    // T: It's necessary to close the connection because otherwise we will 
+    // not be able to delete the database.
+    storage.local_storage_connection.close();
+
+    const req = indexedDB.deleteDatabase(CONST.indexedDB_name);
+    req.onsuccess = () => console.log("Database deleted");
+    req.onerror = () => console.error("Delete failed", req.error);
+    req.onblocked = () => console.warn("Blocked: reload the page to finish deletion");
+}
+
+window.clear_db = clear_db;
+// T: Code to clean up database and make possible to make some tests (END)
+
+// T: These are all the necessary callbacks for open db of IndexedDB (END)
+
+
+
+async function on_dom_content_loaded()
+{
+    // T: Retrieve the indexedDB instance if there is any
+    await open_archive_storage();
+
+    setup_storage_save();
+
     setup_ui();
 
     // T: DEBUG
