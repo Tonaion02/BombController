@@ -817,7 +817,7 @@ async function setup_controller(controller_name, target_ip)
 async function on_dom_content_loaded()
 {
     // T: DEBUG
-    // eruda.init();
+    eruda.init();
 
     if (! window.isSecureContext)
     {
@@ -851,7 +851,6 @@ async function on_dom_content_loaded()
     {
         // T: DEBUG
         console.log("Not specified the controller(1)");
-        // return;
     }
     // T: Retrieve from query parameters what is the first controller (END)
 

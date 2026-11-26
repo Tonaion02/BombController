@@ -5,6 +5,34 @@ import { CONST } from "./const.js";
 
 
 
+// T: TEMP (START)
+// Track every WebSocket nats.ws creates, so we can close the ones it abandons
+const NativeWebSocket = window.WebSocket;
+let attempt_sockets = [];
+
+window.WebSocket = class extends NativeWebSocket
+{
+    constructor(...args)
+    {
+        super(...args);
+        attempt_sockets.push(this);
+    }
+};
+
+function close_attempt_sockets()
+{
+    for (const ws of attempt_sockets)
+    {
+        try { ws.close(); } catch (_) {}
+    }
+    attempt_sockets = [];
+}
+// T: TEMP (END)
+
+
+
+
+
 export const CONN_DATA = {
     connection: null,
     sub: null,
@@ -60,16 +88,27 @@ async function establish_unity_connection()
                 CONN_DATA.priv_sub = null;
                 // T: Cleanup eventual previous connections (END)
 
+                attempt_sockets = [];
 
+                try 
+                {
+                    // T: Connect to the WebSocket Server of Unity
+                    CONN_DATA.connection = await connect({
+                        servers: [CONN_DATA.server_host],
+                        reconnect: false,                   // T: Disable the default reconnection mechanism.
+                        timeout: 5000,
+                        pingInterval: 2000,                  // T: Probe the server every 3 seconds.
+                        maxPingOut: 2,                      // T: Fail after 2 consecutive PONGs.
+                    });
+                }
+                catch(err)
+                {
+                    close_attempt_sockets();
+                    throw err;
+                }
 
-                // T: Connect to the WebSocket Server of Unity
-                CONN_DATA.connection = await connect({
-                    servers: [CONN_DATA.server_host],
-                    reconnect: false,                   // T: Disable the default reconnection mechanism.
-                    timeout: 2000,
-                    pingInterval: 500,                  // T: Probe the server every 3 seconds.
-                    maxPingOut: 2,                      // T: Fail after 2 consecutive PONGs.
-                });
+                attempt_sockets = [];
+
 
                 CONN_DATA.client_id = CONN_DATA.connection.info.client_id;
 
@@ -115,9 +154,9 @@ async function establish_unity_connection()
             {
                 // T: DEBUG
                 console.log(err);
-                console.log("[Web App] Connection failed, retrying in 200ms...");
+                console.log("[Web App] Connection failed, retrying in 1000ms...");
 
-                await new Promise((resolve) => setTimeout(resolve, 200));
+                await new Promise((resolve) => setTimeout(resolve, 1000));
             }
         }
     }
@@ -139,10 +178,10 @@ async function monitor_connection()
             case Events.Error:
             case "error":
                 // T: DEBUG
-                console.log(`[Web App] NATS Connection error: ${status.data}`);
+                console.log(`[Web App] NATS Connection error: ${status.data}`); 
 
                 // T: TODO Signal outside of this module the error so we can do something of it...
-                
+
                 await establish_unity_connection();
                 return;
             break;
