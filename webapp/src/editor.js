@@ -18,6 +18,8 @@ const CONST =
     indexedDB_name: "BombEditor_autosave",
 
     tab_header_id: "tab-header",
+    // T: This need to be completed by the id of the controller
+    tab_id: "tab_",
     new_tab_id: "new-tab",
     tab_controller: "controller-tab",
     cross_tab: "close-tab",
@@ -37,6 +39,8 @@ const CONST =
     generic_element_title_id: "title_generic_element_hidden",
     cross_generic_element_id: "cross_generic_element_hidden",
 
+    // T: This need to be completed by the id of the controller
+    textbox_display_name_id: "display_name_",
     // T: This need to be completed by the id of the controller
     checkbox_device_orientation_id: "device_orientation_",
     // T: This need to be completed by the id of the controller
@@ -61,6 +65,8 @@ const CONST =
     phone_frame_controller_dynamic_styles_id: "dynamic-styles",
     phone_frame_controller_orientation: "portrait",
 
+    editor_controller_settings_class :"editor-page-section-controller-settings",
+
     controller_content_class: "editor-page-controller-content",
     scrollable_container_element_class: "scrollable-container-element",
 
@@ -75,6 +81,12 @@ const CONST =
     import_project_input_id: "import_project_input",
     export_html_button_id: "export_html",
     update_simulator_button_id: "update_simulator",
+
+    open_project_menu_btn_id: "project_menu_btn",
+    close_project_menu_btn_id: "project_menu_close",
+    overlay_project_menu_id: "project_menu_overlay",
+    project_menu_controllers_list_id: "project_menu_controllers_list",
+    project_menu_controller_entry_hidden_id: "project_menu_controller_entry_hidden",
 }
 
 const DRAG_TYPE = {
@@ -118,7 +130,7 @@ const storage =
 
 
 // T: This is the part of the code that interact with the project (START)
-// T: TODO Add the possibility to import-export zipped archive version of the project.
+// T: Add methods to change the settings, because otherwise it's difficult to put is_dirty flag to the 
 // T: TODO Note that in this part group is the correspondent of a section, it is obvious that is necessary
 // that names become equals.
 // T: TODO This class express the structure of the project and also the structure of the element
@@ -131,7 +143,9 @@ class PROJECT {
     {
         project_version: CONST.editor_version,
 
-        dirty: false,
+        // T: A flag that is used to indicate if the project is updated and
+        // it's not already saved.
+        is_dirty: false,
 
         next_controller_id: 0,
         next_group_id: 0,
@@ -169,11 +183,14 @@ class PROJECT {
 
     static new_controller()
     {
+        this.CURRENT_PROJ.is_dirty = true;
+
         const controller_id = "controller_" + this.CURRENT_PROJ.next_controller_id;
         this.CURRENT_PROJ.controllers[controller_id] =
         {
             controller_name: controller_id,
-            settings: 
+            display_name: controller_id,             // T: This is the name that is displayed, so that is seen
+            settings:
             {
                 device_orientation:     false,
                 device_motion:          false,
@@ -194,6 +211,8 @@ class PROJECT {
 
     static new_group(controller_id)
     {
+        this.CURRENT_PROJ.is_dirty = true;
+
         const new_group_id = "group_" + this.CURRENT_PROJ.next_group_id;
         this.CURRENT_PROJ.next_group_id += 1;
         const new_group =
@@ -210,6 +229,8 @@ class PROJECT {
 
     static new_element(controller_id, group_id, type_el)
     {
+        this.CURRENT_PROJ.is_dirty = true;
+
         let new_el_id = null;
 
         if (type_el == PROJECT.TYPES.BUTTON)
@@ -445,8 +466,17 @@ class PROJECT {
         return new_el_id;
     }
 
+    static remove_controller(controller_id)
+    {
+        this.CURRENT_PROJ.is_dirty = true;
+
+        delete this.CURRENT_PROJ.controllers[controller_id];
+    }
+
     static remove_group(controller_id, group_id)
     {
+        this.CURRENT_PROJ.is_dirty = true;
+
         const controller = this.CURRENT_PROJ.controllers[controller_id];
 
         // T: DEBUG
@@ -465,6 +495,8 @@ class PROJECT {
     // controller with id: controller_id.
     static remove_el(controller_id, group_id, el_id)
     {
+        this.CURRENT_PROJ.is_dirty = true;
+
         const controller = this.CURRENT_PROJ.controllers[controller_id];
         const group = controller.groups[group_id];
         delete group.elems[el_id];
@@ -478,6 +510,8 @@ class PROJECT {
 
     static move_group(controller_id, group_id_to_move, group_id_where_to_move)
     {
+        this.CURRENT_PROJ.is_dirty = true;
+
         const controller = this.CURRENT_PROJ.controllers[controller_id];
 
         const index_to_move = controller.groups_order.indexOf(group_id_to_move);
@@ -490,6 +524,8 @@ class PROJECT {
 
     static move_el(controller_id, el_id_to_move, el_id_where_to_move, group_id_from, group_id_to)
     {
+        this.CURRENT_PROJ.is_dirty = true;
+
         const controller = this.CURRENT_PROJ.controllers[controller_id];
 
         const group_from = controller.groups[group_id_from];
@@ -508,6 +544,8 @@ class PROJECT {
 
     static move_el_same_section(controller_id, el_id_to_move, el_id_where_to_move, group_id)
     {
+        this.CURRENT_PROJ.is_dirty = true;
+
         const controller = this.CURRENT_PROJ.controllers[controller_id];
 
         const group = controller.groups[group_id];
@@ -521,8 +559,13 @@ class PROJECT {
 
     // T: TODO Probably it's possible to make more granular this update, putting a specific id
     // on the HTML of each field.
+    // T: TODO Probably it's better to make this as possible independent from the html,
+    // so for example the root element of the controller is passed from outside, this can
+    // be an idea.
     static update(controller_id, group_id, el_id)
     {
+        this.CURRENT_PROJ.is_dirty = true;
+
         const controller = this.CURRENT_PROJ.controllers[controller_id];
 
         // T: DEBUG
@@ -601,7 +644,45 @@ class PROJECT {
         }
     }
 
-    
+    // T: Update the settings in this function.
+    static update_settings(controller_id)
+    {
+        // T: DEBUG
+        console.log("update settings");
+
+        this.CURRENT_PROJ.is_dirty = true;
+
+        const controller = this.CURRENT_PROJ.controllers[controller_id];
+        const settings = controller.settings;
+
+        const html_page_controller = document.getElementById(controller_id);
+        const html_settings = html_page_controller.querySelector("." + CONST.editor_controller_settings_class);
+        const html_settings_section = html_settings.children[1];
+
+        const textbox_display_name = html_settings_section.children[0];
+        const checkbox_device_orientation = html_settings_section.children[1];
+        const checkbox_device_motion = html_settings_section.children[2];
+        const button_toggle_orientation = html_settings_section.children[3];
+        
+        let textbox;
+        let checkbox;
+
+        textbox = textbox_display_name.children[1];
+        // T: DEBUG
+        console.log(textbox);
+        controller.display_name = textbox.value;
+
+        checkbox = checkbox_device_orientation.children[0];
+        settings.device_orientation = checkbox.checked;
+
+        checkbox = checkbox_device_motion.children[0];
+        settings.device_motion = checkbox.checked;
+
+        const orientation = button_toggle_orientation.dataset.orientation;
+        settings.orientation = orientation;
+    }
+
+
 
     // T: TODO Add the import of multimedia content here
     static async import(project_archive)
@@ -909,7 +990,8 @@ function new_controller(event)
 function create_tab(tab_el, page_id)
 {
     tab_el.dataset.page_id = page_id;
-
+    tab_el.id = CONST.tab_id + page_id;
+    
     tab_el.addEventListener("pointerdown", on_click_tab);
     tab_el.children[1].addEventListener("click", on_close_tab);
 
@@ -947,8 +1029,12 @@ function on_click_tab(event)
 function on_close_tab(event)
 {
     const closed_tab = event.target.closest("." + CONST.tab_controller);
-    closed_tab.remove();
+    closed_tab.classList.add("hidden");
 
+    // T: TODO This is good, because in the case we are closing the selected tab we
+    // are simply selecting the first tab, that is the "begin" tab for now, and
+    // it's always available. In the future, is better to select the first
+    // tab that isn't hidden.
     if (closed_tab == UI.selected_tab)
     {
         const tab_header_div = document.getElementById(CONST.tab_header_id);
@@ -960,7 +1046,9 @@ function on_close_tab(event)
     }
 
     const page = document.getElementById(closed_tab.dataset.page_id);
-    page.remove();
+    // T: This is enough to hide the page associated to the tab, we want only
+    // to hide it and not to delete it.
+    page.classList.remove("selected");
 }
 
 function on_drag_tab(event)
@@ -1355,20 +1443,156 @@ function on_drag_leave_container_element(event)
 
 
 
+// T: Project menu part (START)
+function setup_project_menu()
+{
+    const open_project_menu_btn = document.getElementById(CONST.open_project_menu_btn_id);
+    open_project_menu_btn.addEventListener("click", open_project_menu);
+    const close_project_menu_btn = document.getElementById(CONST.close_project_menu_btn_id);
+    close_project_menu_btn.addEventListener("click", close_project_menu);
+
+    const overlay = document.getElementById(CONST.overlay_project_menu_id);
+
+    // T: This is necessary to close the overlay if we click outside the space of the overlay,
+    // even if doesn't seems that this is it.
+    overlay.addEventListener("click", (event) => 
+    {
+        if (event.target === overlay)
+        {
+            close_project_menu();
+        }
+    })
+
+}
+function open_project_menu()
+{
+    render_project_menu();
+    const overlay_project_menu = document.getElementById(CONST.overlay_project_menu_id);
+    overlay_project_menu.classList.add("open");
+}
+
+function close_project_menu()
+{
+    const overlay_project_menu = document.getElementById(CONST.overlay_project_menu_id);
+    overlay_project_menu.classList.remove("open");
+}
+
+// T: TODO Currently this is one of the perfect examples of why we need something like
+// a model-view-controller architecture to come up to this excessive complexity.
+// Here we are in the situation where we need to remember to change selection of tabs,
+// for this it's really probable that we need to re-architect at least this part.
+function on_click_project_menu_entry(entry, controller_id)
+{
+    // T: DEBUG
+    console.log("on_click_project_menu_entry");
+
+    // T: TODO Duplicate code from on_click_tab (START)
+    UI.selected_tab.classList.remove("selected");
+
+    const tab_to_select = document.getElementById(CONST.tab_id + controller_id);
+    tab_to_select.classList.add("selected");
+    tab_to_select.classList.remove("hidden");
+    UI.selected_tab = tab_to_select;
+
+    UI.current_page.classList.remove("selected");
+    const page_to_select = document.getElementById(controller_id);
+    UI.current_page = page_to_select;
+    UI.current_page.classList.add("selected");
+    // T: TODO Duplicate code from on_click_tab (END)
+
+    close_project_menu();
+}
+
+// T: This is the function that is used to delete a controller from a project.
+// T: TODO Probably it's better to add a sort of "Are you sure to delete this element from the project piece of shit?"
+function on_close_project_menu_entry(new_entry, controller_id)
+{
+    PROJECT.remove_controller(controller_id);
+
+    new_entry.remove();
+
+    const tab_to_remove = document.getElementById(CONST.tab_id + controller_id);
+
+    // T: TODO This is good, because in the case we are closing the selected tab we
+    // are simply selecting the first tab, that is the "begin" tab for now, and
+    // it's always available. In the future, is better to select the first
+    // tab that isn't hidden.
+    if (tab_to_remove == UI.selected_tab)
+    {
+        const tab_header_div = document.getElementById(CONST.tab_header_id);
+        UI.selected_tab = tab_header_div.children[0];
+        UI.selected_tab.classList.add("selected");
+
+        UI.current_page = document.getElementById(UI.selected_tab.dataset.page_id);
+        UI.current_page.classList.add("selected");
+    }
+
+    tab_to_remove.remove();
+
+    const page_to_remove = document.getElementById(controller_id);
+    page_to_remove.remove();
+}
+
+// T: Fullfill the elements that are necessary to show in this menu
+// T: OPT Probably it's not really necessary to re-create everything from zero each time. We can
+// probably cache the menu in a more appropriate way.
+function render_project_menu()
+{
+    const list = document.getElementById(CONST.project_menu_controllers_list_id);
+    list.innerHTML = "";
+
+    const controllers_list = Object.entries(PROJECT.CURRENT_PROJ.controllers);
+    const hidden_entry = document.getElementById(CONST.project_menu_controller_entry_hidden_id);
+
+    for (const [controller_id, controller] of controllers_list)
+    {
+        const new_entry = hidden_entry.cloneNode(true);
+        new_entry.classList.remove("hidden");
+
+        const project_name_span = new_entry.children[0].children[0];
+        project_name_span.textContent = controller.display_name;
+        const project_id_span = new_entry.children[0].children[1];
+        project_id_span.textContent = controller_id;
+
+        const project_menu_actions = new_entry.children[1];
+        const trash_bin_action = project_menu_actions.children[0];
+
+        // T: Add listeners to this elements (START)
+        new_entry.addEventListener("click", (event) => 
+        {
+            on_click_project_menu_entry(new_entry, controller_id);
+        });
+
+        trash_bin_action.addEventListener("click", (event) =>
+        {
+            on_close_project_menu_entry(new_entry, controller_id);
+            event.stopPropagation();
+        });
+        // T: Add listeners to this elements (END)
+
+        list.appendChild(new_entry);
+    }
+}
+// T: Project menu part (END)
+
+
+
 
 
 // T: TODO Rename this function
 function create_tab2(controller_id)
 {
+    const controller = PROJECT.CURRENT_PROJ.controllers[controller_id];
+
     const tab_header_div = document.getElementById(CONST.tab_header_id);
     const new_tab = tab_header_div.children[0].cloneNode(true);
     new_tab.classList.remove("selected");
 
     // T: TODO Probably there is the necessity to pass also the title of the tab...
     new_tab.children[0].textContent = controller_id;
-    new_tab.title = controller_id;
+    new_tab.title = controller.display_name;
 
-    const new_button = tab_header_div.children[tab_header_div.children.length - 1];
+    const new_button = tab_header_div.children[tab_header_div.children.length - 2];
     tab_header_div.insertBefore(new_tab, new_button);
 
     create_tab(new_tab, controller_id);
@@ -1427,22 +1651,36 @@ function aspect_ratio_option_selection(event)
     editor_simulator_phone_frame_container.classList.add(value_option);
 }
 
+// T: TODO Probably it's necessary to re-architect how the entire settings and not settings part of the controller
+// is handled because otherwise each time we need to add something will be a fucking nightmare...
 function setup_editor_page_section_controller_settings(editor_page)
 {
-    const checkbox_device_orientation = document.getElementById(CONST.checkbox_device_orientation_id + editor_page.id);
-    checkbox_device_orientation.addEventListener("click", (event) =>
+    const textbox_display_name = document.getElementById(CONST.textbox_display_name_id + editor_page.id);
+    const textbox = textbox_display_name.children[1];
+    textbox.addEventListener("input", (event) => 
     {
-        const checkbox = checkbox_device_orientation.children[0];
-        const controller = PROJECT.CURRENT_PROJ.controllers[editor_page.id];
-        controller.settings.device_orientation = checkbox.checked;
+        PROJECT.update_settings(editor_page.id);
+
+        const display_name = PROJECT.CURRENT_PROJ.controllers[editor_page.id].display_name;
+
+        // T: It's necessary to update the tab name and also the title (START)
+        const tab_of_controller = document.getElementById(CONST.tab_id + editor_page.id);
+        tab_of_controller.title = display_name;
+        const span_title = tab_of_controller.children[0];
+        span_title.textContent = display_name;
+        // T: It's necessary to update the tab name and also the title (END)
+    });
+
+    const checkbox_device_orientation = document.getElementById(CONST.checkbox_device_orientation_id + editor_page.id);
+    checkbox_device_orientation.addEventListener("change", (event) =>
+    {
+        PROJECT.update_settings(editor_page.id);
     });
 
     const checkbox_device_motion = document.getElementById(CONST.checkbox_device_motion_id + editor_page.id);
-    checkbox_device_motion.addEventListener("click", (event) => 
+    checkbox_device_motion.addEventListener("change", (event) => 
     {
-        const checkbox = checkbox_device_orientation.children[0];
-        const controller = PROJECT.CURRENT_PROJ.controllers[editor_page.id];
-        controller.settings.device_motion = checkbox.checked;
+        PROJECT.update_settings(editor_page.id);
     });
 
     const button_toggle_orientation = document.getElementById(CONST.button_toggle_orientation_id + editor_page.id);
@@ -1450,12 +1688,9 @@ function setup_editor_page_section_controller_settings(editor_page)
     {
         const orientation_label = button_toggle_orientation.children[1];
 
-        const controller = PROJECT.CURRENT_PROJ.controllers[editor_page.id];
-
         if (button_toggle_orientation.dataset.orientation === "landscape")
         {
             button_toggle_orientation.dataset.orientation = "portrait";
-            controller.settings.orientation = "portrait";
             orientation_label.textContent = "Portrait";
 
             button_toggle_orientation.classList.remove("is-landscape");
@@ -1463,11 +1698,12 @@ function setup_editor_page_section_controller_settings(editor_page)
         else
         {
             button_toggle_orientation.dataset.orientation = "landscape";
-            controller.settings.orientation = "landscape";
             orientation_label.textContent = "Landscape";
 
             button_toggle_orientation.classList.add("is-landscape");
         }
+
+        PROJECT.update_settings(editor_page.id);
 
         update_simulator_orientation(editor_page.id);
     });
@@ -1490,13 +1726,16 @@ function setup_editor_page(editor_page)
         const settings_section = sections[0];
         const settings_section_content = settings_section.children[1];
 
-        const checkbox_device_orientation = settings_section_content.children[0];
+        const textbox_display_name = settings_section_content.children[0];
+        textbox_display_name.id = CONST.textbox_display_name_id + editor_page.id;
+
+        const checkbox_device_orientation = settings_section_content.children[1];
         checkbox_device_orientation.id = CONST.checkbox_device_orientation_id + editor_page.id;
 
-        const checkbox_device_motion = settings_section_content.children[1];
+        const checkbox_device_motion = settings_section_content.children[2];
         checkbox_device_motion.id = CONST.checkbox_device_motion_id + editor_page.id;
 
-        const button_toggle_orientation = settings_section_content.children[2];
+        const button_toggle_orientation = settings_section_content.children[3];
         button_toggle_orientation.id = CONST.button_toggle_orientation_id + editor_page.id;
 
         // T: Setup the editor part for the controller settings
@@ -1867,7 +2106,13 @@ function generate_ui_from_project()
 
         // T: Setup the UI based on the settings part of this controller (START)
         const settings = controller.settings;
+
         let checkbox;
+        let textbox;
+
+        const textbox_display_name = document.getElementById(CONST.textbox_display_name_id + controller_id);
+        textbox = textbox_display_name.children[1];
+        textbox.value = controller.display_name;
 
         const checkbox_device_motion = document.getElementById(CONST.checkbox_device_motion_id + controller_id);
         checkbox = checkbox_device_motion.children[0];
@@ -2110,7 +2355,8 @@ async function import_project(zip_file)
 
         for(const tab of tab_header_div.children)
         {
-            if (tab.id != CONST.new_tab_id && tab.dataset.page_id != "page_0")
+            // T: TODO Find a better way to select only the element that represent tab of the controllers.
+            if (tab.id != CONST.new_tab_id && tab.id != CONST.open_project_menu_btn_id && tab.dataset.page_id != "page_0")
             {
                 tabs_to_remove.push(tab);
             }
@@ -2228,9 +2474,14 @@ function setup_ui()
 
     for (let tab_el of tab_header_div.children)
     {
-        if (tab_el.id == "new-tab")
+        if (tab_el.id == CONST.new_tab_id)
         {
             tab_el.addEventListener("pointerdown", new_controller);
+        }
+        else if (tab_el.id == CONST.open_project_menu_btn_id)
+        {
+            // T: DEBUG
+            console.log("We aren't doing nothing for the button menu");
         }
         else
         {
@@ -2265,6 +2516,10 @@ function setup_ui()
 
 
 
+    setup_project_menu();
+
+
+
     // T: if there is an old project stored, load it.
     if (storage.loaded_project != null)
     {
@@ -2276,7 +2531,7 @@ function setup_ui()
 
 
 
-// T: These are all the necessary callbacks for open db of IndexedDB (START)
+// T: These are all the necessary methods for handling the local storage part through IndexDB (START)
 function start_archive_storage()
 {
     return new Promise((resolve, reject) =>
@@ -2355,6 +2610,7 @@ function store_project(zip_file)
         tx.oncomplete = () =>
         {
             storage.is_saving = false;
+            PROJECT.CURRENT_PROJ.is_dirty = false;
             resolve();
         };
 
@@ -2381,7 +2637,7 @@ function setup_storage_save()
 
     // T: When the tab is closed the project is saved
     window.addEventListener("beforeunload",async (event) => {
-        if (storage.is_saving || PROJECT.CURRENT_PROJ.dirty)
+        if (storage.is_saving || PROJECT.CURRENT_PROJ.is_dirty)
         {
             event.preventDefault();
             event.returnValue = "";
@@ -2408,7 +2664,9 @@ function clear_db()
 window.clear_db = clear_db;
 // T: Code to clean up database and make possible to make some tests (END)
 
-// T: These are all the necessary callbacks for open db of IndexedDB (END)
+// T: These are all the necessary methods for handling the local storage part through IndexDB (END)
+
+
 
 
 
@@ -2416,7 +2674,7 @@ async function on_dom_content_loaded()
 {
     // T: Retrieve the indexedDB instance if there is any
     await open_archive_storage();
-
+    // T: Setup the routines to save projects
     setup_storage_save();
 
     setup_ui();

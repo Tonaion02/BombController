@@ -111,9 +111,85 @@ body {
 }
 /* T: Editor Pages (END) */
 
+
+
+/* T: This is the project menu part (START) */
+/* T: Project Menu Theme (START) */
+#project-menu-btn {
+    background-color: #27272a;
+    color: #f4f4f5;
+    border-color: #3f3f46;
+}
+
+#project-menu-btn:hover {
+    background-color: #3f3f46;
+    color: #ffffff;
+}
+
+.project-menu {
+    background-color: #18181b;
+    border-color: #3f3f46;
+}
+
+.project-menu-header {
+    background-color: #27272a;
+    border-bottom-color: #3f3f46;
+}
+
+.project-menu-close {
+    color: #a1a1aa;
+}
+
+.project-menu-close:hover {
+    background-color: #52525b;
+    color: #ffffff;
+}
+
+.project-menu-section-title,
+.project-menu-empty,
+.project-menu-item-id {
+    color: #a1a1aa;
+}
+
+.project-menu-item {
+    background-color: #202023;
+    border-color: #3f3f46;
+}
+
+.project-menu-item-name {
+    color: #f4f4f5;
+}
+
+.project-menu-action-btn {
+    color: #a1a1aa;
+}
+
+.project-menu-action-btn:hover {
+    background-color: #3f3f46;
+    color: #ffffff;
+}
+
+.project-menu-delete-btn:hover {
+    background-color: #52525b;
+    color: #ffffff;
+    border-color: #71717a;
+}
+/* T: Project Menu Theme (END) */
+/* T: This is the project menu part (END) */
+
+
+
+
+
 /* T: Simple elements (START) */
 .simple-button {
     background-color: #52525b;
     color: #ffffff;
 }
 /* T: Simple elements (END) */
+
+
+/* T: It's usefull to place it at the end of everything so it overwrites everything else */
+.hidden {
+    display: none;
+}
