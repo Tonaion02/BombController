@@ -162,8 +162,8 @@
 
 | Commit description | Commit hash |
 |-----|------|
-| - Commit before *pride* web controller element | 6d86dfcc2dde2c0dcabe2dace4e804128001d3e2 |
-|  |  |  |
+| Commit before *pride* web controller element | 6d86dfcc2dde2c0dcabe2dace4e804128001d3e2 |
+| Commit before starting the re-engineering of the architecture | 6f18dc22a130868594b04c84682c2a0118fcf543 |  |
 |  |  |  |
 |  |  |  |
 

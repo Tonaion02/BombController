@@ -157,30 +157,6 @@ class PROJECT {
         },
     }
 
-    // T: This are all the type of input that can be placed in the editor
-    static TYPES =
-    {
-        BUTTON: "button",
-        SLIDER: "slider",
-        CHECKBOX: "checkbox",
-        RADIO_BUTTON: "radio_button",
-        ANALOG_STICK: "analog_stick",
-        DPAD: "dpad",
-    }
-
-    // T: Each one of this will represent a specific type of field. Useful to auto-generate the editor on
-    // the base of how the project is structured.
-    // T: TODO Move out of this class? It's not so difficult
-    static TYPES_FIELD = 
-    {
-        SIMPLE_TEXT: CONST.simple_textbox_id,
-        SIMPLE_CHECKBOX: CONST.simple_checkbox_id,
-        SIMPLE_SLIDER: CONST.simple_slider_id,
-        SIMPLE_EXPANDABLE_LIST: CONST.simple_expandable_list_id,
-
-        // T: TODO Define better this...
-    }
-
     static new_controller()
     {
         this.CURRENT_PROJ.is_dirty = true;
@@ -231,237 +207,16 @@ class PROJECT {
     {
         this.CURRENT_PROJ.is_dirty = true;
 
-        let new_el_id = null;
-
-        if (type_el == PROJECT.TYPES.BUTTON)
-        {
-            new_el_id = PROJECT.new_button(controller_id, group_id);
-        }
-        else if (type_el == PROJECT.TYPES.SLIDER)
-        {
-            new_el_id = PROJECT.new_slider(controller_id, group_id);        
-        }
-        else if (type_el == PROJECT.TYPES.CHECKBOX)
-        {
-            new_el_id = PROJECT.new_checkbox(controller_id, group_id);        
-        }
-        else if (type_el == PROJECT.TYPES.RADIO_BUTTON)
-        {
-            new_el_id = PROJECT.new_radio_buttons(controller_id, group_id);
-        }
-        else if (type_el == PROJECT.TYPES.ANALOG_STICK)
-        {
-            new_el_id = PROJECT.new_analog_stick(controller_id, group_id);
-        }
-        else if (type_el == PROJECT.TYPES.DPAD)
-        {
-            new_el_id = PROJECT.new_dpad(controller_id, group_id);
-        }
-        else
-        {
-            // T: DEBUG
-            console.log("Not handled type_el", type_el);
-        }
-
-        return new_el_id;
-    }
-
-    static new_button(controller_id, group_id)
-    {
         const controller = this.CURRENT_PROJ.controllers[controller_id];
         const new_el_id = "el_" + this.CURRENT_PROJ.next_element_id;
+
         this.CURRENT_PROJ.next_element_id += 1;
 
-        const new_group = controller.groups[group_id];
-        new_group.elems_order.push(new_el_id);
-        new_group.elems[new_el_id] =
-        {
-            type: this.TYPES.BUTTON,
+        const web_controller_element = WebControllerElements.create(type_el);
 
-            fields:
-            {
-                id:                 { type: this.TYPES_FIELD.SIMPLE_TEXT, value: "new_button_id" },
-                "text displayed":   { type: this.TYPES_FIELD.SIMPLE_TEXT, value: "new_button" },
-
-                x:                  { type: this.TYPES_FIELD.SIMPLE_SLIDER, value: "0", min: "0", max: "100" },
-                y:                  { type: this.TYPES_FIELD.SIMPLE_SLIDER, value: "0", min: "0", max: "100" },
-                size:               { type: this.TYPES_FIELD.SIMPLE_SLIDER, value: "20", min: "0", max: "100" },
-            },
-
-            properties:
-            {
-                "title element":    "Button",
-                "aspect-ratio":     "2.5/1",
-            },
-        };
-
-        return new_el_id;
-    }
-
-    static new_slider(controller_id, group_id)
-    {
-        const controller = this.CURRENT_PROJ.controllers[controller_id];
-        const new_el_id = "el_" + this.CURRENT_PROJ.next_element_id;
-        this.CURRENT_PROJ.next_element_id += 1;
-
-        const new_group = controller.groups[group_id];
-        new_group.elems_order.push(new_el_id);
-        new_group.elems[new_el_id] = 
-        {
-            type: this.TYPES.SLIDER,
-
-            fields:
-            {
-                id:                 { type: this.TYPES_FIELD.SIMPLE_TEXT,       value: "new_slider_id" },
-                "text displayed":   { type: this.TYPES_FIELD.SIMPLE_TEXT,       value: "new_slider" },
-                "min value":        { type: this.TYPES_FIELD.SIMPLE_TEXT,       value: "0" },
-                "max value":        { type: this.TYPES_FIELD.SIMPLE_TEXT,       value: "100" },
-                "default value":    { type: this.TYPES_FIELD.SIMPLE_TEXT,       value: "0" },
-                sync:               { type: this.TYPES_FIELD.SIMPLE_CHECKBOX,   value: "true" },
-
-                x:                  { type: this.TYPES_FIELD.SIMPLE_SLIDER, value: "0", min: "0", max: "100" },
-                y:                  { type: this.TYPES_FIELD.SIMPLE_SLIDER, value: "0", min: "0", max: "100" },
-                size:               { type: this.TYPES_FIELD.SIMPLE_SLIDER, value: "20", min: "0", max: "100" },
-            },
-
-            properties:
-            {
-                "title element":    "Slider",
-                "aspect-ratio":     "3/1",
-            },
-        };
-
-        return new_el_id;
-    }
-
-    static new_checkbox(controller_id, group_id)
-    {
-        const controller = this.CURRENT_PROJ.controllers[controller_id];
-        const new_el_id = "el_" + this.CURRENT_PROJ.next_element_id;
-        this.CURRENT_PROJ.next_element_id += 1;
-
-        const new_group = controller.groups[group_id];
-        new_group.elems_order.push(new_el_id);
-        new_group.elems[new_el_id] = 
-        {
-            type: this.TYPES.CHECKBOX,
-
-            fields:
-            {
-                id:                 { type: this.TYPES_FIELD.SIMPLE_TEXT,       value: "new_checkbox_id" },
-                "text displayed":   { type: this.TYPES_FIELD.SIMPLE_TEXT,       value: "new_checkbox" },
-                "default value":    { type: this.TYPES_FIELD.SIMPLE_CHECKBOX,   value: "true" },
-                sync:               { type: this.TYPES_FIELD.SIMPLE_CHECKBOX,   value: "false" },
-
-                x:                  { type: this.TYPES_FIELD.SIMPLE_SLIDER, value: "0", min: "0", max: "100" },
-                y:                  { type: this.TYPES_FIELD.SIMPLE_SLIDER, value: "0", min: "0", max: "100" },
-                size:               { type: this.TYPES_FIELD.SIMPLE_SLIDER, value: "20", min: "0", max: "100" },
-            },
-
-            properties:
-            {
-                "title element":    "Checkbox",
-                "aspect-ratio":     "2/1",
-            },
-        };
-
-        return new_el_id;
-    }
-
-    static new_analog_stick(controller_id, group_id)
-    {
-        const controller = this.CURRENT_PROJ.controllers[controller_id];
-        const new_el_id = "el_" + this.CURRENT_PROJ.next_element_id;
-        this.CURRENT_PROJ.next_element_id += 1;
-        
-        const new_group = controller.groups[group_id];
-        new_group.elems_order.push(new_el_id);
-        new_group.elems[new_el_id] =
-        {
-            type: this.TYPES.ANALOG_STICK,
-
-            fields:
-            {
-                id:                 { type: this.TYPES_FIELD.SIMPLE_TEXT,       value: "new_analog_stick_id" },
-
-                x:                  { type: this.TYPES_FIELD.SIMPLE_SLIDER, value: "0", min: "0", max: "100" },
-                y:                  { type: this.TYPES_FIELD.SIMPLE_SLIDER, value: "0", min: "0", max: "100" },
-                size:               { type: this.TYPES_FIELD.SIMPLE_SLIDER, value: "20", min: "0", max: "100" },
-            },
-
-            properties:
-            {
-                "title element":    "Analog stick",
-                "aspect-ratio":     "1/1",
-            },
-        };
-
-        return new_el_id;
-    }
-
-    static new_dpad(controller_id, group_id)
-    {
-        const controller = this.CURRENT_PROJ.controllers[controller_id];
-        const new_el_id = "el_" + this.CURRENT_PROJ.next_element_id;
-        this.CURRENT_PROJ.next_element_id += 1;
-        
-        const new_group = controller.groups[group_id];
-        new_group.elems_order.push(new_el_id);
-        new_group.elems[new_el_id] = 
-        {
-            type: this.TYPES.DPAD,
-
-            fields:
-            {
-                up:                 { type: this.TYPES_FIELD.SIMPLE_TEXT,       value: "up_id", text_displayed: "▲" },
-                right:              { type: this.TYPES_FIELD.SIMPLE_TEXT,       value: "right_id", text_displayed: "▶" },
-                down:               { type: this.TYPES_FIELD.SIMPLE_TEXT,       value: "down_id", text_displayed: "▼" },
-                left:               { type: this.TYPES_FIELD.SIMPLE_TEXT,       value: "left_id", text_displayed: "◀" },
-
-                x:                  { type: this.TYPES_FIELD.SIMPLE_SLIDER, value: "0", min: "0", max: "100" },
-                y:                  { type: this.TYPES_FIELD.SIMPLE_SLIDER, value: "0", min: "0", max: "100" },
-                size:               { type: this.TYPES_FIELD.SIMPLE_SLIDER, value: "20", min: "0", max: "100" },
-            },
-
-            properties:
-            {
-                "title element":    "Dpad",
-                "aspect-ratio":     "1/1",
-            },
-        };
-
-        return new_el_id;
-    }
-
-    static new_radio_buttons(controller_id, group_id)
-    {
-        const controller = this.CURRENT_PROJ.controllers[controller_id];
-        const new_el_id = "el_" + this.CURRENT_PROJ.next_element_id;
-        this.CURRENT_PROJ.next_element_id += 1;
-        
-        const new_group = controller.groups[group_id];
-        new_group.elems_order.push(new_el_id);
-        new_group.elems[new_el_id] = 
-        {
-            type: this.TYPES.RADIO_BUTTON,
-
-            fields:
-            {
-                id:                 { type: this.TYPES_FIELD.SIMPLE_TEXT, value: "new_radio_button_id" },
-                name:               { type: this.TYPES_FIELD.SIMPLE_TEXT, value: "new_radio_button" },
-                options:            { type: this.TYPES_FIELD.SIMPLE_EXPANDABLE_LIST, value: [ "option_0", "option_1" ] },
-
-                x:                  { type: this.TYPES_FIELD.SIMPLE_SLIDER, value: "0", min: "0", max: "100" },
-                y:                  { type: this.TYPES_FIELD.SIMPLE_SLIDER, value: "0", min: "0", max: "100" },
-                size:               { type: this.TYPES_FIELD.SIMPLE_SLIDER, value: "20", min: "0", max: "100" },
-            },
-
-            properties:
-            {
-                "title element":    "Radio buttons",
-                "aspect-ratio":     "1.3/1",
-            },
-        };
+        const group = controller.groups[group_id];
+        group.elems_order.push(new_el_id);
+        group.elems[new_el_id] = web_controller_element;
 
         return new_el_id;
     }
@@ -583,65 +338,7 @@ class PROJECT {
 
         const html_element = document.getElementById(el_id);
 
-        for(const html_field of html_element.children)
-        {
-            const field_name = html_field.dataset.field_name;
-
-            // T: Skip if the element isn't a field
-            if (! Object.hasOwn(html_field.dataset, "type"))
-            {
-                // T: DEBUG
-                console.log("Skipped:");
-                console.log(html_field);
-
-                continue;
-            }
-
-            // T: TODO On this big if-else is where we are failing in my mind, it's not really
-            // right for me that we are relying on this classes to retrieve what category is
-            // the html field and so what to do. I think also that is wrong to rely on how
-            // the html_element is made to understand how to retrieve data from the interface.
-            // But at the same time I think that this is probably the unique way to do that...
-            // Otherwise I can pratically assign a different id for each component and from
-            // fields I start to retrieve the field to modify.
-            // Also I think that is wrong to rely on how the html element is made to update
-            // the content in the JSON file.
-            if (html_field.dataset.type == PROJECT.TYPES_FIELD.SIMPLE_TEXT)
-            {
-                element.fields[field_name].value = html_field.children[1].value;
-            }
-            else if (html_field.dataset.type == PROJECT.TYPES_FIELD.SIMPLE_CHECKBOX)
-            {
-                element.fields[field_name].value = html_field.children[0].checked;
-            }
-            else if (html_field.dataset.type == PROJECT.TYPES_FIELD.SIMPLE_SLIDER)
-            {
-                element.fields[field_name].value = html_field.children[1].value;
-            }
-            else if (html_field.dataset.type == PROJECT.TYPES_FIELD.SIMPLE_EXPANDABLE_LIST)
-            {
-                // T: OPT This can be optimized at various levels. For example it's at 
-                // least possible to retrieve directly from the html the fields. We 
-                // can also update in a more smart way the expandable list without 
-                // recreating it from zero.
-
-                element.fields[field_name].value = [];
-
-                const options_text_field = html_field.querySelectorAll("." + CONST.simple_textbox_class);
-
-                for(const option_text_field of options_text_field)
-                {
-                    const option = option_text_field.children[1].value;
-                    element.fields[field_name].value.push(option);
-                }
-            }
-            else
-            {
-                // T: DEBUG
-                console.log("It's not possible to handle this field:");
-                console.log(html_field);
-            }
-        }
+        WebControllerElements.update(element, html_element);
     }
 
     // T: Update the settings in this function.
@@ -668,8 +365,10 @@ class PROJECT {
         let checkbox;
 
         textbox = textbox_display_name.children[1];
+
         // T: DEBUG
         console.log(textbox);
+
         controller.display_name = textbox.value;
 
         checkbox = checkbox_device_orientation.children[0];
@@ -793,13 +492,13 @@ class PROJECT {
 
                     if (minimized)
                     {
-                        html_element = PROJECT.export_html_element(element, element_name);
+                        html_element = WebControllerElements.export_html(element, element_name);
 
                         css_element = `#${element_name}{left:${element.fields.x.value}%;top:${element.fields.y.value}%;height:${element.fields.size.value}cqmin;aspect-ratio:${aspect_ratio};}`;
                     }
                     else
                     {
-                        html_element = PROJECT.export_html_element(element, element_name);
+                        html_element = WebControllerElements.export_html(element, element_name);
 
                         css_element = `\n#${element_name}\n{\n\tleft:${element.fields.x.value}%;\n\ttop:${element.fields.y.value}%;\n\theight:${element.fields.size.value}cqmin;\naspect-ratio:${aspect_ratio};\n}\n`;
                     }
@@ -853,17 +552,18 @@ class PROJECT {
 
                 if (minimized)
                 {
-                    html_element = PROJECT.export_html_element(element, element_name);
+                    html_element = WebControllerElements.export_html(element, element_name);
 
                     css_element = `#${element_name}{left:${element.fields.x.value}%;top:${element.fields.y.value}%;height:${element.fields.size.value}cqmin;\naspect-ratio:${aspect_ratio};\n}\n`;
                 }
                 else
                 {
-                    html_element = PROJECT.export_html_element(element, element_name);
+                    html_element = WebControllerElements.export_html(element, element_name);
 
                     css_element = `\n#${element_name}\n{\n\tleft:${element.fields.x.value}%;\n\ttop:${element.fields.y.value}%;\n\theight:${element.fields.size.value}cqmin;\naspect-ratio:${aspect_ratio};\n}\n`;
                 }
 
+                // T: DEBUG
                 console.log(html_element);
 
                 html_text += html_element;
@@ -873,15 +573,448 @@ class PROJECT {
 
         return [html_text, css_text];
     }
+}
 
-    static export_html_element(element, element_name)
+// T: DEBUG Only for debugging
+window.PROJECT = PROJECT;
+// T: This is the part of the code that interact with the project (END)
+
+
+
+
+
+// T: This is the part that is dedicated to "Simple UI Editor Elements" (START)
+const TYPE_SIMPLE_UI_EDITOR_ELEMENT = 
+Object.freeze({
+    SIMPLE_TEXT:                CONST.simple_textbox_id,
+    SIMPLE_CHECKBOX:            CONST.simple_checkbox_id,
+    SIMPLE_SLIDER:              CONST.simple_slider_id,
+    SIMPLE_EXPANDABLE_LIST:     CONST.simple_expandable_list_id,
+});
+
+class SimpleUIEditorElements
+{
+    static new_option_radio_button(option_name, option_value)
+    {
+        const simple_textbox = document.getElementById(TYPE_SIMPLE_UI_EDITOR_ELEMENT.SIMPLE_TEXT);
+        const option = simple_textbox.cloneNode(true);
+
+        // T: TODO This id doesn't make sense at all.
+        option.dataset.id = UI.next_option_id;
+        // T: TODO Also using this variable is't a very good thing
+        UI.next_option_id++;
+
+        option.children[0].textContent = option_name;
+        option.children[1].value = option_value;
+
+        return option;
+    }
+
+    static create(type, element_name, info)
+    {
+        const html_el = document.getElementById(type).cloneNode(true);
+
+        // T: Remove the previous id
+        html_el.removeAttribute("id");
+
+        // T: Add in the generated html of the field the information that will 
+        // be necessary to update the information in the JSON.
+        html_el.dataset.type         = type;
+
+        if (type == TYPE_SIMPLE_UI_EDITOR_ELEMENT.SIMPLE_TEXT)
+        {
+            // T: Here we assume that:
+            // - children[0] = span with the element_name in it.
+            // - children[1] = text with value properties that bring the value to retrieve.
+            const span = html_el.children[0];
+            const text_field = html_el.children[1];
+
+            if (Object.hasOwn(info, "text_displayed"))
+            {
+                span.textContent = info.text_displayed;
+            }
+            else
+            {
+                span.textContent = element_name;
+            }
+
+            text_field.value = info.value;
+        }
+        else if (type == TYPE_SIMPLE_UI_EDITOR_ELEMENT.SIMPLE_CHECKBOX)
+        {
+            // T: Here we assume that:
+            // - children[0] = input with name equal to element_name and contain the value in checked
+            // - children[1] = label with textContent equal to element_name
+            const input = html_el.children[0];
+            const label = html_el.children[1];
+
+            input.name = element_name;
+            input.checked = info.value;
+            label.for = element_name;
+
+            if (Object.hasOwn(info, "text_displayed"))
+            {
+                label.textContent = info.text_displayed;
+            }
+            else
+            {
+                label.textContent = element_name;
+            }
+        }
+        else if (type == TYPE_SIMPLE_UI_EDITOR_ELEMENT.SIMPLE_SLIDER)
+        {
+            // T: Here we assume that:
+            // - children[0] = label with name equal to the element_name.
+            // - children[1] = input that represent the slider.
+            // - children[2] = the div that contains the slider that represent min and max values.
+            // - children[3] = the span that represent the current value of the slider.
+            const label_name    = html_el.children[0];
+            const input         = html_el.children[1];
+            const labels        = html_el.children[2];
+            const span_value    = html_el.children[3];
+
+            input.value = info.value;
+            input.min = info.min;
+            input.max = info.max;
+            if (Object.hasOwn(info, "text_displayed"))
+            {
+                label_name.textContent = info.text_displayed;
+            }
+            else
+            {
+                label_name.textContent = element_name;
+            }
+            labels.children[0].textContent = info.min;
+            labels.children[1].textContent = info.max;
+            span_value.textContent = info.value;
+
+            input.addEventListener("input", (event) =>
+            {
+                span_value.textContent = input.value;
+            });
+        }
+        else if (type == TYPE_SIMPLE_UI_EDITOR_ELEMENT.SIMPLE_EXPANDABLE_LIST)
+        {
+            for (const value of info.value)
+            {
+                const option = SimpleUIEditorElements.new_option_radio_button(`option_${UI.next_option_id}:`, value);
+
+                html_el.appendChild(option);
+            }
+        }
+        else
+        {
+            // T: DEBUG
+            console.log(`Not handled type of simple UI editor element: ${type}`);
+        }
+
+        return html_el;
+    }
+
+    // T: Simply retrieve the information that are kept in a Simple UI Editor Element
+    static get_info(html_el)
+    {
+        const type = html_el.dataset.type;
+
+        // T: This is a super-generic object, but we are a little bit obbligated to do that...
+        const info = {};
+
+        if (type == TYPE_SIMPLE_UI_EDITOR_ELEMENT.SIMPLE_TEXT)
+        {
+            info.value = html_el.children[1].value;
+        }
+        else if (type == TYPE_SIMPLE_UI_EDITOR_ELEMENT.SIMPLE_CHECKBOX)
+        {
+            info.checked = html_el.children[0].checked;
+        }
+        else if (type == TYPE_SIMPLE_UI_EDITOR_ELEMENT.SIMPLE_SLIDER)
+        {
+            info.value = html_el.children[1].value;
+        }
+        else if (type == TYPE_SIMPLE_UI_EDITOR_ELEMENT.SIMPLE_EXPANDABLE_LIST)
+        {
+            // T: OPT This can be optimized at various levels. For example it's at 
+            // least possible to retrieve directly from the html the fields. We 
+            // can also update in a more smart way the expandable list without 
+            // recreating it from zero.
+
+            info.value = [];
+
+            const options_text_field = html_el.querySelectorAll("." + CONST.simple_textbox_class);
+            
+            for(const option_text_field of options_text_field)
+            {
+                const option = option_text_field.children[1].value;
+                info.value.push(option);
+            }            
+        }
+        else
+        {
+            // T: DEBUG
+            console.log("Not defined a way to retrieve info from this Simple UI Editor Element");
+            console.log(html_el);
+        }
+
+        return info;
+    }
+}
+// T: This is the part that is dedicated to "Simple UI Editor Elements" (END)
+
+
+
+// T: This is the part that is dedicated to "Web Controller Elements" (START)
+
+// T: TODO At some point probably I want to support the possibility to 
+// customize existing Web Controller Elements and also to add new ones from
+//  outside, like a sort of plugin.
+// To support customization I can operate directly on css and html. I need 
+// at least to divide from functional types to style type.
+// To support new one, I will probably need the possibility to extend the 
+// list of possible types (functional and not functional) to make possible
+// that I think I will need a list where I can add a new couple key(type_name)
+// and the type value is probably autocomputed. At that point this can be 
+// converted to an enum(enum in javascript style, freezed object assigned to
+// a const reference).
+
+// T: TODO Here we will include the code that is used to create the Web
+// Controller Element in terms of the JSON structure, so basically,
+// how the object is defined, the html Web Controller Element that is
+// included directly in the 
+
+// T: TODO Currently I don't know if is it better to pose this like static 
+// class, where I use the type to distinguish different Web Controller 
+// Element and the code necessary for that, or interpret them like different
+// instances so they can be used also as "views".
+// Probably it's better to distinguish this concepts.
+
+const TYPE_WEB_CONTROLLER_ELEMENT =
+Object.freeze({
+    BUTTON:         "button",
+    SLIDER:         "slider",
+    CHECKBOX:       "checkbox",
+    RADIO_BUTTON:   "radio_button",
+    ANALOG_STICK:   "analog_stick",
+    DPAD:           "dpad",
+});
+
+// T: Currently, this is all contained in this class, I think that once
+// I've exctracted the code from the rest of the codebase it's easy to
+// make this more extensible. 
+class WebControllerElements
+{
+    static new_button()
+    {
+        const new_button =
+        {
+            type: TYPE_WEB_CONTROLLER_ELEMENT.BUTTON,
+
+            fields:
+            {
+                id:                 { type: TYPE_SIMPLE_UI_EDITOR_ELEMENT.SIMPLE_TEXT, value: "new_button_id" },
+                "text displayed":   { type: TYPE_SIMPLE_UI_EDITOR_ELEMENT.SIMPLE_TEXT, value: "new_button" },
+
+                x:                  { type: TYPE_SIMPLE_UI_EDITOR_ELEMENT.SIMPLE_SLIDER, value: "0", min: "0", max: "100" },
+                y:                  { type: TYPE_SIMPLE_UI_EDITOR_ELEMENT.SIMPLE_SLIDER, value: "0", min: "0", max: "100" },
+                size:               { type: TYPE_SIMPLE_UI_EDITOR_ELEMENT.SIMPLE_SLIDER, value: "20", min: "0", max: "100" },
+            },
+
+            properties:
+            {
+                "title element":    "Button",
+                "aspect-ratio":     "2.5/1",
+            },
+        };
+
+        return new_button;
+    }
+
+    static new_slider()
+    {
+        const new_slider =
+        {
+            type: TYPE_WEB_CONTROLLER_ELEMENT.SLIDER,
+
+            fields:
+            {
+                id:                 { type: TYPE_SIMPLE_UI_EDITOR_ELEMENT.SIMPLE_TEXT,       value: "new_slider_id" },
+                "text displayed":   { type: TYPE_SIMPLE_UI_EDITOR_ELEMENT.SIMPLE_TEXT,       value: "new_slider" },
+                "min value":        { type: TYPE_SIMPLE_UI_EDITOR_ELEMENT.SIMPLE_TEXT,       value: "0" },
+                "max value":        { type: TYPE_SIMPLE_UI_EDITOR_ELEMENT.SIMPLE_TEXT,       value: "100" },
+                "default value":    { type: TYPE_SIMPLE_UI_EDITOR_ELEMENT.SIMPLE_TEXT,       value: "0" },
+                sync:               { type: TYPE_SIMPLE_UI_EDITOR_ELEMENT.SIMPLE_CHECKBOX,   value: false },
+
+                x:                  { type: TYPE_SIMPLE_UI_EDITOR_ELEMENT.SIMPLE_SLIDER, value: "0", min: "0", max: "100" },
+                y:                  { type: TYPE_SIMPLE_UI_EDITOR_ELEMENT.SIMPLE_SLIDER, value: "0", min: "0", max: "100" },
+                size:               { type: TYPE_SIMPLE_UI_EDITOR_ELEMENT.SIMPLE_SLIDER, value: "20", min: "0", max: "100" },
+            },
+
+            properties:
+            {
+                "title element":    "Slider",
+                "aspect-ratio":     "3/1",
+            },
+        };
+
+        return new_slider;
+    }
+
+    static new_checkbox()
+    {
+        const new_checkbox = 
+        {
+            type: TYPE_WEB_CONTROLLER_ELEMENT.CHECKBOX,
+
+            fields:
+            {
+                id:                 { type: TYPE_SIMPLE_UI_EDITOR_ELEMENT.SIMPLE_TEXT,       value: "new_checkbox_id" },
+                "text displayed":   { type: TYPE_SIMPLE_UI_EDITOR_ELEMENT.SIMPLE_TEXT,       value: "new_checkbox" },
+                "default value":    { type: TYPE_SIMPLE_UI_EDITOR_ELEMENT.SIMPLE_CHECKBOX,   value: true },
+                sync:               { type: TYPE_SIMPLE_UI_EDITOR_ELEMENT.SIMPLE_CHECKBOX,   value: false },
+
+                x:                  { type: TYPE_SIMPLE_UI_EDITOR_ELEMENT.SIMPLE_SLIDER, value: "0", min: "0", max: "100" },
+                y:                  { type: TYPE_SIMPLE_UI_EDITOR_ELEMENT.SIMPLE_SLIDER, value: "0", min: "0", max: "100" },
+                size:               { type: TYPE_SIMPLE_UI_EDITOR_ELEMENT.SIMPLE_SLIDER, value: "20", min: "0", max: "100" },
+            },
+
+            properties:
+            {
+                "title element":    "Checkbox",
+                "aspect-ratio":     "2/1",
+            },
+        };
+
+        return new_checkbox;
+    }
+
+    static new_analog_stick()
+    {
+        const new_analog_stick =
+        {
+            type: TYPE_WEB_CONTROLLER_ELEMENT.ANALOG_STICK,
+
+            fields:
+            {
+                id:                 { type: TYPE_SIMPLE_UI_EDITOR_ELEMENT.SIMPLE_TEXT,       value: "new_analog_stick_id" },
+
+                x:                  { type: TYPE_SIMPLE_UI_EDITOR_ELEMENT.SIMPLE_SLIDER, value: "0", min: "0", max: "100" },
+                y:                  { type: TYPE_SIMPLE_UI_EDITOR_ELEMENT.SIMPLE_SLIDER, value: "0", min: "0", max: "100" },
+                size:               { type: TYPE_SIMPLE_UI_EDITOR_ELEMENT.SIMPLE_SLIDER, value: "20", min: "0", max: "100" },
+            },
+
+            properties:
+            {
+                "title element":    "Analog stick",
+                "aspect-ratio":     "1/1",
+            },
+        };
+
+        return new_analog_stick;
+    }
+
+    static new_dpad()
+    {
+        const new_dpad =
+        {
+            type: TYPE_WEB_CONTROLLER_ELEMENT.DPAD,
+
+            fields:
+            {
+                up:                 { type: TYPE_SIMPLE_UI_EDITOR_ELEMENT.SIMPLE_TEXT,       value: "up_id", text_displayed: "▲" },
+                right:              { type: TYPE_SIMPLE_UI_EDITOR_ELEMENT.SIMPLE_TEXT,       value: "right_id", text_displayed: "▶" },
+                down:               { type: TYPE_SIMPLE_UI_EDITOR_ELEMENT.SIMPLE_TEXT,       value: "down_id", text_displayed: "▼" },
+                left:               { type: TYPE_SIMPLE_UI_EDITOR_ELEMENT.SIMPLE_TEXT,       value: "left_id", text_displayed: "◀" },
+
+                x:                  { type: TYPE_SIMPLE_UI_EDITOR_ELEMENT.SIMPLE_SLIDER, value: "0", min: "0", max: "100" },
+                y:                  { type: TYPE_SIMPLE_UI_EDITOR_ELEMENT.SIMPLE_SLIDER, value: "0", min: "0", max: "100" },
+                size:               { type: TYPE_SIMPLE_UI_EDITOR_ELEMENT.SIMPLE_SLIDER, value: "20", min: "0", max: "100" },
+            },
+
+            properties:
+            {
+                "title element":    "Dpad",
+                "aspect-ratio":     "1/1",
+            },
+        };
+
+        return new_dpad;
+    }
+
+    static new_radio_buttons()
+    {
+        const new_radio_buttons =
+        {
+            type: TYPE_WEB_CONTROLLER_ELEMENT.RADIO_BUTTON,
+
+            fields:
+            {
+                id:                 { type: TYPE_SIMPLE_UI_EDITOR_ELEMENT.SIMPLE_TEXT, value: "new_radio_button_id" },
+                name:               { type: TYPE_SIMPLE_UI_EDITOR_ELEMENT.SIMPLE_TEXT, value: "new_radio_button" },
+                options:            { type: TYPE_SIMPLE_UI_EDITOR_ELEMENT.SIMPLE_EXPANDABLE_LIST, value: [ "option_0", "option_1" ] },
+
+                x:                  { type: TYPE_SIMPLE_UI_EDITOR_ELEMENT.SIMPLE_SLIDER, value: "0", min: "0", max: "100" },
+                y:                  { type: TYPE_SIMPLE_UI_EDITOR_ELEMENT.SIMPLE_SLIDER, value: "0", min: "0", max: "100" },
+                size:               { type: TYPE_SIMPLE_UI_EDITOR_ELEMENT.SIMPLE_SLIDER, value: "20", min: "0", max: "100" },
+            },
+
+            properties:
+            {
+                "title element":    "Radio buttons",
+                "aspect-ratio":     "1.3/1",
+            },
+        };
+
+        return new_radio_buttons;
+    }
+
+    // T: This create a Web Controller Element, intended like the JSON mappable object
+    // that is stored directly in the project.
+    static create(type_el)
+    {
+        let element = null;
+
+        if (type_el == TYPE_WEB_CONTROLLER_ELEMENT.BUTTON)
+        {
+            element = WebControllerElements.new_button();
+        }
+        else if (type_el == TYPE_WEB_CONTROLLER_ELEMENT.SLIDER)
+        {
+            element = WebControllerElements.new_slider();        
+        }
+        else if (type_el == TYPE_WEB_CONTROLLER_ELEMENT.CHECKBOX)
+        {
+            element = WebControllerElements.new_checkbox();        
+        }
+        else if (type_el == TYPE_WEB_CONTROLLER_ELEMENT.RADIO_BUTTON)
+        {
+            element = WebControllerElements.new_radio_buttons();
+        }
+        else if (type_el == TYPE_WEB_CONTROLLER_ELEMENT.ANALOG_STICK)
+        {
+            element = WebControllerElements.new_analog_stick();
+        }
+        else if (type_el == TYPE_WEB_CONTROLLER_ELEMENT.DPAD)
+        {
+            element = WebControllerElements.new_dpad();
+        }
+        else
+        {
+            // T: DEBUG
+            console.log("Not handled type_el", type_el);
+        }
+
+        return element;
+    }
+
+    // T: This generate the hmtl and css for a specific Web Controller Element
+    // T: TODO Move here the production of the necessary css for each element.
+    static export_html(element, element_name)
     {
         const f = element.fields;
 
         let html_element = "";
         html_element += `\n<div class=\"control-element\" id=\"${element_name}\">\n`;
 
-        if (element.type === this.TYPES.BUTTON)
+        if (element.type === TYPE_WEB_CONTROLLER_ELEMENT.BUTTON)
         {
             const id = f.id.value;
             const text = f["text displayed"].value;
@@ -890,7 +1023,7 @@ class PROJECT {
                     <span class="btn-label">${text}</span>
                 </button>`;
         }
-        else if (element.type === this.TYPES.SLIDER)
+        else if (element.type === TYPE_WEB_CONTROLLER_ELEMENT.SLIDER)
         {
             const id = f.id.value;
             const label = f["text displayed"].value;
@@ -907,7 +1040,7 @@ class PROJECT {
                     </div>
                 </div>`;
         }
-        else if (element.type === this.TYPES.CHECKBOX)
+        else if (element.type === TYPE_WEB_CONTROLLER_ELEMENT.CHECKBOX)
         {
             const id = f.id.value;
             const label = f["text displayed"].value;
@@ -925,7 +1058,7 @@ class PROJECT {
                     </span>
                 </label>`;
         }
-        else if (element.type === this.TYPES.RADIO_BUTTON)
+        else if (element.type === TYPE_WEB_CONTROLLER_ELEMENT.RADIO_BUTTON)
         {
             const groupId = f.id.value;
             const groupName = f.name.value;
@@ -945,7 +1078,7 @@ class PROJECT {
 
             html_element += `<div id="${groupId}" class="type-radio-group radio-group" data-forward="true">${optionsHtml}</div>`;
         }
-        else if (element.type === this.TYPES.DPAD)
+        else if (element.type === TYPE_WEB_CONTROLLER_ELEMENT.DPAD)
         {
             html_element +=
                 `<div class="dpad">
@@ -956,7 +1089,7 @@ class PROJECT {
                     <button id="${f.down.value}" class="dpad-btn down" aria-label="Down">${f.down.text_displayed}</button>
                 </div>`;
         }
-        else if (element.type === this.TYPES.ANALOG_STICK)
+        else if (element.type === TYPE_WEB_CONTROLLER_ELEMENT.ANALOG_STICK)
         {
             const id = f.id.value;
             html_element +=
@@ -969,11 +1102,67 @@ class PROJECT {
 
         return html_element;
     }
+
+    // T: This will update the Web Controller Element information retrieving
+    // them directly from the html code.
+    static update(element, html_element)
+    {
+        for(const html_field of html_element.children)
+        {
+            const field_name = html_field.dataset.field_name;
+
+            // T: Skip if the element isn't a field.
+            if (! Object.hasOwn(html_field.dataset, "type"))
+            {
+                // T: DEBUG
+                console.log("Skipped:");
+                console.log(html_field);
+
+                continue;
+            }
+
+            // T: Retrieve info from html, relying on the right class to do it.
+            const info = SimpleUIEditorElements.get_info(html_field);
+
+            // T: TOOD It's clear that we can simplify a lot the code, changing the name of the info property
+            // from "checked" to value, at the same time, I think that probably in the future one of them
+            // can become more complicate.
+            if (html_field.dataset.type == TYPE_SIMPLE_UI_EDITOR_ELEMENT.SIMPLE_TEXT)
+            {
+                element.fields[field_name].value = info.value;
+            }
+            else if (html_field.dataset.type == TYPE_SIMPLE_UI_EDITOR_ELEMENT.SIMPLE_CHECKBOX)
+            {
+                element.fields[field_name].value = info.checked;
+            }
+            else if (html_field.dataset.type == TYPE_SIMPLE_UI_EDITOR_ELEMENT.SIMPLE_SLIDER)
+            {
+                element.fields[field_name].value = info.value;
+            }
+            else if (html_field.dataset.type == TYPE_SIMPLE_UI_EDITOR_ELEMENT.SIMPLE_EXPANDABLE_LIST)
+            {
+                element.fields[field_name].value = info.value;
+            }
+            else
+            {
+                // T: DEBUG
+                console.log("It's not possible to handle this field:");
+                console.log(html_field);
+            }
+        }
+    }
 }
 
-// T: TODO Only for debugging
-window.PROJECT = PROJECT;
-// T: This is the part of the code that interact with the project (END)
+// class WebControllerElement
+// {
+//     // T: Include this directly here? Hmmmm..... it's possible, but it's also
+//     // possible to do better, I think...
+//     notify()
+//     {
+
+//     }
+// }
+// T: This is the part that is dedicated to "Web Controller Elements" (END)
 
 
 
@@ -1462,8 +1651,8 @@ function setup_project_menu()
             close_project_menu();
         }
     })
-
 }
+
 function open_project_menu()
 {
     render_project_menu();
@@ -1871,31 +2060,19 @@ function create_element(controller_id, group_id, el_id, type_element, section)
 
     for (const [field_name, field] of Object.entries(element.fields))
     {
-        const html_field = document.getElementById(field.type).cloneNode(true);
+        const html_field = SimpleUIEditorElements.create(field.type, field_name, field);
 
         // T: Add in the generated html of the field the information that will 
         // be necessary to update the information in the JSON.
-        html_field.dataset.type         = field.type;
         html_field.dataset.field_name   = field_name;
 
-        if (field.type == PROJECT.TYPES_FIELD.SIMPLE_TEXT)
+        if (field.type == TYPE_SIMPLE_UI_EDITOR_ELEMENT.SIMPLE_TEXT)
         {
             // T: Here we assume that:
             // - children[0] = span with the field_name in it.
             // - children[1] = text with value properties that bring the value to retrieve.
-            const span = html_field.children[0];
+
             const text_field = html_field.children[1];
-
-            if (Object.hasOwn(field, "text_displayed"))
-            {
-                span.textContent = field.text_displayed;
-            }
-            else
-            {
-                span.textContent = field_name;
-            }
-
-            text_field.value = field.value;
 
             text_field.addEventListener("input", (event) => {
                 PROJECT.update(controller_id, group_id, el_id);
@@ -1903,26 +2080,13 @@ function create_element(controller_id, group_id, el_id, type_element, section)
                 update_simulator_phone(controller_id);
             });
         }
-        else if (field.type == PROJECT.TYPES_FIELD.SIMPLE_CHECKBOX)
+        else if (field.type == TYPE_SIMPLE_UI_EDITOR_ELEMENT.SIMPLE_CHECKBOX)
         {
             // T: Here we assume that:
             // - children[0] = input with name equal to field_name and contain the value in checked
             // - children[1] = label with textContent equal to field_name
+
             const input = html_field.children[0];
-            const label = html_field.children[1];
-
-            input.name = field_name;
-            input.checked = field.value;
-            label.for = field_name;
-
-            if (Object.hasOwn(field, "text_displayed"))
-            {
-                label.textContent = field.text_displayed;
-            }
-            else
-            {
-                label.textContent = field_name;
-            }
 
             input.addEventListener("change", (event) => {
                 PROJECT.update(controller_id, group_id, el_id);
@@ -1930,33 +2094,15 @@ function create_element(controller_id, group_id, el_id, type_element, section)
                 update_simulator_phone(controller_id);
             });
         }
-        // T: TODO Add the possibility to specify for the slider all the other properties: min, max, etc.
-        else if (field.type == PROJECT.TYPES_FIELD.SIMPLE_SLIDER)
+        else if (field.type == TYPE_SIMPLE_UI_EDITOR_ELEMENT.SIMPLE_SLIDER)
         {
             // T: Here we assume that:
             // - children[0] = label with name equal to the field_name.
             // - children[1] = input that represent the slider.
             // - children[2] = the div that contains the slider that represent min and max values.
             // - children[3] = the span that represent the current value of the slider.
-            const label_name = html_field.children[0];
-            const input = html_field.children[1];
-            const labels = html_field.children[2];
-            const span_value = html_field.children[3];
 
-            input.value = field.value;
-            input.min = field.min;
-            input.max = field.max;
-            if (Object.hasOwn(field, "text_displayed"))
-            {
-                label_name.textContent = field.text_displayed;
-            }
-            else
-            {
-                label_name.textContent = field_name;
-            }
-            labels.children[0].textContent = field.min;
-            labels.children[1].textContent = field.max;
-            span_value.textContent = field.value;
+            const input = html_field.children[1];
 
             // T: Prevent dragging of section and element (START)
             // T: These listeners are used to block the dragging of element and section
@@ -1985,68 +2131,57 @@ function create_element(controller_id, group_id, el_id, type_element, section)
 
             input.addEventListener("input", (event) => 
             {
-                span_value.textContent = input.value;
-
                 PROJECT.update(controller_id, group_id, el_id);
 
                 update_simulator_phone(controller_id);
             });
         }
+
         // T: TODO It's necessary to add a cross to delete an option...
-        else if (field.type == PROJECT.TYPES_FIELD.SIMPLE_EXPANDABLE_LIST)
+        else if (field.type == TYPE_SIMPLE_UI_EDITOR_ELEMENT.SIMPLE_EXPANDABLE_LIST)
         {
-            // T: TODO Make the id of the option local(this means that the id is valid only for that radio buttons)
-            function new_option_field(option_name, option_value)
+            // T: Here we assume that:
+            // - children[0]                    = button to add more option.
+            // - children from [1] to [n - 1]   = these are all options, like html elements.
+
+            function on_change_option_field(event)
             {
-                const simple_textbox = document.getElementById(PROJECT.TYPES_FIELD.SIMPLE_TEXT);
-                const option = simple_textbox.cloneNode(true);
-
-                option.dataset.id = UI.next_option_id;
-                UI.next_option_id++;
-
-                option.children[0].textContent = option_name;
-                option.children[1].value = option_value;
-
-                // T: Insert the input listener for changing the name of the option (START)
-                const option_text_field = option.children[1];
-
-                function change_option_text_content(event)
-                {
-                    PROJECT.update(controller_id, group_id, el_id);
-
-                    update_simulator_phone(controller_id);
-                }
-
-                option_text_field.addEventListener("input", change_option_text_content);
-                // T: Insert the input listener for changing the name of the option (END)
-
-                return option;
-            }
-
-            for (const value of field.value)
-            {
-                const option = new_option_field(`option_${UI.next_option_id}:`, value);
-
-                html_field.appendChild(option);
-            }
-
-            // T: This is used to add more option to radio buttons
-            // T: TODO It's necessary to generate a new name for the option...
-            function new_option_button(event)
-            {
-                const buttons_group = event.target.parentElement;
-
-                const new_option = new_option_field(`option_${UI.next_option_id}:`, `option_${UI.next_option_id}`);
-
-                buttons_group.appendChild(new_option);
-
                 PROJECT.update(controller_id, group_id, el_id);
 
                 update_simulator_phone(controller_id);
             }
 
-            const more_option = html_field.children[0];
-            more_option.addEventListener("click", new_option_button);
+            function on_more_option_button(event)
+            {
+                const buttons_group = event.target.parentElement;
+
+                const new_option = SimpleUIEditorElements.new_option_radio_button(`option_${UI.next_option_id}:`, `option_${UI.next_option_id}`);
+
+                buttons_group.appendChild(new_option);
+
+                const new_option_text_field = new_option.children[1];
+                new_option_text_field.addEventListener("input", on_change_option_field);
+
+                PROJECT.update(controller_id, group_id, el_id);
+
+                update_simulator_phone(controller_id);                
+            }
+
+            let index = 0;
+            for (const html_el of html_field.children)
+            {
+                if (index >= 1)
+                {
+                    const html_option_text_field = html_el.children[1];
+
+                    html_option_text_field.addEventListener("input", on_change_option_field);
+                }
+
+                index += 1;
+            }
+
+            const more_option_button = html_field.children[0];
+            more_option_button.addEventListener("click", on_more_option_button);
         }
         else
         {
@@ -2059,10 +2194,10 @@ function create_element(controller_id, group_id, el_id, type_element, section)
     }
 
     // T: TODO Add all the other categories that can be moved between sections
-    if (type_element == PROJECT.TYPES.BUTTON 
-        || type_element == PROJECT.TYPES.SLIDER
-        || type_element == PROJECT.TYPES.CHECKBOX
-        || type_element == PROJECT.TYPES.RADIO_BUTTON
+    if (type_element == TYPE_SIMPLE_UI_EDITOR_ELEMENT.SIMPLE_TEXT
+        || type_element == TYPE_SIMPLE_UI_EDITOR_ELEMENT.SIMPLE_SLIDER
+        || type_element == TYPE_SIMPLE_UI_EDITOR_ELEMENT.SIMPLE_CHECKBOX
+        || type_element == TYPE_SIMPLE_UI_EDITOR_ELEMENT.SIMPLE_EXPANDABLE_LIST
     )
     {
         html_element.addEventListener("dragstart", on_drag_container_element);
@@ -2200,52 +2335,52 @@ function new_element(type_el, event)
 
 function new_button(event)
 {
-    new_element_new_section(PROJECT.TYPES.BUTTON);
+    new_element_new_section(TYPE_WEB_CONTROLLER_ELEMENT.BUTTON);
 }
 
 function new_slider(event)
 {
-    new_element_new_section(PROJECT.TYPES.SLIDER);
+    new_element_new_section(TYPE_WEB_CONTROLLER_ELEMENT.SLIDER);
 }
 
 function new_checkbox(event)
 {
-    new_element_new_section(PROJECT.TYPES.CHECKBOX);
+    new_element_new_section(TYPE_WEB_CONTROLLER_ELEMENT.CHECKBOX);
 }
 
 function new_analog_stick(event)
 {
-    new_element_new_section(PROJECT.TYPES.ANALOG_STICK);
+    new_element_new_section(TYPE_WEB_CONTROLLER_ELEMENT.ANALOG_STICK);
 }
 
 function new_dpad(event)
 {
-    new_element_new_section(PROJECT.TYPES.DPAD);
+    new_element_new_section(TYPE_WEB_CONTROLLER_ELEMENT.DPAD);
 }
 
 function new_radio_buttons(event)
 {
-    new_element_new_section(PROJECT.TYPES.RADIO_BUTTON);
+    new_element_new_section(TYPE_WEB_CONTROLLER_ELEMENT.RADIO_BUTTON);
 }
 
 function new_button_section(event)
 {
-    new_element(PROJECT.TYPES.BUTTON, event);
+    new_element(TYPE_WEB_CONTROLLER_ELEMENT.BUTTON, event);
 }
 
 function new_slider_section(event)
 {
-    new_element(PROJECT.TYPES.SLIDER, event);
+    new_element(TYPE_WEB_CONTROLLER_ELEMENT.SLIDER, event);
 }
 
 function new_checkbox_section(event)
 {
-    new_element(PROJECT.TYPES.CHECKBOX, event);
+    new_element(TYPE_WEB_CONTROLLER_ELEMENT.CHECKBOX, event);
 }
 
 function new_radio_buttons_section(event)
 {
-    new_element(PROJECT.TYPES.RADIO_BUTTON, event);
+    new_element(TYPE_WEB_CONTROLLER_ELEMENT.RADIO_BUTTON, event);
 }
 
 

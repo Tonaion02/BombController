@@ -192,6 +192,13 @@ class EditorBus
             listener.notify(event);
         }
     }
+
+    // T: This is the function that is used to subscribe a new listener to a specific
+    // topic, or event of some types.
+    on(type, listener)
+    {
+
+    }
 }
 
 // T: A complex aspect, is once we have generated these events that represent what we have modified and what operations
