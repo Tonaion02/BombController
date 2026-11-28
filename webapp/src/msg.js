@@ -1,4 +1,4 @@
-import { connect, Events } from "./nats.js";
+import { StringCodec, connect, Events } from "./nats.js";
 import { CONST } from "./const.js";
 
 

@@ -1,5 +1,4 @@
 // T: Import directly from your local files or CDN
-import { StringCodec } from "./nats.js";
 import { Vector2 } from './vector2.js';
 import { Vector3 } from "./vector3.js";
 import { CONST } from "./const.js";

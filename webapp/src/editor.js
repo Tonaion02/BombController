@@ -1,8 +1,6 @@
 // T: TODO Investigate the incorrect use of "for" property of label
 // T: TODO Remove animations from highligh side
-// T: TODO Add on the top the possibiltiy to specify a name for the project?
 // T: TODO Write a real beginning section
-// T: TODO Add a section where you can manage projects, files...
 // T: TODO I think that is necessary to substitute some target.closest with currentTarget... search for them
 
 import { Vector2 } from './vector2.js';
@@ -46,7 +44,7 @@ const CONST =
     // T: This need to be completed by the id of the controller
     checkbox_device_motion_id: "device_motion_",
     // T: This need to be completed by the id of the controller
-    checkbox_orientation_id: "orientation_",
+    button_toggle_orientation_id: "orientation_",
 
     simple_textbox_id: "simple_textbox_hidden",
     simple_checkbox_id: "simple_checkbox_hidden",
@@ -1777,8 +1775,7 @@ function create_tab2(controller_id)
     const new_tab = tab_header_div.children[0].cloneNode(true);
     new_tab.classList.remove("selected");
 
-    // T: TODO Probably there is the necessity to pass also the title of the tab...
-    new_tab.children[0].textContent = controller_id;
+    new_tab.children[0].textContent = controller.display_name;
     new_tab.title = controller.display_name;
 
     const new_button = tab_header_div.children[tab_header_div.children.length - 2];
@@ -1908,7 +1905,7 @@ function setup_editor_page(editor_page)
         editor_section_header.addEventListener("click", on_section_header);
     }
 
-    // T: Setup fo editor page section settings ids (START)
+    // T: Setup for editor page section settings ids (START)
     if (sections.length > 0)
     {
         // T: NOTE I will assume that the first section is the settings section.
@@ -1917,6 +1914,8 @@ function setup_editor_page(editor_page)
 
         const textbox_display_name = settings_section_content.children[0];
         textbox_display_name.id = CONST.textbox_display_name_id + editor_page.id;
+        const textbox = textbox_display_name.children[1];
+        textbox.value = editor_page.id;
 
         const checkbox_device_orientation = settings_section_content.children[1];
         checkbox_device_orientation.id = CONST.checkbox_device_orientation_id + editor_page.id;
@@ -1930,7 +1929,7 @@ function setup_editor_page(editor_page)
         // T: Setup the editor part for the controller settings
         setup_editor_page_section_controller_settings(editor_page);
     }
-    // T: Setup fo editor page section settings ids (END)
+    // T: Setup for editor page section settings ids (END)
 
     const editor_page_buttons = editor_page.querySelector(".editor-page-buttons");
 
@@ -1954,6 +1953,8 @@ function setup_editor_page(editor_page)
         console.log(phone_frame_doc);
 
         setup_simulator_phone(editor_page.id);
+
+        update_simulator_orientation(editor_page.id);
 
         // T: Attach the event listener for selection of aspect-ratio (START)
         const aspect_ratio_selector = editor_page.querySelector("." + CONST.aspect_ratio_selector_class);
@@ -2262,11 +2263,15 @@ function generate_ui_from_project()
         {
             button_toggle_orientation.dataset.orientation = "landscape";
             button_toggle_orientation.classList.add("is-landscape");
+            const button_toggle_orientation_text_span = button_toggle_orientation.children[1];
+            button_toggle_orientation_text_span.textContent = "Landscape";
         }
         else
         {
             button_toggle_orientation.dataset.orientation = "portrait";
             button_toggle_orientation.classList.remove("is-landscape");
+            const button_toggle_orientation_text_span = button_toggle_orientation.children[1];
+            button_toggle_orientation_text_span.textContent = "Portrait";
         }
         // T: Setup the UI based on the settings part of this controller (END)
 
