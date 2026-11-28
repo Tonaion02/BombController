@@ -170,7 +170,7 @@ class PROJECT {
 
     // T: Each one of this will represent a specific type of field. Useful to auto-generate the editor on
     // the base of how the project is structured.
-    // T: TODO Move out of this class?
+    // T: TODO Move out of this class? It's not so difficult
     static TYPES_FIELD = 
     {
         SIMPLE_TEXT: CONST.simple_textbox_id,
