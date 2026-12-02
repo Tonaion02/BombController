@@ -15,6 +15,8 @@ public class TestHandleEvent : MonoBehaviour
     [SerializeField] public string priv_client_id;
     [SerializeField] public string controller_name = "config2.html";
 
+    [SerializeField] public ControllersHub controllers_hub;
+
     private bool forward_dir = false;
     private bool back_dir = false;
     private bool right_dir = false;
@@ -26,12 +28,19 @@ public class TestHandleEvent : MonoBehaviour
 
     public void OnEnable()
     {
-        // phone_pos = new Vector3() { x = 0.0f, y = 0.0f, z = 0.0f };
         phone_pos = new Vector3(0.0f, 0.0f, 0.0f);
+
+        // T: Setup controllers in ControllersHub (START)
+        List<string> controllers = new List<string>();
+        controllers.Add("past_controller");
+        controllers.Add("lift_controller");
+        controllers_hub.set_controllers(controllers);
+        // T: Setup controllers in ControllersHub (END)
     }
 
     public void OnDisable()
     {
+
     }
 
     public void Start()

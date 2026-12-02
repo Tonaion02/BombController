@@ -1,4 +1,7 @@
 using UnityEngine;
+using System.Collections.Generic;
+using UnityEngine.Events;
+using UnityEngine.SceneManagement;
 
 
 
@@ -6,8 +9,8 @@ using UnityEngine;
 
 public class ControllersHub : MonoBehaviour
 {
-    public readonly List<string> connected_clients = new List<string>();
-    public readonly List<string> controllers = new List<string>();
+    [SerializeField] private List<string> connected_clients = new List<string>();
+    public List<string> controllers = new List<string>();
 
     private BombControllerListeners active_listeners;
 
@@ -20,7 +23,7 @@ public class ControllersHub : MonoBehaviour
     {
         SceneManager.sceneLoaded += on_scene_load;
 
-        on_scene_load(SceneManager.GetActiveScene(), LoadSceneMode.Single);
+        // on_scene_load(SceneManager.GetActiveScene(), LoadSceneMode.Single);
     }
 
     private void OnDisable()
@@ -50,9 +53,13 @@ public class ControllersHub : MonoBehaviour
     }
 
     // T: On a new connection, update the list of connected clients and then
-    public void on_new_connection(string client_id)
+    public void on_new_connection(NewConnectionEvent new_connection_event)
     {
+        // T: DEBUG
+        Debug.Log("New connection in controllers hub!");
+
         // T: Add the client to the list of connected clients
+        string client_id = new_connection_event.client_id;
         connected_clients.Add(client_id);
 
         if ((connected_clients.Count - 1) <= (controllers.Count - 1))
@@ -68,26 +75,18 @@ public class ControllersHub : MonoBehaviour
         }
     }
 
-    public void on_close_connection(string client_id)
+    public void on_close_connection(CloseConnectionEvent close_connection_event)
     {
-        // T: Remove the client from the list of the connected clients (START)
-        // T: TODO What in the case the client_id isn't found at all????
-        int index = 0;
-        foreach(var connected_client_id in connected_clients)
-        {
-            if (connected_client_id == client_id)
-            {
-                break;
-            }
+        // T: DEBUG
+        Debug.Log("Close connection in controllers hub!");
 
-            index += 1;
-        }
+        string client_id = close_connection_event.client_id;
 
-        connected_clients.Remove(index);
-        // T: Remove the client from the list of the connected clients (END)
+        // T: Remove the client from the list of the connected clients
+        connected_clients.Remove(client_id);
 
         // T: Re-assigning controllers (START)
-        // T: This is done very bad...
+        // T: TODO This is done very bad...
         int index = 0;
         foreach(var connected_client_id in connected_clients)
         {
@@ -101,5 +100,12 @@ public class ControllersHub : MonoBehaviour
             WebSocketHandler.instance.send_priv_msg(connected_client_id, "change_controller", JsonUtility.ToJson(change_controller_event));
         }
         // T: Re-assigning controllers (END)
+    }
+
+    // T: Set the new list of controllers
+    // T: TODO Probably from here it's necessary to update all the controllers...
+    public void set_controllers(List<string> controllers_)
+    {
+        controllers = controllers_;
     }
 }

@@ -3051,6 +3051,51 @@ MonoBehaviour:
   last_reg_quaternion: {x: 0, y: 0, z: 0, w: 0}
   baseline_rotation: {x: 0, y: 0, z: 0, w: 0}
   display_angles: {fileID: 1491952642}
+--- !u!1 &1563854082
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1563854083}
+  - component: {fileID: 1563854084}
+  m_Layer: 0
+  m_Name: ControllersHub
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1563854083
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1563854082}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 616.5618, y: -0.00001, z: 6145.2334}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1563854084
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1563854082}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a54aba571b12463448b20a5574a2b18a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ControllersHub
+  controllers: []
 --- !u!1 &1579432686
 GameObject:
   m_ObjectHideFlags: 0
@@ -3134,6 +3179,7 @@ MonoBehaviour:
   increment: 0.1
   priv_client_id: 7
   controller_name: config2.html
+  controllers_hub: {fileID: 1563854084}
   display_acc: {fileID: 1992535700}
 --- !u!65 &1594501454
 BoxCollider:
@@ -3700,5 +3746,6 @@ SceneRoots:
   - {fileID: 653725745}
   - {fileID: 1216977007}
   - {fileID: 1579432687}
-  - {fileID: 1594501457}
   - {fileID: 1515845518}
+  - {fileID: 1563854083}
+  - {fileID: 1594501457}
