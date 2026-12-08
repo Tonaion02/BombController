@@ -346,6 +346,52 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::VirtualPointer
   virtual_pointer_image: {fileID: 186425879}
   display_angles: {fileID: 855265947}
+--- !u!1 &360714859
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 360714860}
+  - component: {fileID: 360714861}
+  m_Layer: 0
+  m_Name: ControllerHubs
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &360714860
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 360714859}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -855.19666, y: -430.99194, z: 746.5}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &360714861
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 360714859}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a54aba571b12463448b20a5574a2b18a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ControllersHub
+  connected_clients: []
+  controllers: []
 --- !u!1 &423008606
 GameObject:
   m_ObjectHideFlags: 0
@@ -1456,6 +1502,8 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 4
   coords_area: {fileID: 1128845033}
+  max_angle_x_1: 35
+  max_angle_x_2: 12
   screen_coords: {x: 0, y: 0}
 --- !u!1 &940597656
 GameObject:
@@ -1845,6 +1893,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::TestHandleEvent
   sound_manager: {fileID: 0}
   increment: 0.1
+  priv_client_id: 
+  controller_name: config2.html
+  controllers_hub: {fileID: 360714861}
   display_acc: {fileID: 0}
 --- !u!1 &1914012898
 GameObject:
@@ -2200,3 +2251,4 @@ SceneRoots:
   - {fileID: 1914012902}
   - {fileID: 1068060932}
   - {fileID: 1128845037}
+  - {fileID: 360714860}

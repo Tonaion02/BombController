@@ -32,8 +32,10 @@ public class TestHandleEvent : MonoBehaviour
 
         // T: Setup controllers in ControllersHub (START)
         List<string> controllers = new List<string>();
-        controllers.Add("past_controller");
-        controllers.Add("lift_controller");
+        // controllers.Add("past_controller");
+        // controllers.Add("lift_controller");
+        controllers.Add("virtual_pointer");
+        controllers.Add("virtual_pointer");
         controllers_hub.set_controllers(controllers);
         // T: Setup controllers in ControllersHub (END)
     }

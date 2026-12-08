@@ -156,16 +156,14 @@
 
 - Exporting:
     - [x] Try to export like unitypackage
-    - [ ] During exporting, give the possibility to minify javascript and other files that are retrieved from the webapp.
+    - [ ] During exporting, give the possibility to minify javascript and other files that are retrieved from the 
 
-### BUGS - Minor TODO
+### BUGS - Minor To-Do
 
-- Analog stick tolleration zone need to be calibrated better.
-- Different Analog stick tolleration zone for Desktop?
-- Make Analog stick dead zone a parameter?
-- Test better if there are any bug in connection.
-- 
-
+- Enlarge analog stick tolleration zone.
+- Make the analog stick tolleration zone parametric?
+- Check if multiple Dpads buttons can be touched together.
+- Make possible that Unity automatically handle connections to controllers.
 
 ## Reminder of commits
 
@@ -189,6 +187,9 @@
 | On position calculated with acceleration | https://gist.github.com/micahstubbs/0d7ac58c57c9cd663de5ae136e8bc405 |  |
 | On WebRTC protocol | https://webrtc.org/ |  |
 | Library to create analog sticks? | https://yoannmoi.net/nipplejs/ |  |
+|  |  |  |
+|  |  |  |
+|  |  |  |
 |  |  |  |
 |  |  |  |
 

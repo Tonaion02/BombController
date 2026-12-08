@@ -22,8 +22,6 @@ public class ControllersHub : MonoBehaviour
     private void OnEnable()
     {
         SceneManager.sceneLoaded += on_scene_load;
-
-        // on_scene_load(SceneManager.GetActiveScene(), LoadSceneMode.Single);
     }
 
     private void OnDisable()

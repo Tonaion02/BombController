@@ -43,6 +43,11 @@ public class VirtualPointerBox : MonoBehaviour
     private float max_angle_z = 35.0f;
     private float max_angle_x;
 
+    // T: max_angle_x_1 represent the max angle in the top part of the screen,
+    // max_angle_x_2 represent the max angle in the bottom part of the screen.
+    [SerializeField] private float max_angle_x_1 = 35.0f;
+    [SerializeField] private float max_angle_x_2 = 35.0f;
+ 
     public Vector2 screen_coords;
 
     // T: TODO Drop all the images that are used like VirtualPointers
@@ -53,9 +58,8 @@ public class VirtualPointerBox : MonoBehaviour
         float pixel_width = target_canvas.pixelRect.width;
         float pixel_height = target_canvas.pixelRect.height;
 
-        // T: determine max_angle_x from max_angle_x based on the ration 16:9
-        // max_angle_x = max_angle_z * (16 / 9);
-        max_angle_x = max_angle_z * (pixel_width / pixel_height);
+        // T: Determine max_angle_x on the base of the max_angle_z_1
+        // max_angle_x = max_angle_z * (pixel_width / pixel_height);
 
         // T: Set the position of the CoordsArea, based on the position of the camera
         coords_area.transform.position = new Vector3(main_camera.transform.position.x, main_camera.transform.position.y, main_camera.transform.position.z + 1000);
@@ -71,6 +75,7 @@ public class VirtualPointerBox : MonoBehaviour
 
     }
 
+    // T: TODO What about the already connected clients?
     public void on_new_connection(NewConnectionEvent new_connection_event)
     {
         // T: Create the Image for this new pointer (START)
@@ -182,25 +187,27 @@ public class VirtualPointerBox : MonoBehaviour
                 display_angles.text = $"x: {angle_x} \ny: {angle_y} \nz: {angle_z}";
             #endif
 
-            if (angle_x >= max_angle_x)
-            {
-                angle_x = max_angle_x;
-            }
-            else if (angle_x <= -max_angle_x)
-            {
-                angle_x = -max_angle_x;
-            }
-            vp_box_data.current_angle_x = angle_x;
+            // if (angle_x >= max_angle_x)
+            // {
+            //     angle_x = max_angle_x;
+            // }
+            // else if (angle_x <= -max_angle_x)
+            // {
+            //     angle_x = -max_angle_x;
+            // }
+            // vp_box_data.current_angle_x = angle_x;
+            vp_box_data.current_angle_x = Mathf.Clamp(angle_x, -max_angle_x_2, max_angle_x_1);
 
-            if (angle_z >= max_angle_z)
-            {
-                angle_z = max_angle_z;
-            }
-            else if (angle_z <= -max_angle_z)
-            {
-                angle_z = -max_angle_z;
-            }
-            vp_box_data.current_angle_z = angle_z;
+            // if (angle_z >= max_angle_z)
+            // {
+            //     angle_z = max_angle_z;
+            // }
+            // else if (angle_z <= -max_angle_z)
+            // {
+            //     angle_z = -max_angle_z;
+            // }
+            // vp_box_data.current_angle_z = angle_z;
+            vp_box_data.current_angle_z = Mathf.Clamp(angle_z, -max_angle_z, max_angle_z);
 
 
 
@@ -217,17 +224,45 @@ public class VirtualPointerBox : MonoBehaviour
             // T: Update the Virtual Pointer Image coordinates (START)
             Vector2 vp_pos = new Vector2(0.0f, 0.0f);
             vp_pos.x = (vp_box_data.current_angle_z * max_w) / max_angle_z;
-            vp_pos.y = (vp_box_data.current_angle_x * max_h) / max_angle_x;
+
+            if (vp_box_data.current_angle_x > 0)
+            {
+                vp_pos.y = (vp_box_data.current_angle_x * max_h) / max_angle_x_1;
+            }
+            else
+            {
+                vp_pos.y = (vp_box_data.current_angle_x * max_h) / max_angle_x_2;
+            }
+
+            // vp_pos.y = (vp_box_data.current_angle_x * max_h) / max_angle_x;
+            vp_box_data.virtual_pointer_image.rectTransform.anchoredPosition = vp_pos;
             // T: Update the Virtual Pointer Image coordinates (END)
 
-            vp_box_data.virtual_pointer_image.rectTransform.anchoredPosition = vp_pos;
-
             // T: Bring in screen coordinates (START)
+            // float z_1 = vp_box_data.current_angle_z + max_angle_z;
+            // float x_1 = vp_box_data.current_angle_x + max_angle_x;
+
+            // vp_pos.x = (z_1 * Screen.width) / (2 * max_angle_z);
+            // vp_pos.y = (x_1 * Screen.height) / (2 * max_angle_x);
+
+
             float z_1 = vp_box_data.current_angle_z + max_angle_z;
-            float x_1 = vp_box_data.current_angle_x + max_angle_x;
+
+            // T: Bring to range [-1, 1] (START)
+            float x_1 = 0.0f;
+            if (vp_box_data.current_angle_x > 0)
+            {
+                x_1 = vp_box_data.current_angle_x / max_angle_x_1;
+            }
+            else
+            {
+                x_1 = vp_box_data.current_angle_x / max_angle_x_2;
+            }
+            x_1 += 1;
+            // T: Bring to range [-1, 1] (END)
 
             vp_pos.x = (z_1 * Screen.width) / (2 * max_angle_z);
-            vp_pos.y = (x_1 * Screen.height) / (2 * max_angle_x);
+            vp_pos.y = (x_1 / 2) * Screen.height;
             // T: Bring in screen coordinates (END)
 
             // T: If no object is selected search for an object to select
