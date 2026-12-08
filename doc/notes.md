@@ -158,6 +158,15 @@
     - [x] Try to export like unitypackage
     - [ ] During exporting, give the possibility to minify javascript and other files that are retrieved from the webapp.
 
+### BUGS - Minor TODO
+
+- Analog stick tolleration zone need to be calibrated better.
+- Different Analog stick tolleration zone for Desktop?
+- Make Analog stick dead zone a parameter?
+- Test better if there are any bug in connection.
+- 
+
+
 ## Reminder of commits
 
 | Commit description | Commit hash |

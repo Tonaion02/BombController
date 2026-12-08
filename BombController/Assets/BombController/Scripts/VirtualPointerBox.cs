@@ -50,8 +50,12 @@ public class VirtualPointerBox : MonoBehaviour
     {
         virtual_pointer_box_datas = new Dictionary<string, VirtualPointerBoxData>();
 
+        float pixel_width = target_canvas.pixelRect.width;
+        float pixel_height = target_canvas.pixelRect.height;
+
         // T: determine max_angle_x from max_angle_x based on the ration 16:9
-        max_angle_x = max_angle_z * (16 / 9);
+        // max_angle_x = max_angle_z * (16 / 9);
+        max_angle_x = max_angle_z * (pixel_width / pixel_height);
 
         // T: Set the position of the CoordsArea, based on the position of the camera
         coords_area.transform.position = new Vector3(main_camera.transform.position.x, main_camera.transform.position.y, main_camera.transform.position.z + 1000);
