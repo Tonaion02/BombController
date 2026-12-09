@@ -777,7 +777,7 @@ class SimpleUIEditorElements
 // T: TODO Here we will include the code that is used to create the Web
 // Controller Element in terms of the JSON structure, so basically,
 // how the object is defined, the html Web Controller Element that is
-// included directly in the 
+// included directly in the html of the final virtual controllers.
 
 // T: TODO Currently I don't know if is it better to pose this like static 
 // class, where I use the type to distinguish different Web Controller 
@@ -1161,6 +1161,101 @@ class WebControllerElements
 //     }
 // }
 // T: This is the part that is dedicated to "Web Controller Elements" (END)
+
+
+
+
+
+// T: Events generation and events listening part (START)
+
+// T: TODO Probably it's very easy to obtain something that is better.
+// For example we can make easy to add a new kind of event, creating a function that
+// give the possibility to add a new kind of events...
+const EDITOR_EVENT_TYPES =
+Object.freeze({
+    CREATED_PROJECT_ELEMENT_EVENT: 0,
+    DELETED_PROJECT_ELEMENT_EVENT: 1,
+});
+
+class EditorEvent
+{
+    type;
+}
+
+class EditorBus
+{
+    static listeners;
+
+    static setup_editor_bus()
+    {
+        this.listeners = new Map();
+
+        for (const editor_event_type of Object.values(EDITOR_EVENT_TYPES))
+        {
+            // this.listeners[editor_event_type] = [];
+
+            this.listeners.set(editor_event_type, []);
+        }
+
+        // T: DEBUG (START)
+        // for (const [type, listeners_list] of Object.entries(listeners))
+        for (const [type, listeners_list] of listeners)
+        {
+            // T: DEBUG
+            console.log(listeners_list);
+        }
+        // T: DEBUG (END)
+    }
+
+    // T: This will fire the event sending the event to a specific type of listener.
+    static fire(event)
+    {
+        const listeners_list = listeners[event.type];
+
+        // T: DEBUG
+        console.log(listeners_list);
+
+        for (const listener of listeners_list)
+        {
+            // T: Here we are calling the listeners
+            listener.notify(event);
+        }
+    }
+
+    // T: This will subscribe a listener to the topic for that type of event. 
+    static on(type, listener)
+    {
+        const listeners_list = this.listeners[event.type];
+
+        // T: DEBUG
+        console.log(listeners_list);
+
+        listeners_list.push(listener);
+    }
+
+    // T: TODO Check if this method is correct to remove a listener from the list of listeners...
+    static delete(type, listener)
+    {
+        const listeners_list = this.listeners[event.type];
+
+        // T: DEBUG
+        console.log(listeners_list);
+
+        listeners_list.splice();
+    }
+}
+
+// T: Currently we will need a different view object for each event that
+// we need to be notified about.
+class View
+{
+    notify(event)
+    {
+        // T: DEBUG
+        console.log(`Received event: ${event}`);
+    }
+}
+// T: Events generation and events listening part (END)
 
 
 
