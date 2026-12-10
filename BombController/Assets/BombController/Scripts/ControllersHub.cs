@@ -1,4 +1,5 @@
 using UnityEngine;
+using System;
 using System.Collections.Generic;
 using UnityEngine.Events;
 using UnityEngine.SceneManagement;
@@ -9,7 +10,7 @@ using UnityEngine.SceneManagement;
 
 public class ControllersHub : MonoBehaviour
 {
-    [SerializeField] private List<string> connected_clients = new List<string>();
+    [SerializeField] public List<string> connected_clients = new List<string>();
     public List<string> controllers = new List<string>();
 
     private BombControllerListeners active_listeners;
@@ -105,5 +106,20 @@ public class ControllersHub : MonoBehaviour
     public void set_controllers(List<string> controllers_)
     {
         controllers = controllers_;
+
+        // T: Re-assigning controllers (START)
+        int min_size = Math.Min(controllers.Count, connected_clients.Count);
+
+        // T: DEBUG
+        Debug.Log($"max={min_size}");
+
+        for(int index = 0; index < min_size; index++)
+        {
+            ChangeControllerEvent change_controller_event = new ChangeControllerEvent();
+            change_controller_event.controller_name = controllers[index];
+            string connected_client_id = connected_clients[index];
+            WebSocketHandler.instance.send_priv_msg(connected_client_id, "change_controller", JsonUtility.ToJson(change_controller_event));
+        }
+        // T: Re-assigning controllers (END)
     }
 }
