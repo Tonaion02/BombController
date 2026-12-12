@@ -807,8 +807,34 @@ async function setup_controller(controller_name, target_ip)
 
     if (! desktop)
     {
-        // T: Setup fullscreen prompt & portrait rotation guard
-        setup_fullscreen_and_orientation();
+        if (! is_currently_fullscreen())
+        {
+            // T: Setup fullscreen prompt & portrait rotation guard
+            setup_fullscreen_and_orientation();
+        }
+        else
+        {
+            // T: Change the orientation if it necessary (START)
+            // T: TODO Probably here there is a lot of duplicated code...
+            if (screen.orientation && screen.orientation.lock)
+            {
+                try
+                {
+                    await screen.orientation.lock(input_data.controller_orientation);
+                }
+                catch (err)
+                {
+                    if (screen.orientation.unlock)
+                    {
+                        screen.orientation.unlock();
+                    }
+                    console.warn("Orientation lock rejected without user gesture, unlocked:", err);
+                }
+            }
+
+            update_orientation_overlay();
+            // T: Change the orientation if it necessary (END)
+        }
     }
 }
 
