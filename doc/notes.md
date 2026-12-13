@@ -163,7 +163,8 @@
 - Enlarge analog stick tolleration zone.
 - Make the analog stick tolleration zone parametric?
 - Check if multiple Dpads buttons can be touched together.
-- Make possible that Unity automatically handle connections to controllers.
+- EDITOR:
+    - In the editor there is this bug, pratically, it seems that when I added a controller, it is not included in the exported controllers.
 
 ## Reminder of commits
 
