@@ -128,7 +128,7 @@ const storage =
 
 
 // T: This is the part of the code that interact with the project (START)
-// T: Add methods to change the settings, because otherwise it's difficult to put is_dirty flag to the 
+// T: Add methods to change the settings, because otherwise it's difficult to put is_dirty flag to the
 // T: TODO Note that in this part group is the correspondent of a section, it is obvious that is necessary
 // that names become equals.
 // T: TODO This class express the structure of the project and also the structure of the element
@@ -305,7 +305,7 @@ class PROJECT {
 
         const index_el_to_move = group.elems_order.indexOf(el_id_to_move);
         const index_el_where_to_move = group.elems_order.indexOf(el_id_where_to_move);
-    
+
         group.elems_order.splice(index_el_to_move, 1);
         group.elems_order.splice(index_el_where_to_move, 0, el_id_to_move);
     }
@@ -358,7 +358,7 @@ class PROJECT {
         const checkbox_device_orientation = html_settings_section.children[1];
         const checkbox_device_motion = html_settings_section.children[2];
         const button_toggle_orientation = html_settings_section.children[3];
-        
+
         let textbox;
         let checkbox;
 
@@ -582,7 +582,7 @@ window.PROJECT = PROJECT;
 
 
 // T: This is the part that is dedicated to "Simple UI Editor Elements" (START)
-const TYPE_SIMPLE_UI_EDITOR_ELEMENT = 
+const TYPE_SIMPLE_UI_EDITOR_ELEMENT =
 Object.freeze({
     SIMPLE_TEXT:                CONST.simple_textbox_id,
     SIMPLE_CHECKBOX:            CONST.simple_checkbox_id,
@@ -615,7 +615,7 @@ class SimpleUIEditorElements
         // T: Remove the previous id
         html_el.removeAttribute("id");
 
-        // T: Add in the generated html of the field the information that will 
+        // T: Add in the generated html of the field the information that will
         // be necessary to update the information in the JSON.
         html_el.dataset.type         = type;
 
@@ -731,20 +731,20 @@ class SimpleUIEditorElements
         }
         else if (type == TYPE_SIMPLE_UI_EDITOR_ELEMENT.SIMPLE_EXPANDABLE_LIST)
         {
-            // T: OPT This can be optimized at various levels. For example it's at 
-            // least possible to retrieve directly from the html the fields. We 
-            // can also update in a more smart way the expandable list without 
+            // T: OPT This can be optimized at various levels. For example it's at
+            // least possible to retrieve directly from the html the fields. We
+            // can also update in a more smart way the expandable list without
             // recreating it from zero.
 
             info.value = [];
 
             const options_text_field = html_el.querySelectorAll("." + CONST.simple_textbox_class);
-            
+
             for(const option_text_field of options_text_field)
             {
                 const option = option_text_field.children[1].value;
                 info.value.push(option);
-            }            
+            }
         }
         else
         {
@@ -762,15 +762,15 @@ class SimpleUIEditorElements
 
 // T: This is the part that is dedicated to "Web Controller Elements" (START)
 
-// T: TODO At some point probably I want to support the possibility to 
+// T: TODO At some point probably I want to support the possibility to
 // customize existing Web Controller Elements and also to add new ones from
 //  outside, like a sort of plugin.
-// To support customization I can operate directly on css and html. I need 
+// To support customization I can operate directly on css and html. I need
 // at least to divide from functional types to style type.
-// To support new one, I will probably need the possibility to extend the 
+// To support new one, I will probably need the possibility to extend the
 // list of possible types (functional and not functional) to make possible
 // that I think I will need a list where I can add a new couple key(type_name)
-// and the type value is probably autocomputed. At that point this can be 
+// and the type value is probably autocomputed. At that point this can be
 // converted to an enum(enum in javascript style, freezed object assigned to
 // a const reference).
 
@@ -779,8 +779,8 @@ class SimpleUIEditorElements
 // how the object is defined, the html Web Controller Element that is
 // included directly in the html of the final virtual controllers.
 
-// T: TODO Currently I don't know if is it better to pose this like static 
-// class, where I use the type to distinguish different Web Controller 
+// T: TODO Currently I don't know if is it better to pose this like static
+// class, where I use the type to distinguish different Web Controller
 // Element and the code necessary for that, or interpret them like different
 // instances so they can be used also as "views".
 // Probably it's better to distinguish this concepts.
@@ -797,7 +797,7 @@ Object.freeze({
 
 // T: Currently, this is all contained in this class, I think that once
 // I've exctracted the code from the rest of the codebase it's easy to
-// make this more extensible. 
+// make this more extensible.
 class WebControllerElements
 {
     static new_button()
@@ -858,7 +858,7 @@ class WebControllerElements
 
     static new_checkbox()
     {
-        const new_checkbox = 
+        const new_checkbox =
         {
             type: TYPE_WEB_CONTROLLER_ELEMENT.CHECKBOX,
 
@@ -976,11 +976,11 @@ class WebControllerElements
         }
         else if (type_el == TYPE_WEB_CONTROLLER_ELEMENT.SLIDER)
         {
-            element = WebControllerElements.new_slider();        
+            element = WebControllerElements.new_slider();
         }
         else if (type_el == TYPE_WEB_CONTROLLER_ELEMENT.CHECKBOX)
         {
-            element = WebControllerElements.new_checkbox();        
+            element = WebControllerElements.new_checkbox();
         }
         else if (type_el == TYPE_WEB_CONTROLLER_ELEMENT.RADIO_BUTTON)
         {
@@ -1016,7 +1016,7 @@ class WebControllerElements
         {
             const id = f.id.value;
             const text = f["text displayed"].value;
-            html_element += 
+            html_element +=
                 `<button id="${id}" class="type-btn style-btn">
                     <span class="btn-label">${text}</span>
                 </button>`;
@@ -1168,18 +1168,30 @@ class WebControllerElements
 
 // T: Events generation and events listening part (START)
 
+// T: TODO Currently this isn't really used in all the parts,
+// it's necessary to make a progressive migration of this part.
+
 // T: TODO Probably it's very easy to obtain something that is better.
-// For example we can make easy to add a new kind of event, creating a function that
-// give the possibility to add a new kind of events...
+// For example we can make easy to add a new kind of event,
+// creating a function that give the possibility to add a
+// new kind of events...
 const EDITOR_EVENT_TYPES =
 Object.freeze({
     CREATED_PROJECT_ELEMENT_EVENT: 0,
     DELETED_PROJECT_ELEMENT_EVENT: 1,
+
+    CREATED_CONTROLLER_EVENT: 2,
+    DELETED_CONTROLLER_EVENT: 3,
 });
 
 class EditorEvent
 {
     type;
+}
+
+class CreateControllerEvent extends EditorEvent
+{
+    controller_id;
 }
 
 class EditorBus
@@ -1188,20 +1200,20 @@ class EditorBus
 
     static setup_editor_bus()
     {
+        // T: TODO Probably it's not necessary a map, it's only necessary something 
+        // like a an array, because all the ids are consecutive...
         this.listeners = new Map();
 
         for (const editor_event_type of Object.values(EDITOR_EVENT_TYPES))
         {
-            // this.listeners[editor_event_type] = [];
-
             this.listeners.set(editor_event_type, []);
         }
 
         // T: DEBUG (START)
-        // for (const [type, listeners_list] of Object.entries(listeners))
-        for (const [type, listeners_list] of listeners)
+        for (const [type, listeners_list] of this.listeners)
         {
             // T: DEBUG
+            console.log(type);
             console.log(listeners_list);
         }
         // T: DEBUG (END)
@@ -1210,7 +1222,7 @@ class EditorBus
     // T: This will fire the event sending the event to a specific type of listener.
     static fire(event)
     {
-        const listeners_list = listeners[event.type];
+        const listeners_list = this.listeners.get(event.type);
 
         // T: DEBUG
         console.log(listeners_list);
@@ -1222,12 +1234,13 @@ class EditorBus
         }
     }
 
-    // T: This will subscribe a listener to the topic for that type of event. 
+    // T: This will subscribe a listener to the topic for that type of event.
     static on(type, listener)
     {
-        const listeners_list = this.listeners[event.type];
+        const listeners_list = this.listeners.get(type);
 
         // T: DEBUG
+        console.log(type);
         console.log(listeners_list);
 
         listeners_list.push(listener);
@@ -1236,12 +1249,16 @@ class EditorBus
     // T: TODO Check if this method is correct to remove a listener from the list of listeners...
     static delete(type, listener)
     {
-        const listeners_list = this.listeners[event.type];
+        const listeners_list = this.listeners.get(type);
 
         // T: DEBUG
         console.log(listeners_list);
 
-        listeners_list.splice();
+        const index = listeners_list.indexof(listener);
+        if (index > -1)
+        {
+            listeners_list.splice(index, 1);
+        }
     }
 }
 
@@ -1261,19 +1278,85 @@ class View
 
 
 
+// T: Commands (START)
+class Command
+{
+    execute()
+    {
+        // T: DEBUG
+        console.log("Not impleented a real execute method for this command");
+    }
+}
+
+class CreateController extends Command
+{
+    execute()
+    {
+        const event = new CreateControllerEvent();
+        event.type = EDITOR_EVENT_TYPES.CREATED_CONTROLLER_EVENT;
+        event.controller_id = PROJECT.new_controller();
+
+        EditorBus.fire(event);
+    }
+}
+
+const SIZE_COMMANDS_STACK = 200;
+
+// T: This is useful to mantain the stack(list) of commands...
+class CommandExecutor
+{
+    // T: The stack that is used to keep the last executed commands.
+    last_commands;
+
+    execute(command)
+    {
+        if (this.last_commands.length >= SIZE_COMMANDS_STACK)
+        {
+            // T: Remove the first element <=> the oldest command,
+            // if the buffer of commands is full.
+            this.last_commands.shift();
+        }
+
+        this.last_commands.push(command);
+
+        command.execute();
+    }
+
+    // T: TODO It's necessary to find an easy way to implement it.
+    undo()
+    {
+        
+    }
+}
+
+const command_executor = new CommandExecutor();
+command_executor.last_commands = [];
+// T: Commands (END)
+
+
+
+
 // T: Tabs menu part (START)
+class TabHeaderDiv extends View
+{
+    notify(event)
+    {
+        create_tab2(event.controller_id);
+    }
+}
+
 function new_controller(event)
 {
-    const new_controller_id = PROJECT.new_controller();
+    const create_controller_element_command = new CreateController();
 
-    create_tab2(new_controller_id);
+    command_executor.execute(create_controller_element_command);
 }
 
 function create_tab(tab_el, page_id)
 {
     tab_el.dataset.page_id = page_id;
     tab_el.id = CONST.tab_id + page_id;
-    
+
     tab_el.addEventListener("pointerdown", on_click_tab);
     tab_el.children[1].addEventListener("click", on_close_tab);
 
@@ -1350,7 +1433,7 @@ function on_drag_end_tab(event)
     // T: DEBUG
     // console.log(event);
 
-    // T: Filter when the type of the element is dragged 
+    // T: Filter when the type of the element is dragged
     if (INPUT_STATE.grabbed_type != DRAG_TYPE.TAB)
     {
         // T: DEBUG
@@ -1401,7 +1484,7 @@ function on_drag_over_tab(event)
     // T: DEBUG
     // console.log(event);
 
-    // T: Filter when the type of the element is dragged 
+    // T: Filter when the type of the element is dragged
     if (INPUT_STATE.grabbed_type != DRAG_TYPE.TAB)
     {
         // T: DEBUG
@@ -1737,7 +1820,7 @@ function setup_project_menu()
 
     // T: This is necessary to close the overlay if we click outside the space of the overlay,
     // even if doesn't seems that this is it.
-    overlay.addEventListener("click", (event) => 
+    overlay.addEventListener("click", (event) =>
     {
         if (event.target === overlay)
         {
@@ -1840,7 +1923,7 @@ function render_project_menu()
         const trash_bin_action = project_menu_actions.children[0];
 
         // T: Add listeners to this elements (START)
-        new_entry.addEventListener("click", (event) => 
+        new_entry.addEventListener("click", (event) =>
         {
             on_click_project_menu_entry(new_entry, controller_id);
         });
@@ -1938,7 +2021,7 @@ function setup_editor_page_section_controller_settings(editor_page)
 {
     const textbox_display_name = document.getElementById(CONST.textbox_display_name_id + editor_page.id);
     const textbox = textbox_display_name.children[1];
-    textbox.addEventListener("input", (event) => 
+    textbox.addEventListener("input", (event) =>
     {
         PROJECT.update_settings(editor_page.id);
 
@@ -1959,7 +2042,7 @@ function setup_editor_page_section_controller_settings(editor_page)
     });
 
     const checkbox_device_motion = document.getElementById(CONST.checkbox_device_motion_id + editor_page.id);
-    checkbox_device_motion.addEventListener("change", (event) => 
+    checkbox_device_motion.addEventListener("change", (event) =>
     {
         PROJECT.update_settings(editor_page.id);
     });
@@ -2158,7 +2241,7 @@ function create_element(controller_id, group_id, el_id, type_element, section)
     {
         const html_field = SimpleUIEditorElements.create(field.type, field_name, field);
 
-        // T: Add in the generated html of the field the information that will 
+        // T: Add in the generated html of the field the information that will
         // be necessary to update the information in the JSON.
         html_field.dataset.field_name   = field_name;
 
@@ -2203,13 +2286,13 @@ function create_element(controller_id, group_id, el_id, type_element, section)
             // T: Prevent dragging of section and element (START)
             // T: These listeners are used to block the dragging of element and section
             // where the slider is contained and when the slider is dragged around.
-            input.addEventListener("dragstart", (event) => 
+            input.addEventListener("dragstart", (event) =>
             {
                 event.preventDefault();
                 event.stopPropagation();
             });
 
-            input.addEventListener("pointerdown", (event) => 
+            input.addEventListener("pointerdown", (event) =>
             {
                 event.stopPropagation();
                 html_element.draggable = false;
@@ -2218,14 +2301,14 @@ function create_element(controller_id, group_id, el_id, type_element, section)
 
             // T: OPT Try to solve the problem that we are adding a new listener
             // each time we are creating a slider.
-            window.addEventListener("pointerup", (event) => 
+            window.addEventListener("pointerup", (event) =>
             {
                 html_element.draggable = true;
                 section.draggable = true;
             });
             // T: Prevent dragging of section and element (END)
 
-            input.addEventListener("input", (event) => 
+            input.addEventListener("input", (event) =>
             {
                 PROJECT.update(controller_id, group_id, el_id);
 
@@ -2260,7 +2343,7 @@ function create_element(controller_id, group_id, el_id, type_element, section)
 
                 PROJECT.update(controller_id, group_id, el_id);
 
-                update_simulator_phone(controller_id);                
+                update_simulator_phone(controller_id);
             }
 
             let index = 0;
@@ -2299,7 +2382,7 @@ function create_element(controller_id, group_id, el_id, type_element, section)
         html_element.addEventListener("dragstart", on_drag_container_element);
         html_element.addEventListener("dragover", on_drag_over_container_element);
         html_element.addEventListener("drop", on_drag_drop_container_element);
-        html_element.addEventListener("dragleave", on_drag_leave_container_element);        
+        html_element.addEventListener("dragleave", on_drag_leave_container_element);
     }
 
     // T: Assign the title to the element (START)
@@ -2348,7 +2431,7 @@ function generate_ui_from_project()
         const checkbox_device_motion = document.getElementById(CONST.checkbox_device_motion_id + controller_id);
         checkbox = checkbox_device_motion.children[0];
         checkbox.checked = settings.device_motion;
-        
+
         const checkbox_device_orientation = document.getElementById(CONST.checkbox_device_orientation_id + controller_id);
         checkbox = checkbox_device_orientation.children[0];
         checkbox.checked = settings.device_orientation;
@@ -2542,7 +2625,7 @@ function update_simulator_phone(controller_id)
 
     const style_tag = iframe_doc.getElementById(CONST.phone_frame_controller_dynamic_styles_id);
     style_tag.textContent = "";
-    style_tag.textContent += 
+    style_tag.textContent +=
     `.control-element {
         background-color: rgba(165, 42, 42, 0.3);
     }\n`;
@@ -2700,6 +2783,11 @@ function export_html(event)
 
 function setup_ui()
 {
+    // T: Write the code to implement the view (START)
+    const tab_header_div_view = new TabHeaderDiv();
+    EditorBus.on(EDITOR_EVENT_TYPES.CREATED_CONTROLLER_EVENT, tab_header_div_view);
+    // T: Write the code to implement the view (END)
+
     const tab_header_div = document.getElementById(CONST.tab_header_id);
 
     UI.selected_tab = tab_header_div.children[0];
@@ -2733,6 +2821,8 @@ function setup_ui()
             setup_editor_page(editor_page);
         }
     }
+
+
 
 
 
@@ -2808,7 +2898,7 @@ function read_project()
 
     const db = storage.local_storage_connection;
 
-    return new Promise((resolve, reject) => 
+    return new Promise((resolve, reject) =>
     {
         const tx = db.transaction("autosave", "readonly");
         const store = tx.objectStore("autosave");
@@ -2835,7 +2925,7 @@ function store_project(zip_file)
 
     const db = storage.local_storage_connection;
 
-    return new Promise((resolve, reject) => 
+    return new Promise((resolve, reject) =>
     {
         const tx = db.transaction("autosave", "readwrite");
         const store = tx.objectStore("autosave");
@@ -2886,7 +2976,7 @@ function setup_storage_save()
 // T: Code to clean up database and make possible to make some tests (START)
 function clear_db()
 {
-    // T: It's necessary to close the connection because otherwise we will 
+    // T: It's necessary to close the connection because otherwise we will
     // not be able to delete the database.
     storage.local_storage_connection.close();
 
@@ -2912,6 +3002,8 @@ async function on_dom_content_loaded()
     // T: Setup the routines to save projects
     setup_storage_save();
 
+    EditorBus.setup_editor_bus();
+    
     setup_ui();
 
     // T: DEBUG
