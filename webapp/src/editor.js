@@ -1151,15 +1151,6 @@ class WebControllerElements
     }
 }
 
-// class WebControllerElement
-// {
-//     // T: Include this directly here? Hmmmm..... it's possible, but it's also
-//     // possible to do better, I think...
-//     notify()
-//     {
-
-//     }
-// }
 // T: This is the part that is dedicated to "Web Controller Elements" (END)
 
 
@@ -1168,8 +1159,10 @@ class WebControllerElements
 
 // T: Events generation and events listening part (START)
 
-// T: TODO Currently this isn't really used in all the parts,
-// it's necessary to make a progressive migration of this part.
+// T: TODO A big issue is caused by situations like the one for
+// CreateControllerWebElementEvent. In the case in which this event
+// is generated, this will cause that all the EditorPage will be
+// notified... I don't think that this is a correct thing.
 
 // T: TODO Probably it's very easy to obtain something that is better.
 // For example we can make easy to add a new kind of event,
@@ -1177,16 +1170,18 @@ class WebControllerElements
 // new kind of events...
 const EDITOR_EVENT_TYPES =
 Object.freeze({
-    CREATED_PROJECT_ELEMENT_EVENT: 0,
-    DELETED_PROJECT_ELEMENT_EVENT: 1,
+    CREATED_PROJECT_ELEMENT_EVENT:              0,
+    DELETED_PROJECT_ELEMENT_EVENT:              1,
 
-    CREATED_CONTROLLER_EVENT: 2,
-    DELETED_CONTROLLER_EVENT: 3,
+    CREATED_CONTROLLER_EVENT:                   2,
+    DELETED_CONTROLLER_EVENT:                   3,
+    CREATED_CONTROLLER_WEB_ELEMENT_EVENT:       4,
 });
 
 class EditorEvent
 {
     type;
+    generator_id = -1;
 }
 
 class CreateControllerEvent extends EditorEvent
@@ -1194,23 +1189,41 @@ class CreateControllerEvent extends EditorEvent
     controller_id;
 }
 
+class CreateControllerWebElementEvent extends EditorEvent
+{
+    controller_id;
+    group_id;
+    type_el;
+
+    // T: TODO This is temporary, it's kept here only to make possible
+    // that the EditorPage create the new element in the EditorPage.
+    section;
+
+    new_el_id;
+}
+
 class EditorBus
 {
     static listeners;
+    static generic_listeners;
+    static next_event_generator_id;
 
     static setup_editor_bus()
     {
         // T: TODO Probably it's not necessary a map, it's only necessary something 
         // like a an array, because all the ids are consecutive...
+        this.generic_listeners = new Map();
+
+        this.next_event_generator_id = 0;
         this.listeners = new Map();
 
         for (const editor_event_type of Object.values(EDITOR_EVENT_TYPES))
         {
-            this.listeners.set(editor_event_type, []);
+            this.generic_listeners.set(editor_event_type, []);
         }
 
         // T: DEBUG (START)
-        for (const [type, listeners_list] of this.listeners)
+        for (const [type, listeners_list] of this.generic_listeners)
         {
             // T: DEBUG
             console.log(type);
@@ -1219,10 +1232,16 @@ class EditorBus
         // T: DEBUG (END)
     }
 
-    // T: This will fire the event sending the event to a specific type of listener.
+    static new_generator()
+    {
+        const next_event_generator_id = this.next_event_generator_id;
+        this.next_event_generator_id += 1;
+        return next_event_generator_id;
+    }
+
     static fire(event)
     {
-        const listeners_list = this.listeners.get(event.type);
+        const listeners_list = this.generic_listeners.get(event.type);
 
         // T: DEBUG
         console.log(listeners_list);
@@ -1230,14 +1249,29 @@ class EditorBus
         for (const listener of listeners_list)
         {
             // T: Here we are calling the listeners
-            listener.notify(event);
+            listener(event);
+        }
+
+        // T: In the case an generator id is specified, the event
+        // will be fired on that specific topic.
+        if (event.generator_id != -1)
+        {
+            const listeners_map = this.listeners.get(event.generator_id);
+            const listeners_list_2 = listeners_map.get(event.type);
+
+            for (const listener of listeners_list_2)
+            {
+                // T: DEBUG
+                console.log(listener);
+
+                listener(event);
+            }
         }
     }
 
-    // T: This will subscribe a listener to the topic for that type of event.
-    static on(type, listener)
+    static sub_generic(type, listener)
     {
-        const listeners_list = this.listeners.get(type);
+        const listeners_list = this.generic_listeners.get(type);
 
         // T: DEBUG
         console.log(type);
@@ -1246,32 +1280,44 @@ class EditorBus
         listeners_list.push(listener);
     }
 
-    // T: TODO Check if this method is correct to remove a listener from the list of listeners...
-    static delete(type, listener)
+    static sub(generator_id, type, listener)
     {
-        const listeners_list = this.listeners.get(type);
+        let specific_listeners = this.listeners.get(generator_id);
 
-        // T: DEBUG
-        console.log(listeners_list);
-
-        const index = listeners_list.indexof(listener);
-        if (index > -1)
+        if (specific_listeners == null)
         {
-            listeners_list.splice(index, 1);
+            specific_listeners = new Map();
+            this.listeners.set(generator_id, specific_listeners);
         }
+
+        let listeners = specific_listeners.get(type);
+
+        if (listeners == null)
+        {
+            listeners = [];
+            specific_listeners.set(type, listeners);
+        }
+
+        listeners.push(listener);
     }
+
+    // T: TODO Check if this method is correct to remove a listener from the list of listeners...
+//     static delete(type, listener)
+//     {
+//         const listeners_list = this.listeners.get(type);
+// 
+//         // T: DEBUG
+//         console.log(listeners_list);
+// 
+//         const index = listeners_list.indexof(listener);
+//         if (index > -1)
+//         {
+//             listeners_list.splice(index, 1);
+//         }
+//     }
+
 }
 
-// T: Currently we will need a different view object for each event that
-// we need to be notified about.
-class View
-{
-    notify(event)
-    {
-        // T: DEBUG
-        console.log(`Received event: ${event}`);
-    }
-}
 // T: Events generation and events listening part (END)
 
 
@@ -1295,6 +1341,38 @@ class CreateController extends Command
         const event = new CreateControllerEvent();
         event.type = EDITOR_EVENT_TYPES.CREATED_CONTROLLER_EVENT;
         event.controller_id = PROJECT.new_controller();
+
+        EditorBus.fire(event);
+    }
+}
+
+class CreateControllerWebElement extends Command
+{
+    controller_id;
+    group_id;
+    type_el;
+
+    // T: TODO This is temporary, it's kept here only to make possible
+    // that the EditorPage create the new element in the EditorPage.
+    section;
+
+    generator_id;
+
+    execute()
+    {
+        const event = new CreateControllerWebElementEvent();
+
+        event.type = EDITOR_EVENT_TYPES.CREATED_CONTROLLER_WEB_ELEMENT_EVENT;
+        event.generator_id = this.generator_id;
+
+        event.controller_id = this.controller_id;
+        event.group_id      = this.group_id;
+        event.type_el       = this.type_el;
+
+        // T: TODO Temporary.
+        event.section       = this.section;
+
+        event.new_el_id = PROJECT.new_element(this.controller_id, this.group_id, this.type_el);
 
         EditorBus.fire(event);
     }
@@ -1336,11 +1414,53 @@ command_executor.last_commands = [];
 
 
 
-// T: Tabs menu part (START)
-class TabHeaderDiv extends View
+
+class EditorPage
 {
-    notify(event)
+    event_generator;
+
+    on_create_controller_web_element = (event) =>
     {
+        // T: DEBUG
+        console.log("EditorPage...");
+
+        const new_html_el = create_element(event.controller_id, event.group_id, event.new_el_id, event.type_el, event.section);
+
+        const current_section_content = event.section.querySelector("." + CONST.section_content_class);
+
+        current_section_content.appendChild(new_html_el);
+    }
+}
+
+// T: TODO Temporary...
+const editor_page_views = new Map();
+
+class PhoneSimulator
+{
+    event_generator;
+
+    on_create_controller_web_element = (event) =>
+    {
+        // T: DEBUG
+        console.log("PhoneSimulator...");
+
+        update_simulator_phone(event.controller_id);
+    }
+}
+
+
+
+
+
+// T: Tabs menu part (START)
+class TabHeaderBar
+{
+    on_create_controller_event = (event) => 
+    {
+        // T: TODO In create_tab2 we make multiple things, for example
+        // we create the tab, but also we create the editor page 
+        // and the phone simulator for that controller. So, basically,
+        // the idea
         create_tab2(event.controller_id);
     }
 }
@@ -1348,7 +1468,6 @@ class TabHeaderDiv extends View
 function new_controller(event)
 {
     const create_controller_element_command = new CreateController();
-
     command_executor.execute(create_controller_element_command);
 }
 
@@ -2140,6 +2259,22 @@ function setup_editor_page(editor_page)
         aspect_ratio_selector.addEventListener("input", aspect_ratio_option_selection);
         // T: Attach the event listener for selection of aspect-ratio (END)
     }
+
+
+
+
+
+    // T: Events part (START)
+    const editor_page_view = new EditorPage();
+    editor_page_view.event_generator = EditorBus.new_generator();
+
+    // T: TODO Temporary...
+    editor_page_views.set(editor_page.id, editor_page_view);
+
+    const phone_simulator = new PhoneSimulator();
+    EditorBus.sub(editor_page_view.event_generator, EDITOR_EVENT_TYPES.CREATED_CONTROLLER_WEB_ELEMENT_EVENT, phone_simulator.on_create_controller_web_element);
+    EditorBus.sub(editor_page_view.event_generator, EDITOR_EVENT_TYPES.CREATED_CONTROLLER_WEB_ELEMENT_EVENT, editor_page_view.on_create_controller_web_element);
+    // T: Events part (END)
 }
 
 function create_editor_page(page_id)
@@ -2499,15 +2634,27 @@ function new_element_new_section(type_el)
 
 function new_element_in_section(type_el, section)
 {
-    const current_section_content = section.querySelector("." + CONST.section_content_class);
+    // const current_section_content = section.querySelector("." + CONST.section_content_class);
 
-    const new_el_id = PROJECT.new_element(UI.current_page.id, section.id, type_el);
+    const create_controller_web_element = new CreateControllerWebElement();
+    create_controller_web_element.controller_id = UI.current_page.id;
+    create_controller_web_element.group_id      = section.id;
+    create_controller_web_element.type_el       = type_el;
 
-    const new_html_el = create_element(UI.current_page.id, section.id, new_el_id, type_el, section);
+    create_controller_web_element.section = section;
 
-    current_section_content.appendChild(new_html_el);
+    // T: TODO Temporary...
+    create_controller_web_element.generator_id = editor_page_views.get(UI.current_page.id).event_generator;
 
-    update_simulator_phone(UI.current_page.id);
+    command_executor.execute(create_controller_web_element);
+
+//     const new_el_id = PROJECT.new_element(UI.current_page.id, section.id, type_el);
+// 
+//     const new_html_el = create_element(UI.current_page.id, section.id, new_el_id, type_el, section);
+// 
+//     current_section_content.appendChild(new_html_el);
+// 
+//     update_simulator_phone(UI.current_page.id);
 }
 
 function new_element(type_el, event)
@@ -2784,8 +2931,8 @@ function export_html(event)
 function setup_ui()
 {
     // T: Write the code to implement the view (START)
-    const tab_header_div_view = new TabHeaderDiv();
-    EditorBus.on(EDITOR_EVENT_TYPES.CREATED_CONTROLLER_EVENT, tab_header_div_view);
+    const tab_header_bar = new TabHeaderBar();
+    EditorBus.sub_generic(EDITOR_EVENT_TYPES.CREATED_CONTROLLER_EVENT, tab_header_bar.on_create_controller_event);
     // T: Write the code to implement the view (END)
 
     const tab_header_div = document.getElementById(CONST.tab_header_id);
