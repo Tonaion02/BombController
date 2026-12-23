@@ -33,7 +33,6 @@ const CONST =
     analog_stick_hidden_id: "analog_stick_hidden",
     dpad_hidden_id: "dpad_hidden",
     editor_page_buttons_id: "editor_page_buttons_hidden",
-    scrollable_container_element_buttons_id: "scrollable_container_element_buttons_hidden",
     generic_element_title_id: "title_generic_element_hidden",
     cross_generic_element_id: "cross_generic_element_hidden",
 
@@ -1195,10 +1194,6 @@ class CreateControllerWebElementEvent extends EditorEvent
     group_id;
     type_el;
 
-    // T: TODO This is temporary, it's kept here only to make possible
-    // that the EditorPage create the new element in the EditorPage.
-    section;
-
     new_el_id;
 }
 
@@ -1351,11 +1346,6 @@ class CreateControllerWebElement extends Command
     controller_id;
     group_id;
     type_el;
-
-    // T: TODO This is temporary, it's kept here only to make possible
-    // that the EditorPage create the new element in the EditorPage.
-    section;
-
     generator_id;
 
     execute()
@@ -1368,9 +1358,6 @@ class CreateControllerWebElement extends Command
         event.controller_id = this.controller_id;
         event.group_id      = this.group_id;
         event.type_el       = this.type_el;
-
-        // T: TODO Temporary.
-        event.section       = this.section;
 
         event.new_el_id = PROJECT.new_element(this.controller_id, this.group_id, this.type_el);
 
@@ -1422,9 +1409,17 @@ class EditorPage
     on_create_controller_web_element = (event) =>
     {
         // T: DEBUG
-        console.log("EditorPage...");
+        console.log("EditorPage on_create_controller_web_element");
 
-        const new_html_el = create_element(event.controller_id, event.group_id, event.new_el_id, event.type_el, event.section);
+        const section = new_section();
+
+        // T: TODO Change the title of the section, probably adapt it to the name of the element.
+        section.children[0].children[1].textContent = next_section();
+
+        const controller_content = UI.current_page.querySelector("." + CONST.controller_content_class);
+        controller_content.appendChild(section);
+
+        const new_html_el = create_ui_for_element(event.controller_id, event.group_id, event.new_el_id, event.type_el, section);
 
         const current_section_content = event.section.querySelector("." + CONST.section_content_class);
 
@@ -1461,11 +1456,11 @@ class TabHeaderBar
         // we create the tab, but also we create the editor page 
         // and the phone simulator for that controller. So, basically,
         // the idea
-        create_tab2(event.controller_id);
+        new_controller_ui(event.controller_id);
     }
 }
 
-function new_controller(event)
+function new_controller_button(event)
 {
     const create_controller_element_command = new CreateController();
     command_executor.execute(create_controller_element_command);
@@ -1807,124 +1802,6 @@ function on_drag_leave_section(event)
 
 
 
-// T: Container element menu part (START)
-function on_drag_container_element(event)
-{
-    INPUT_STATE.grabbed_type = DRAG_TYPE.CONTAINER_ELEMENT;
-
-    const grabbed_container = event.target.closest("." + CONST.scrollable_container_element_class);
-
-    INPUT_STATE.grabbed_container_element = grabbed_container;
-
-    const section = event.target.closest("." + CONST.section_class);
-
-    INPUT_STATE.grabbed_section = section;
-
-    // T: Stop the propagation of the event
-    event.stopPropagation();
-}
-
-function on_drag_over_container_element(event)
-{
-    if (INPUT_STATE.grabbed_type != DRAG_TYPE.CONTAINER_ELEMENT)
-    {
-        // T: DEBUG
-        console.log(`Filtered drag type: ${INPUT_STATE.grabbed_type}`);
-
-        return;
-    }
-    else
-    {
-        // T: Remove the stop-icon
-        event.preventDefault();
-    }
-
-    if (INPUT_STATE.last_overed_container_element != null)
-    {
-        INPUT_STATE.last_overed_container_element.classList.remove("top_highligth");
-    }
-
-    const container_element_overed = event.target.closest("." + CONST.scrollable_container_element_class);
-    container_element_overed.classList.add("top_highligth");
-
-    INPUT_STATE.last_overed_container_element = container_element_overed;
-
-    // T: DEBUG
-    console.log("on_drag_over_container_element");
-
-    // T: Stop the propagation of the event
-    event.stopPropagation();
-}
-
-function on_drag_drop_container_element(event)
-{
-    if (INPUT_STATE.grabbed_type != DRAG_TYPE.CONTAINER_ELEMENT)
-    {
-        // T: DEBUG
-        console.log(`Filtered drag type: ${INPUT_STATE.grabbed_type}`);
-
-        return;
-    }
-    else
-    {
-        // T: Remove the stop-icon
-        event.preventDefault();
-    }
-
-    INPUT_STATE.last_overed_container_element.classList.remove("top_highligth");
-    INPUT_STATE.last_overed_container_element = null;
-
-    const container_element_dropped = event.currentTarget.closest("." + CONST.scrollable_container_element_class);
-    const section = event.currentTarget.closest("." + CONST.section_class);
-    // T: TODO Better way to find the section_content?
-    const section_content = section.children[1];
-
-    section_content.insertBefore(INPUT_STATE.grabbed_container_element, container_element_dropped);
-
-    const el_id_to_move = INPUT_STATE.grabbed_container_element.id;
-    const el_id_where_to_move = container_element_dropped.id;
-    const group_id_to = section.id;
-    const group_id_from = INPUT_STATE.grabbed_section.id;
-
-    if (INPUT_STATE.grabbed_section == section)
-    {
-        PROJECT.move_el_same_section(UI.current_page.id, el_id_to_move, el_id_where_to_move, group_id_from);
-    }
-    else
-    {
-        PROJECT.move_el(UI.current_page.id, el_id_to_move, el_id_where_to_move, group_id_from, group_id_to);
-    }
-
-    // T: Stop the propagation of the event
-    event.stopPropagation();
-}
-
-function on_drag_leave_container_element(event)
-{
-    if (INPUT_STATE.grabbed_type != DRAG_TYPE.CONTAINER_ELEMENT)
-    {
-        // T: DEBUG
-        console.log(`Filtered drag type: ${INPUT_STATE.grabbed_type}`);
-
-        return;
-    }
-
-    if (event.currentTarget.contains(event.relatedTarget))
-    {
-        return;
-    }
-
-    if (INPUT_STATE.last_overed_container_element != null)
-    {
-        INPUT_STATE.last_overed_container_element.classList.remove("top_highligth");
-        INPUT_STATE.last_overed_container_element = null;
-    }
-
-    // T: Stop the propagation of the event
-    event.stopPropagation();
-}
-// T: Container element menu part (START)
-
 
 
 // T: Project menu part (START)
@@ -2063,8 +1940,7 @@ function render_project_menu()
 
 
 
-// T: TODO Rename this function
-function create_tab2(controller_id)
+function new_controller_ui(controller_id)
 {
     const controller = PROJECT.CURRENT_PROJ.controllers[controller_id];
 
@@ -2097,19 +1973,6 @@ function setup_base_buttons(buttons)
     new_checkbox_butt.addEventListener("click", new_checkbox);
     new_analog_stick_butt.addEventListener("click", new_analog_stick);
     new_dpad_butt.addEventListener("click", new_dpad);
-}
-
-function setup_base_buttons_section(buttons)
-{
-    const new_button_butt = buttons[0];
-    const new_slider_butt = buttons[1];
-    const new_radio_buttons_butt = buttons[2];
-    const new_checkbox_butt = buttons[3];
-
-    new_button_butt.addEventListener("click", new_button_section);
-    new_slider_butt.addEventListener("click", new_slider_section);
-    new_radio_buttons_butt.addEventListener("click", new_radio_buttons_section);
-    new_checkbox_butt.addEventListener("click", new_checkbox_section);
 }
 
 // T: TODO Probably it's not a really good practice to append the last choosen aspect-ratio class
@@ -2291,7 +2154,7 @@ function create_editor_page(page_id)
 }
 
 // T: TODO Add a boolean that control if a close button will be added to the section or not.
-function create_section(setup_buttons, new_section_id)
+function create_section(new_section_id)
 {
     const editor_page_section = document.getElementById(CONST.section_hidden_id);
     const section_to_copy = editor_page_section;
@@ -2306,18 +2169,10 @@ function create_section(setup_buttons, new_section_id)
     const close_button = new_section_header.querySelector("." + CONST.section_header_cross_class);
     close_button.addEventListener("click", on_cross_section_header);
 
+    // T: TODO Is it really necessary this part (START)
     let new_section_content = section_to_copy.children[1].cloneNode(false);
-
-    if (setup_buttons)
-    {
-        const buttons = document.getElementById(CONST.scrollable_container_element_buttons_id).cloneNode(true);
-
-        new_section_content.appendChild(buttons);
-
-        setup_base_buttons_section(buttons.children);
-    }
-
     new_section.appendChild(new_section_content);
+    // T: TODO Is it really necessary this part (END)
 
     new_section.addEventListener("dragstart", on_drag_section);
     new_section.addEventListener("drop", on_drag_drop_section);
@@ -2327,10 +2182,10 @@ function create_section(setup_buttons, new_section_id)
     return new_section;
 }
 
-function new_section(setup_buttons)
+function new_section()
 {
     const new_section_id = PROJECT.new_group(UI.current_page.id);
-    const new_section = create_section(setup_buttons, new_section_id);
+    const new_section = create_section(new_section_id);
     return new_section;
 }
 
@@ -2343,30 +2198,17 @@ function next_section()
 
 
 
-function create_element(controller_id, group_id, el_id, type_element, section)
+function create_ui_for_element(controller_id, group_id, el_id, type_element, section)
 {
     const html_element = document.getElementById("generic_element_hidden").cloneNode(true);
 
     html_element.id = el_id;
 
-    // T: Append title and cross to the generic element (START)
+    // T: Append title generic element (START)
     const title_generic_element = document.getElementById(CONST.generic_element_title_id).cloneNode(true);
     const title_text_generic_element = title_generic_element.children[0];
-    const cross_generic_element = title_generic_element.children[1];
     html_element.appendChild(title_generic_element);
-
-    // T: This function is called each time you click the cross.
-    function on_cross_generic_element(event)
-    {
-        PROJECT.remove_el(controller_id, group_id, el_id);
-
-        html_element.remove();
-
-        update_simulator_phone(controller_id);
-    }
-
-    cross_generic_element.addEventListener("click", on_cross_generic_element);
-    // T: Append title and cross to the generic element (END)
+    // T: Append title generic element (END)
 
     const controller = PROJECT.CURRENT_PROJ.controllers[controller_id];
     const group = controller.groups[group_id];
@@ -2430,7 +2272,7 @@ function create_element(controller_id, group_id, el_id, type_element, section)
             input.addEventListener("pointerdown", (event) =>
             {
                 event.stopPropagation();
-                html_element.draggable = false;
+                // html_element.draggable = false;
                 section.draggable = false;
             });
 
@@ -2438,7 +2280,7 @@ function create_element(controller_id, group_id, el_id, type_element, section)
             // each time we are creating a slider.
             window.addEventListener("pointerup", (event) =>
             {
-                html_element.draggable = true;
+                // html_element.draggable = true;
                 section.draggable = true;
             });
             // T: Prevent dragging of section and element (END)
@@ -2507,19 +2349,6 @@ function create_element(controller_id, group_id, el_id, type_element, section)
         html_element.appendChild(html_field);
     }
 
-    // T: TODO Add all the other categories that can be moved between sections
-    if (type_element == TYPE_SIMPLE_UI_EDITOR_ELEMENT.SIMPLE_TEXT
-        || type_element == TYPE_SIMPLE_UI_EDITOR_ELEMENT.SIMPLE_SLIDER
-        || type_element == TYPE_SIMPLE_UI_EDITOR_ELEMENT.SIMPLE_CHECKBOX
-        || type_element == TYPE_SIMPLE_UI_EDITOR_ELEMENT.SIMPLE_EXPANDABLE_LIST
-    )
-    {
-        html_element.addEventListener("dragstart", on_drag_container_element);
-        html_element.addEventListener("dragover", on_drag_over_container_element);
-        html_element.addEventListener("drop", on_drag_drop_container_element);
-        html_element.addEventListener("dragleave", on_drag_leave_container_element);
-    }
-
     // T: Assign the title to the element (START)
     // T: This is the default value to not get an empty title.
     let title_generic_element_text_content = "Title generic element";
@@ -2544,7 +2373,7 @@ function generate_ui_from_project()
         console.log(controller_id);
         console.log(controller);
 
-        create_tab2(controller_id);
+        new_controller_ui(controller_id);
 
         const controller_html = document.getElementById(controller_id);
 
@@ -2598,7 +2427,7 @@ function generate_ui_from_project()
             // T: DEBUG
             console.log(group);
 
-            const section = create_section(true, group_id);
+            const section = create_section(group_id);
             section.children[0].children[1].textContent = group_id;
 
             const section_content = section.children[1];
@@ -2610,7 +2439,7 @@ function generate_ui_from_project()
                 // T: DEBUG
                 console.log(el);
 
-                const element = create_element(controller_id, group_id, el_id, el.type, section);
+                const element = create_ui_for_element(controller_id, group_id, el_id, el.type, section);
                 section_content.appendChild(element);
             }
 
@@ -2619,99 +2448,62 @@ function generate_ui_from_project()
     }
 }
 
-// T: TODO More generic code between this method and new_element...
-function new_element_new_section(type_el)
+function new_element(type_el, event)
 {
-    const section = new_section(true);
+    const section = new_section();
 
+    // T: TODO Change the title of the section, probably adapt it to the name of the element.
     section.children[0].children[1].textContent = next_section();
 
     const controller_content = UI.current_page.querySelector("." + CONST.controller_content_class);
     controller_content.appendChild(section);
-
-    new_element_in_section(type_el, section);
-}
-
-function new_element_in_section(type_el, section)
-{
-    // const current_section_content = section.querySelector("." + CONST.section_content_class);
 
     const create_controller_web_element = new CreateControllerWebElement();
     create_controller_web_element.controller_id = UI.current_page.id;
     create_controller_web_element.group_id      = section.id;
     create_controller_web_element.type_el       = type_el;
 
-    create_controller_web_element.section = section;
+    // create_controller_web_element.section = section;
 
-    // T: TODO Temporary...
+    // T: TODO Temporary... probably we will not have this problem because 
+    // this code can be directly included in the EditorPage class, so all
+    // the informations are already in the EditorPage.
     create_controller_web_element.generator_id = editor_page_views.get(UI.current_page.id).event_generator;
 
     command_executor.execute(create_controller_web_element);
-
-//     const new_el_id = PROJECT.new_element(UI.current_page.id, section.id, type_el);
-// 
-//     const new_html_el = create_element(UI.current_page.id, section.id, new_el_id, type_el, section);
-// 
-//     current_section_content.appendChild(new_html_el);
-// 
-//     update_simulator_phone(UI.current_page.id);
-}
-
-function new_element(type_el, event)
-{
-    const section = event.currentTarget.closest("." + CONST.section_class);
-    new_element_in_section(type_el, section);
 }
 
 function new_button(event)
 {
-    new_element_new_section(TYPE_WEB_CONTROLLER_ELEMENT.BUTTON);
+    new_element(TYPE_WEB_CONTROLLER_ELEMENT.BUTTON);
 }
 
 function new_slider(event)
 {
-    new_element_new_section(TYPE_WEB_CONTROLLER_ELEMENT.SLIDER);
+    new_element(TYPE_WEB_CONTROLLER_ELEMENT.SLIDER);
 }
 
 function new_checkbox(event)
 {
-    new_element_new_section(TYPE_WEB_CONTROLLER_ELEMENT.CHECKBOX);
+    new_element(TYPE_WEB_CONTROLLER_ELEMENT.CHECKBOX);
 }
 
 function new_analog_stick(event)
 {
-    new_element_new_section(TYPE_WEB_CONTROLLER_ELEMENT.ANALOG_STICK);
+    new_element(TYPE_WEB_CONTROLLER_ELEMENT.ANALOG_STICK);
 }
 
 function new_dpad(event)
 {
-    new_element_new_section(TYPE_WEB_CONTROLLER_ELEMENT.DPAD);
+    new_element(TYPE_WEB_CONTROLLER_ELEMENT.DPAD);
 }
 
 function new_radio_buttons(event)
 {
-    new_element_new_section(TYPE_WEB_CONTROLLER_ELEMENT.RADIO_BUTTON);
+    new_element(TYPE_WEB_CONTROLLER_ELEMENT.RADIO_BUTTON);
 }
 
-function new_button_section(event)
-{
-    new_element(TYPE_WEB_CONTROLLER_ELEMENT.BUTTON, event);
-}
 
-function new_slider_section(event)
-{
-    new_element(TYPE_WEB_CONTROLLER_ELEMENT.SLIDER, event);
-}
-
-function new_checkbox_section(event)
-{
-    new_element(TYPE_WEB_CONTROLLER_ELEMENT.CHECKBOX, event);
-}
-
-function new_radio_buttons_section(event)
-{
-    new_element(TYPE_WEB_CONTROLLER_ELEMENT.RADIO_BUTTON, event);
-}
 
 
 
@@ -2946,7 +2738,7 @@ function setup_ui()
     {
         if (tab_el.id == CONST.new_tab_id)
         {
-            tab_el.addEventListener("pointerdown", new_controller);
+            tab_el.addEventListener("pointerdown", new_controller_button);
         }
         else if (tab_el.id == CONST.open_project_menu_btn_id)
         {
