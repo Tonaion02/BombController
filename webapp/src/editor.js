@@ -99,8 +99,6 @@ const UI = {
     // T: TODO This will be used in a near future to remember what are the elements that are selected
     selected_elements: [],
 
-    // T: TODO Remove it and everything that is related to it because it's useless(probably)
-    next_section: 0,
     next_option_id: 0,
 }
 
@@ -177,7 +175,7 @@ class PROJECT {
         this.CURRENT_PROJ.controllers[controller_id];
 
         // T: DEBUG
-        console.log(this.CURRENT_PROJ);
+        // console.log(this.CURRENT_PROJ);
 
         return controller_id;
     }
@@ -1175,6 +1173,8 @@ Object.freeze({
     CREATED_CONTROLLER_EVENT:                   2,
     DELETED_CONTROLLER_EVENT:                   3,
     CREATED_CONTROLLER_WEB_ELEMENT_EVENT:       4,
+    REMOVED_CONTROLLER_WEB_ELEMENT_EVENT:       5,
+    UPDATE_CONTROLLER_WEB_ELEMENT_EVENT:        6,
 });
 
 class EditorEvent
@@ -1188,6 +1188,11 @@ class CreateControllerEvent extends EditorEvent
     controller_id;
 }
 
+class DeleteControllerEvent extends EditorEvent
+{
+    controller_id;
+}
+
 class CreateControllerWebElementEvent extends EditorEvent
 {
     controller_id;
@@ -1195,6 +1200,19 @@ class CreateControllerWebElementEvent extends EditorEvent
     type_el;
 
     new_el_id;
+}
+
+class RemoveControllerWebElementEvent extends EditorEvent
+{
+    controller_id;
+    group_id;
+}
+
+class UpdateControllerWebElementEvent extends EditorEvent
+{
+    controller_id;
+    group_id;
+    el_id;
 }
 
 class EditorBus
@@ -1320,6 +1338,11 @@ class EditorBus
 
 
 // T: Commands (START)
+
+// T: TODO Currently in the commands we are making the fire of the events.
+// T: I don't think that it is a good way of handling the complexity, I
+// will prefer to handle the generation of the message and also
+// the firing of it from other parts.
 class Command
 {
     execute()
@@ -1341,10 +1364,25 @@ class CreateController extends Command
     }
 }
 
+class DeleteController extends Command
+{
+    controller_id;
+    
+    execute()
+    {
+        PROJECT.remove_controller(this.controller_id);
+        
+        const event = new DeleteControllerEvent();
+        event.type = EDITOR_EVENT_TYPES.DELETED_CONTROLLER_EVENT;
+        event.controller_id = this.controller_id;
+
+        EditorBus.fire(event);
+    }
+}
+
 class CreateControllerWebElement extends Command
 {
     controller_id;
-    group_id;
     type_el;
     generator_id;
 
@@ -1356,10 +1394,67 @@ class CreateControllerWebElement extends Command
         event.generator_id = this.generator_id;
 
         event.controller_id = this.controller_id;
-        event.group_id      = this.group_id;
+
         event.type_el       = this.type_el;
 
-        event.new_el_id = PROJECT.new_element(this.controller_id, this.group_id, this.type_el);
+        const group_id  = PROJECT.new_group(this.controller_id);
+        event.group_id = group_id;
+        event.new_el_id = PROJECT.new_element(this.controller_id, group_id, this.type_el);
+
+        EditorBus.fire(event);
+    }
+}
+
+class RemoveControllerWebElement extends Command
+{
+    controller_id;
+    group_id;
+    generator_id;
+
+    execute()
+    {
+        PROJECT.remove_group(this.controller_id, this.group_id);
+
+        const event = new RemoveControllerWebElementEvent();
+        event.controller_id = this.controller_id;
+        event.group_id = this.group_id;
+
+        event.type = EDITOR_EVENT_TYPES.REMOVED_CONTROLLER_WEB_ELEMENT_EVENT;
+        event.generator_id = this.generator_id;
+
+        EditorBus.fire(event);
+    }
+}
+
+class UpdateControllerWebElement extends Command
+{
+    controller_id;
+    group_id;
+    el_id;
+    generator_id;
+
+    constructor(controller_id, group_id, el_id, generator_id)
+    {
+        super();
+
+        this.controller_id = controller_id;
+        this.group_id = group_id;
+        this.el_id = el_id;
+        this.generator_id = generator_id;
+    }
+    
+    execute()
+    {
+        PROJECT.update(this.controller_id, this.group_id, this.el_id);
+
+        const event = new UpdateControllerWebElementEvent();
+        event.type = EDITOR_EVENT_TYPES.UPDATE_CONTROLLER_WEB_ELEMENT_EVENT;
+        
+        event.controller_id = this.controller_id;
+        event.group_id = this.group_id;
+        event.el_id = this.el_id;
+
+        event.generator_id = this.generator_id;
 
         EditorBus.fire(event);
     }
@@ -1394,6 +1489,9 @@ class CommandExecutor
     }
 }
 
+// T: TODO This needs to be moved from here, stored in a specific global object 
+// that represent the state of the Editor and the creation needs to be moved in
+// the setup of the Editor.
 const command_executor = new CommandExecutor();
 command_executor.last_commands = [];
 // T: Commands (END)
@@ -1411,20 +1509,34 @@ class EditorPage
         // T: DEBUG
         console.log("EditorPage on_create_controller_web_element");
 
-        const section = new_section();
+        const section = create_section(event.group_id);
 
         // T: TODO Change the title of the section, probably adapt it to the name of the element.
-        section.children[0].children[1].textContent = next_section();
+        section.children[0].children[1].textContent = event.type_el;
 
         const controller_content = UI.current_page.querySelector("." + CONST.controller_content_class);
         controller_content.appendChild(section);
 
         const new_html_el = create_ui_for_element(event.controller_id, event.group_id, event.new_el_id, event.type_el, section);
 
-        const current_section_content = event.section.querySelector("." + CONST.section_content_class);
+        const current_section_content = section.querySelector("." + CONST.section_content_class);
 
         current_section_content.appendChild(new_html_el);
     }
+}
+
+// T: TODO This function is outside of a class 
+// because it doesn't have any sense to repeat the listener
+// for each EditorPage and there isn't a concept of EditorPage group
+// like for example for the TabHeaderBar.
+// Probably a good solution is to put it like a static function...
+function on_deleted_controller_event(editor_event)
+{
+    // T: DEBUG
+    console.log("EditorPage on_deleted_controller_event");
+
+    const page_to_remove = document.getElementById(editor_event.controller_id);
+    page_to_remove.remove();
 }
 
 // T: TODO Temporary...
@@ -1437,7 +1549,23 @@ class PhoneSimulator
     on_create_controller_web_element = (event) =>
     {
         // T: DEBUG
-        console.log("PhoneSimulator...");
+        console.log("PhoneSimulator on_create_controller_web_element");
+
+        update_simulator_phone(event.controller_id);
+    }
+
+    on_remove_controller_web_element = (event) =>
+    {
+        // T: DEBUG
+        console.log("PhoneSimulator on_remove_controller_web_element");
+
+        update_simulator_phone(event.controller_id);
+    }
+
+    on_update_controller_web_element = (event) =>
+    {
+        // T: DEBUG
+        console.log("PhoneSimulator on_update_controller_web_element");
 
         update_simulator_phone(event.controller_id);
     }
@@ -1452,11 +1580,28 @@ class TabHeaderBar
 {
     on_create_controller_event = (event) => 
     {
-        // T: TODO In create_tab2 we make multiple things, for example
-        // we create the tab, but also we create the editor page 
-        // and the phone simulator for that controller. So, basically,
-        // the idea
         new_controller_ui(event.controller_id);
+    }
+
+    on_deleted_controller_event = (event) =>
+    {
+        const tab_to_remove = document.getElementById(CONST.tab_id + event.controller_id);
+    
+        // T: TODO This is good, because in the case we are closing the selected tab we
+        // are simply selecting the first tab, that is the "begin" tab for now, and
+        // it's always available. In the future, is better to select the first
+        // tab that isn't hidden.
+        if (tab_to_remove == UI.selected_tab)
+        {
+            const tab_header_div = document.getElementById(CONST.tab_header_id);
+            UI.selected_tab = tab_header_div.children[0];
+            UI.selected_tab.classList.add("selected");
+    
+            UI.current_page = document.getElementById(UI.selected_tab.dataset.page_id);
+            UI.current_page.classList.add("selected");
+        }
+    
+        tab_to_remove.remove();
     }
 }
 
@@ -1687,11 +1832,16 @@ function on_cross_section_header(event)
 {
     const section = event.target.closest("." + CONST.section_class);
 
-    PROJECT.remove_group(UI.current_page.id, section.id);
+    const command = new RemoveControllerWebElement();
+    command.controller_id = UI.current_page.id;
+    command.group_id = section.id;
 
+    const editor_page = editor_page_views.get(UI.current_page.id);
+    command.generator_id = editor_page.event_generator;
+
+    command_executor.execute(command);
+    
     section.remove();
-
-    update_simulator_phone(UI.current_page.id);
 }
 
 function on_drag_section(event)
@@ -1868,30 +2018,13 @@ function on_click_project_menu_entry(entry, controller_id)
 // T: TODO Probably it's better to add a sort of "Are you sure to delete this element from the project piece of shit?"
 function on_close_project_menu_entry(new_entry, controller_id)
 {
-    PROJECT.remove_controller(controller_id);
+    const command = new DeleteController();
+    command.controller_id = controller_id;
 
+    command_executor.execute(command);
+    
     new_entry.remove();
 
-    const tab_to_remove = document.getElementById(CONST.tab_id + controller_id);
-
-    // T: TODO This is good, because in the case we are closing the selected tab we
-    // are simply selecting the first tab, that is the "begin" tab for now, and
-    // it's always available. In the future, is better to select the first
-    // tab that isn't hidden.
-    if (tab_to_remove == UI.selected_tab)
-    {
-        const tab_header_div = document.getElementById(CONST.tab_header_id);
-        UI.selected_tab = tab_header_div.children[0];
-        UI.selected_tab.classList.add("selected");
-
-        UI.current_page = document.getElementById(UI.selected_tab.dataset.page_id);
-        UI.current_page.classList.add("selected");
-    }
-
-    tab_to_remove.remove();
-
-    const page_to_remove = document.getElementById(controller_id);
-    page_to_remove.remove();
 }
 
 // T: Fullfill the elements that are necessary to show in this menu
@@ -2134,9 +2267,14 @@ function setup_editor_page(editor_page)
     // T: TODO Temporary...
     editor_page_views.set(editor_page.id, editor_page_view);
 
+    EditorBus.sub(editor_page_view.event_generator, EDITOR_EVENT_TYPES.CREATED_CONTROLLER_WEB_ELEMENT_EVENT, editor_page_view.on_create_controller_web_element);
+
+
+
     const phone_simulator = new PhoneSimulator();
     EditorBus.sub(editor_page_view.event_generator, EDITOR_EVENT_TYPES.CREATED_CONTROLLER_WEB_ELEMENT_EVENT, phone_simulator.on_create_controller_web_element);
-    EditorBus.sub(editor_page_view.event_generator, EDITOR_EVENT_TYPES.CREATED_CONTROLLER_WEB_ELEMENT_EVENT, editor_page_view.on_create_controller_web_element);
+    EditorBus.sub(editor_page_view.event_generator, EDITOR_EVENT_TYPES.REMOVED_CONTROLLER_WEB_ELEMENT_EVENT, phone_simulator.on_remove_controller_web_element);
+    EditorBus.sub(editor_page_view.event_generator, EDITOR_EVENT_TYPES.UPDATE_CONTROLLER_WEB_ELEMENT_EVENT, phone_simulator.on_update_controller_web_element);
     // T: Events part (END)
 }
 
@@ -2154,7 +2292,7 @@ function create_editor_page(page_id)
 }
 
 // T: TODO Add a boolean that control if a close button will be added to the section or not.
-function create_section(new_section_id)
+function create_section(new_section_id, section_title)
 {
     const editor_page_section = document.getElementById(CONST.section_hidden_id);
     const section_to_copy = editor_page_section;
@@ -2166,13 +2304,13 @@ function create_section(new_section_id)
     new_section.appendChild(new_section_header);
     new_section_header.addEventListener("click", on_section_header);
 
+    new_section_header.children[1].textContent = section_title;
+
     const close_button = new_section_header.querySelector("." + CONST.section_header_cross_class);
     close_button.addEventListener("click", on_cross_section_header);
 
-    // T: TODO Is it really necessary this part (START)
     let new_section_content = section_to_copy.children[1].cloneNode(false);
     new_section.appendChild(new_section_content);
-    // T: TODO Is it really necessary this part (END)
 
     new_section.addEventListener("dragstart", on_drag_section);
     new_section.addEventListener("drop", on_drag_drop_section);
@@ -2180,20 +2318,6 @@ function create_section(new_section_id)
     new_section.addEventListener("dragover", on_drag_over_section);
 
     return new_section;
-}
-
-function new_section()
-{
-    const new_section_id = PROJECT.new_group(UI.current_page.id);
-    const new_section = create_section(new_section_id);
-    return new_section;
-}
-
-// T: TODO This is a temporary function that will be deleted in the future...
-function next_section()
-{
-    UI.next_section += 1;
-    return "section_" + UI.next_section;
 }
 
 
@@ -2214,6 +2338,14 @@ function create_ui_for_element(controller_id, group_id, el_id, type_element, sec
     const group = controller.groups[group_id];
     const element = group.elems[el_id];
 
+    // T: TODO Temporary... (START)
+    const editor_page_view = editor_page_views.get(controller_id);
+    const editor_page_view_event_generator = editor_page_view.event_generator;
+    // T: TODO Temporary... (END)
+
+    // T: DEBUG
+    console.log(editor_page_view_event_generator);
+
     for (const [field_name, field] of Object.entries(element.fields))
     {
         const html_field = SimpleUIEditorElements.create(field.type, field_name, field);
@@ -2231,9 +2363,12 @@ function create_ui_for_element(controller_id, group_id, el_id, type_element, sec
             const text_field = html_field.children[1];
 
             text_field.addEventListener("input", (event) => {
-                PROJECT.update(controller_id, group_id, el_id);
+//                 PROJECT.update(controller_id, group_id, el_id);
+// 
+//                 update_simulator_phone(controller_id);
 
-                update_simulator_phone(controller_id);
+                const command = new UpdateControllerWebElement(controller_id, group_id, el_id, editor_page_view_event_generator);
+                command_executor.execute(command);
             });
         }
         else if (field.type == TYPE_SIMPLE_UI_EDITOR_ELEMENT.SIMPLE_CHECKBOX)
@@ -2245,9 +2380,8 @@ function create_ui_for_element(controller_id, group_id, el_id, type_element, sec
             const input = html_field.children[0];
 
             input.addEventListener("change", (event) => {
-                PROJECT.update(controller_id, group_id, el_id);
-
-                update_simulator_phone(controller_id);
+                const command = new UpdateControllerWebElement(controller_id, group_id, el_id, editor_page_view_event_generator);
+                command_executor.execute(command);
             });
         }
         else if (field.type == TYPE_SIMPLE_UI_EDITOR_ELEMENT.SIMPLE_SLIDER)
@@ -2272,7 +2406,6 @@ function create_ui_for_element(controller_id, group_id, el_id, type_element, sec
             input.addEventListener("pointerdown", (event) =>
             {
                 event.stopPropagation();
-                // html_element.draggable = false;
                 section.draggable = false;
             });
 
@@ -2280,16 +2413,14 @@ function create_ui_for_element(controller_id, group_id, el_id, type_element, sec
             // each time we are creating a slider.
             window.addEventListener("pointerup", (event) =>
             {
-                // html_element.draggable = true;
                 section.draggable = true;
             });
             // T: Prevent dragging of section and element (END)
 
             input.addEventListener("input", (event) =>
             {
-                PROJECT.update(controller_id, group_id, el_id);
-
-                update_simulator_phone(controller_id);
+                const command = new UpdateControllerWebElement(controller_id, group_id, el_id, editor_page_view_event_generator);
+                command_executor.execute(command);
             });
         }
 
@@ -2302,9 +2433,8 @@ function create_ui_for_element(controller_id, group_id, el_id, type_element, sec
 
             function on_change_option_field(event)
             {
-                PROJECT.update(controller_id, group_id, el_id);
-
-                update_simulator_phone(controller_id);
+                const command = new UpdateControllerWebElement(controller_id, group_id, el_id, editor_page_view_event_generator);
+                command_executor.execute(command);
             }
 
             function on_more_option_button(event)
@@ -2318,9 +2448,8 @@ function create_ui_for_element(controller_id, group_id, el_id, type_element, sec
                 const new_option_text_field = new_option.children[1];
                 new_option_text_field.addEventListener("input", on_change_option_field);
 
-                PROJECT.update(controller_id, group_id, el_id);
-
-                update_simulator_phone(controller_id);
+                const command = new UpdateControllerWebElement(controller_id, group_id, el_id, editor_page_view_event_generator);
+                command_executor.execute(command);
             }
 
             let index = 0;
@@ -2424,17 +2553,18 @@ function generate_ui_from_project()
 
             const group = controller.groups[group_id];
 
+            let section;
+
             // T: DEBUG
             console.log(group);
-
-            const section = create_section(group_id);
-            section.children[0].children[1].textContent = group_id;
-
-            const section_content = section.children[1];
 
             for(const el_id of group.elems_order)
             {
                 const el = group.elems[el_id];
+                
+                section = create_section(group_id, el.type);
+    
+                const section_content = section.children[1];
 
                 // T: DEBUG
                 console.log(el);
@@ -2448,22 +2578,11 @@ function generate_ui_from_project()
     }
 }
 
-function new_element(type_el, event)
+function new_element(type_el)
 {
-    const section = new_section();
-
-    // T: TODO Change the title of the section, probably adapt it to the name of the element.
-    section.children[0].children[1].textContent = next_section();
-
-    const controller_content = UI.current_page.querySelector("." + CONST.controller_content_class);
-    controller_content.appendChild(section);
-
     const create_controller_web_element = new CreateControllerWebElement();
     create_controller_web_element.controller_id = UI.current_page.id;
-    create_controller_web_element.group_id      = section.id;
     create_controller_web_element.type_el       = type_el;
-
-    // create_controller_web_element.section = section;
 
     // T: TODO Temporary... probably we will not have this problem because 
     // this code can be directly included in the EditorPage class, so all
@@ -2722,10 +2841,11 @@ function export_html(event)
 
 function setup_ui()
 {
-    // T: Write the code to implement the view (START)
+    // T: Events part (START)
     const tab_header_bar = new TabHeaderBar();
     EditorBus.sub_generic(EDITOR_EVENT_TYPES.CREATED_CONTROLLER_EVENT, tab_header_bar.on_create_controller_event);
-    // T: Write the code to implement the view (END)
+    EditorBus.sub_generic(EDITOR_EVENT_TYPES.DELETED_CONTROLLER_EVENT, tab_header_bar.on_deleted_controller_event);
+    // T: Events part (END)
 
     const tab_header_div = document.getElementById(CONST.tab_header_id);
 
@@ -2751,6 +2871,12 @@ function setup_ui()
         }
     }
 
+
+
+    // T: Events part (START)
+    EditorBus.sub_generic(EDITOR_EVENT_TYPES.DELETED_CONTROLLER_EVENT, on_deleted_controller_event);
+    // T: Events part (END)
+    
     const editor_pages_div = document.getElementById(CONST.pages_div_id);
 
     for (let editor_page of editor_pages_div.children)
@@ -2764,7 +2890,7 @@ function setup_ui()
 
 
 
-
+    
     const save_project_button = document.getElementById(CONST.save_project_button_id);
     save_project_button.addEventListener("click", save_project);
 
